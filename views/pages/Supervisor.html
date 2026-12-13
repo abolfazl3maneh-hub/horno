@@ -1,0 +1,2469 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>هورنو | پنل سرپرست</title>
+<link href="/fonts/vazirmatn.css" rel="stylesheet">
+<style>
+:root{
+  --bg:#04060a;--card:#0c1220;--card-h:#131b2c;--bd:#1b263b;--bd-l:#2a3a54;
+  --pri:#3b82f6;--pri-g:rgba(59,130,246,.4);
+  --cy:#06b6d4;--pu:#8b5cf6;--pu-g:rgba(139,92,246,.4);
+  --ok:#10b981;--wa:#f59e0b;--er:#ef4444;
+  --tx:#f8fafc;--tx-m:#94a3b8;--tx-d:#475569;
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Vazirmatn',sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--tx);font-size:14px;
+  background-image:radial-gradient(circle at 80% 10%,rgba(59,130,246,.05) 0,transparent 40%),
+                    radial-gradient(circle at 20% 90%,rgba(139,92,246,.05) 0,transparent 40%);
+  display:flex;flex-direction:column}
+.hidden{display:none!important}
+.header{height:60px;padding:0 20px;display:flex;align-items:center;gap:12px;
+  background:rgba(4,6,10,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--bd);
+  flex-shrink:0;z-index:50}
+.brand{font-size:16px;font-weight:700;letter-spacing:.5px;
+  background:linear-gradient(135deg,var(--pri),var(--pu));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.header-info{flex:1;padding:0 8px;min-width:0}
+.header-info .n{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.header-info .m{font-size:11px;color:var(--tx-m);margin-top:1px}
+.icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--bd);
+  background:var(--card);color:var(--tx-m);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;position:relative;flex-shrink:0;font-family:inherit;font-size:15px}
+.icon-btn:active{background:var(--card-h)}
+.pages{flex:1;overflow-y:auto;padding:16px 16px 90px;display:flex;flex-direction:column;gap:14px}
+.page{display:none;flex-direction:column;gap:14px;width:100%;max-width:600px;margin:0 auto}
+.page.active{display:flex}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px}
+.card-title{font-size:14px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.status-card{background:linear-gradient(160deg,#182925 0%,#0f1a17 100%);
+  border:1px solid var(--bd-l);border-radius:20px;padding:20px;position:relative;overflow:hidden}
+.status-card::before{content:'';position:absolute;top:0;right:20px;width:30px;height:2px;
+  background:var(--pri);opacity:.6;border-radius:0 0 4px 4px}
+.status-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.badge-status{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;
+  border-radius:20px;font-size:11px;font-weight:600}
+.badge-status.active{background:rgba(16,185,129,.12);color:var(--ok)}
+.badge-status.idle{background:rgba(148,163,184,.12);color:var(--tx-m)}
+.status-loc{font-size:11px;color:var(--tx-m);display:flex;align-items:center;gap:4px}
+.timer-wrap{display:flex;justify-content:center;padding:12px 0 8px}
+.timer-ring{width:160px;height:160px;position:relative}
+.timer-ring svg{transform:rotate(-90deg)}
+.timer-ring .bg{fill:none;stroke:rgba(255,255,255,.06);stroke-width:8}
+.timer-ring .fg{fill:none;stroke:url(#timerGrad);stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset .3s}
+.timer-content{position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center}
+.timer-content .time{font-size:32px;font-weight:700;letter-spacing:-1px;
+  background:linear-gradient(180deg,var(--tx) 30%,#e8d5a3 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.timer-content .sub{font-size:11px;color:var(--tx-m);margin-top:4px}
+.status-meta{text-align:center;font-size:12px;color:var(--tx-m);margin:12px 0 16px}
+.status-meta b{color:var(--tx);font-weight:600}
+.btn{width:100%;min-height:52px;padding:14px 20px;border-radius:14px;border:none;
+  font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;transition:.15s}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-pri{background:linear-gradient(135deg,var(--pri),#2563eb);color:white;
+  box-shadow:0 8px 20px -6px var(--pri-g)}
+.btn-ok{background:linear-gradient(135deg,var(--ok),#059669);color:white;
+  box-shadow:0 8px 20px -6px rgba(16,185,129,.4)}
+.btn-er{background:linear-gradient(135deg,var(--er),#dc2626);color:white;
+  box-shadow:0 8px 20px -6px rgba(239,68,68,.4)}
+.btn-sec{background:var(--card);color:var(--tx);border:1px solid var(--bd-l)}
+.btn-sm{min-height:44px;padding:12px 14px;font-size:13px;border-radius:12px}
+.list{display:flex;flex-direction:column;gap:8px}
+.list-item{background:var(--card);border:1px solid var(--bd);border-radius:12px;
+  padding:14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.list-item-body{flex:1;min-width:0}
+.list-item-title{font-size:13px;font-weight:500;margin-bottom:3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list-item-meta{font-size:11px;color:var(--tx-m)}
+.bdg{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;
+  font-size:10.5px;font-weight:600;white-space:nowrap}
+.bdg-ok{background:rgba(16,185,129,.15);color:var(--ok)}
+.bdg-wa{background:rgba(245,158,11,.15);color:var(--wa)}
+.bdg-er{background:rgba(239,68,68,.15);color:var(--er)}
+.bdg-mu{background:rgba(148,163,184,.12);color:var(--tx-m)}
+.segmented{display:flex;background:var(--card);border:1px solid var(--bd);
+  border-radius:12px;padding:4px;margin-bottom:6px;gap:2px}
+.seg-btn{flex:1;padding:9px 6px;border:none;background:transparent;border-radius:9px;
+  color:var(--tx-m);font-family:inherit;font-size:12px;font-weight:500;cursor:pointer;position:relative}
+.seg-btn.active{background:var(--pri);color:white}
+.seg-btn .cnt{font-size:10px;opacity:.8;margin-right:3px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:12px;
+  padding:14px 10px;text-align:center}
+.stat-val{font-size:22px;font-weight:700;line-height:1;margin-bottom:4px}
+.stat-label{font-size:11px;color:var(--tx-m)}
+.quick-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.quick-btn{background:var(--card);border:1px solid var(--bd);border-radius:14px;
+  padding:16px 10px;display:flex;align-items:center;gap:10px;
+  cursor:pointer;transition:.15s;font-family:inherit;color:var(--tx);text-align:right}
+.quick-btn:active{background:var(--card-h);border-color:var(--bd-l)}
+.quick-icon{width:40px;height:40px;border-radius:12px;display:flex;
+  align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.quick-icon.blue{background:rgba(59,130,246,.12);color:var(--pri)}
+.quick-icon.cyan{background:rgba(6,182,212,.12);color:var(--cy)}
+.quick-icon.purple{background:rgba(139,92,246,.12);color:var(--pu)}
+.quick-icon.ok{background:rgba(16,185,129,.12);color:var(--ok)}
+.quick-label{font-size:12px;font-weight:600;line-height:1.4}
+.quick-sub{font-size:10.5px;color:var(--tx-m);margin-top:2px}
+.profile-head{text-align:center;padding:16px 0;margin-bottom:14px}
+.avatar{width:84px;height:84px;border-radius:50%;
+  background:linear-gradient(135deg,var(--pri),var(--pu));
+  display:flex;align-items:center;justify-content:center;
+  font-size:30px;font-weight:700;color:white;margin:0 auto 12px;
+  box-shadow:0 8px 24px -4px var(--pu-g)}
+.profile-name{font-size:18px;font-weight:700;margin-bottom:4px}
+.profile-role{font-size:12.5px;color:var(--pri);font-weight:500}
+.info-row{display:flex;justify-content:space-between;padding:14px 0;
+  border-bottom:1px solid var(--bd);font-size:13px}
+.info-row:last-child{border-bottom:none}
+.info-row .k{color:var(--tx-m)}
+.info-row .v{font-weight:500}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:70px;
+  background:rgba(4,6,10,.95);backdrop-filter:blur(16px);
+  border-top:1px solid var(--bd);display:flex;z-index:50;
+  padding-bottom:env(safe-area-inset-bottom)}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:3px;background:transparent;border:none;
+  color:var(--tx-d);font-family:inherit;font-size:10px;font-weight:500;cursor:pointer;
+  transition:.15s;position:relative;padding:8px 4px}
+.nav-btn .icon{font-size:22px;line-height:1}
+.nav-btn.active{color:var(--pri)}
+.nav-btn.active::before{content:'';position:absolute;top:0;left:50%;
+  transform:translateX(-50%);width:24px;height:2px;background:var(--pri);
+  border-radius:0 0 2px 2px}
+.nav-btn .badge-dot{position:absolute;top:8px;left:calc(50% + 8px);
+  min-width:16px;height:16px;border-radius:8px;background:var(--er);color:white;
+  font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;
+  padding:0 4px;line-height:1}
+.form-group{margin-bottom:14px}
+.form-label{display:block;font-size:12px;color:var(--tx-m);margin-bottom:6px;font-weight:500}
+.form-input{width:100%;padding:14px 14px;background:var(--card);border:1px solid var(--bd-l);
+  border-radius:12px;color:var(--tx);font-family:inherit;font-size:14px;outline:none}
+.form-input:focus{border-color:var(--pri)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.empty{padding:40px 20px;text-align:center;color:var(--tx-m);font-size:13px;line-height:1.8}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:#1e293b;color:white;padding:12px 20px;border-radius:12px;
+  font-size:13px;z-index:9999;opacity:0;transition:.3s;
+  max-width:calc(100% - 32px);text-align:center;
+  box-shadow:0 8px 24px rgba(0,0,0,.5);pointer-events:none;line-height:1.6}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.ok{background:var(--ok)}
+.toast.err{background:var(--er)}
+.toast.info{background:var(--pri)}
+.report-card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px;box-sizing:border-box;max-width:100%;overflow:hidden}
+.report-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.report-name{font-weight:600;font-size:13px}
+.report-date{font-size:11px;color:var(--tx-m);margin-bottom:8px;display:flex;gap:10px;flex-wrap:wrap}
+.report-body{font-size:12.5px;line-height:1.65;background:var(--card-h);padding:10px;border-radius:8px;margin-bottom:10px;word-wrap:break-word;overflow-wrap:anywhere}
+.report-meta{font-size:11px;color:var(--tx-m);margin-bottom:10px;display:flex;gap:10px;flex-wrap:wrap}
+.report-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.report-actions .btn{min-height:46px;font-size:15px;font-weight:600;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:6px}
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(2,4,8,.85);
+  backdrop-filter:blur(8px);z-index:1000;display:none;
+  align-items:flex-end;justify-content:center;padding:0}
+.modal-overlay.show{display:flex}
+.modal{background:var(--bg);border:1px solid var(--bd-l);
+  border-radius:20px 20px 0 0;width:100%;max-width:500px;
+  max-height:92vh;overflow-y:auto;padding:20px 20px 30px;
+  animation:slideUp .3s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.modal-title{font-size:16px;font-weight:700}
+.modal-close{width:34px;height:34px;border-radius:10px;border:1px solid var(--bd-l);
+  background:var(--card);color:var(--tx-m);cursor:pointer;font-size:18px;
+  display:flex;align-items:center;justify-content:center;font-family:inherit}
+.modal-open{overflow:hidden}
+</style>
+</head>
+<body>
+
+<div id="loading" class="empty" style="padding-top:80px">در حال بارگذاری...</div>
+
+<div id="app" class="hidden" style="display:flex;flex-direction:column;height:100%">
+
+  <header class="header">
+    <div class="brand">هورنو</div>
+    <div class="header-info">
+      <div class="n" id="headerName">—</div>
+      <div class="m">سرپرست</div>
+    </div>
+    <button class="icon-btn" onclick="refreshAll()" title="بروزرسانی">🔄</button>
+  </header>
+
+  <div class="pages" id="pages">
+
+    <!-- HOME -->
+    <div class="page active" id="page-home">
+      <div class="status-card">
+        <div class="status-top">
+          <span class="badge-status idle" id="statusBadge">در حال بارگذاری...</span>
+          <span class="status-loc" id="statusLoc">📍 —</span>
+        </div>
+        <div class="timer-wrap" id="timerWrap" style="display:none">
+          <div class="timer-ring">
+            <svg width="160" height="160" viewBox="0 0 160 160">
+              <defs>
+                <linearGradient id="timerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#3b82f6"/>
+                  <stop offset="100%" stop-color="#8b5cf6"/>
+                </linearGradient>
+              </defs>
+              <circle class="bg" cx="80" cy="80" r="64"/>
+              <circle class="fg" id="timerFg" cx="80" cy="80" r="64"
+                stroke-dasharray="402" stroke-dashoffset="250"/>
+            </svg>
+            <div class="timer-content">
+              <div class="time" id="timerText">۰:۰۰</div>
+              <div class="sub" id="timerSub">از —</div>
+            </div>
+          </div>
+        </div>
+        <div class="status-meta" id="statusMeta" style="display:none">
+          شروع: <b id="metaIn">—</b> — پایان: <b id="metaOut">—</b>
+        </div>
+        <div id="notStartedArea">
+          <div class="form-group">
+            <label class="form-label">پروژه</label>
+            <div style="font-size:13px;opacity:.8;margin:6px 0 10px;text-align:center">📍 پروژه از روی موقعیت (GPS) شما تعیین می‌شود</div><select id="projectSelect" style="display:none"></select>
+          </div>
+          <button class="btn btn-ok" onclick="doClockIn()">🟢 شروع کار</button>
+        </div>
+        <div id="startedArea" style="display:none">
+          <button class="btn btn-er" onclick="doClockOut()">🔴 پایان کار</button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="stat-val" id="statTeam">—</div><div class="stat-label">تیم شما</div></div>
+        <div class="stat"><div class="stat-val" id="statPresent" style="color:var(--ok)">—</div><div class="stat-label">حاضر امروز</div></div>
+        <div class="stat"><div class="stat-val" id="statReports" style="color:var(--wa)">—</div><div class="stat-label">گزارش در انتظار</div></div>
+        <div class="stat"><div class="stat-val" id="statLeaves" style="color:var(--pu)">—</div><div class="stat-label">مرخصی در انتظار</div></div>
+      </div>
+
+           <div class="card">
+        <div class="card-title">دسترسی سریع</div>
+        <div class="quick-grid">
+          <button class="quick-btn" onclick="openOwnReportModal()">
+            <div class="quick-icon blue">📝</div>
+            <div><div class="quick-label">ثبت گزارش</div><div class="quick-sub">کار خودم</div></div>
+          </button>
+          <button class="quick-btn" onclick="openOwnLeaveModal()">
+            <div class="quick-icon purple">📅</div>
+            <div><div class="quick-label">مرخصی</div><div class="quick-sub">درخواست خودم</div></div>
+          </button>
+          <button class="quick-btn" onclick="switchTab('reports')">
+            <div class="quick-icon cyan">📋</div>
+            <div><div class="quick-label">گزارش تیم</div><div class="quick-sub">تأیید/رد</div></div>
+          </button>
+          <button class="quick-btn" onclick="openMatTab()">
+            <div class="quick-icon ok">🧱</div>
+            <div><div class="quick-label">مصالح</div><div class="quick-sub" id="matHomeSub">درخواست و پیگیری</div></div>
+          </button>
+          <button class="quick-btn" onclick="openPettyTab()">
+            <div class="quick-icon cyan">💰</div>
+            <div><div class="quick-label">تنخواه</div><div class="quick-sub">ثبت و گزارش</div></div>
+          </button>
+          <button class="quick-btn" onclick="switchTab('leaves')">
+            <div class="quick-icon ok">👥</div>
+            <div><div class="quick-label">مرخصی تیم</div><div class="quick-sub">تأیید/رد</div></div>
+          </button>
+        </div>
+      </div>
+
+      <button class="btn btn-sec" style="width:100%" onclick="openManualAttendanceModal()">
+        ⏱ ثبت تردد دستی گروهی (روزهای گذشته)
+      </button>
+
+      <button class="btn btn-sec hidden" id="copyTodayBtn" onclick="doCopyTodayReport()" style="width:100%">
+        📋 کپی گزارش امروز
+      </button>
+
+      <div class="card">
+        <div class="card-title">
+          <span>تردد امروز تیم</span>
+          <span style="font-size:11px;color:var(--tx-m);font-weight:400" id="todayCount">—</span>
+        </div>
+        <div class="list" id="todayList">
+          <div class="empty" style="padding:20px;font-size:12px">در حال بارگذاری...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TEAM -->
+    <div class="page" id="page-team">
+      <div class="card">
+        <div class="card-title">
+          <span>تیم من</span>
+          <span style="font-size:11px;color:var(--tx-m);font-weight:400" id="teamCount">—</span>
+        </div>
+        <!-- برنامه امروز -->
+        <div id="todayPlanBox" style="display:none;margin-bottom:10px"></div>
+        <!-- افزودن کارگر: دراپ‌دان + کد -->
+        <div class="card" style="padding:10px;margin-bottom:10px">
+          <div style="font-size:12.5px;font-weight:700;margin-bottom:6px">➕ افزودن کارگر به تیم</div>
+          <div style="display:flex;gap:6px;margin-bottom:6px">
+            <select id="tmWorkerSelect" class="form-input" style="flex:1;min-width:0;font-size:12.5px"><option value="">انتخاب کارگر...</option></select>
+            <button class="btn btn-ok" style="width:auto;flex:none;padding:0 12px" onclick="tmAddBySelect()">افزودن</button>
+          </div>
+          <div style="display:flex;gap:6px">
+            <input class="form-input" id="tmCode" type="tel" inputmode="numeric" placeholder="یا کد کارگر..." style="flex:1;min-width:0;text-align:center;direction:ltr;font-size:14px" onkeydown="if(event.key==='Enter'){tmAddByCode();}">
+            <button class="btn btn-ok" style="width:auto;flex:none;padding:0 12px" onclick="tmAddByCode()">افزودن</button>
+          </div>
+        </div>
+        <div class="list" id="teamList">
+          <div class="empty" style="padding:20px;font-size:12px">در حال بارگذاری...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPORTS -->
+    <div class="page" id="page-reports">
+      <div class="card" style="padding:10px;margin-bottom:10px"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="btn btn-sec" style="width:auto;flex:none;padding:6px 12px;font-size:12px" onclick="repToday()">📅 امروز</button><button class="btn btn-sec" style="width:auto;flex:none;padding:6px 12px;font-size:12px" onclick="repQuick(-1,-1)">دیروز</button><button class="btn btn-sec" style="width:auto;flex:none;padding:6px 12px;font-size:12px" onclick="repQuick(-6,0)">۷ روز</button><button class="btn btn-sec" style="width:auto;flex:none;padding:6px 12px;font-size:12px" onclick="repQuick(-29,0)">۳۰ روز</button></div><div style="display:flex;gap:6px;align-items:center"><input type="date" id="repFrom" class="form-input" style="flex:1;min-width:0;width:auto"><input type="date" id="repTo" class="form-input" style="flex:1;min-width:0;width:auto"><button class="btn btn-ok" style="width:auto;flex:none;padding:0 14px" onclick="repShow()">نمایش</button></div><div id="repRangeInfo" style="font-size:11.5px;color:var(--tx-m);margin-top:6px">امروز + همه‌ی در انتظار</div></div>
+      <div class="segmented" id="reportSegs">
+        <button class="seg-btn active" onclick="switchRepTab('pending', this)">در انتظار<span class="cnt" id="cntPending"></span></button>
+        <button class="seg-btn" onclick="switchRepTab('approved', this)">تأیید</button>
+        <button class="seg-btn" onclick="switchRepTab('rejected', this)">رد</button>
+      </div>
+      <div id="reportsList">
+        <div class="empty" style="padding:40px">در حال بارگذاری...</div>
+      </div>
+    </div>
+
+    <!-- CARTABLE (LEAVES) -->
+    <div class="page" id="page-leaves">
+      <div class="segmented" id="cartableSegs">
+        <button class="seg-btn" onclick="switchCartableTab('self', this)">👤 خودم</button>
+        <button class="seg-btn active" onclick="switchCartableTab('team', this)">👥 پرسنل</button>
+        <button class="seg-btn" onclick="switchCartableTab('petty', this)">💰 تنخواه</button>
+        <button class="seg-btn" onclick="switchCartableTab('mat', this)">🧱 مصالح</button>
+      </div>
+      <div id="cartableSelf" style="display:none">
+        <div class="card" id="onCallCard" style="border-color:rgba(245,158,11,.4)">
+          <div class="card-title">
+            <span>⏰ آنکال</span>
+            <span class="bdg bdg-wa" style="font-size:10.5px">۱۵:۰۰ تا ۰۳:۰۰</span>
+          </div>
+          <div id="onCallBody">
+            <div style="text-align:center;padding:15px;color:var(--tx-m);font-size:12px">در حال بارگذاری...</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>📅 درخواست مرخصی خودم</span></div>
+          <p style="font-size:12px;color:var(--tx-m);margin-bottom:12px">ثبت درخواست مرخصی برای خودتان</p>
+          <button class="btn btn-pri" style="width:100%" onclick="openModal('ownLeaveModal')">➕ ثبت درخواست مرخصی</button>
+        </div>
+      </div>
+      <div id="cartablePetty" style="display:none">
+        <div class="card">
+          <div class="card-title"><span>💰 تنخواه</span><span class="bdg bdg-mu" id="pcBalance">—</span></div>
+          <div id="pcSummary" style="font-size:12px;color:var(--tx-m)"></div>
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button class="btn btn-sec" style="flex:1" onclick="pcToggleSms()">📩 چسباندن پیامک</button>
+            <button class="btn btn-sec" style="flex:1" onclick="pcOpenForm(false)">✍️ ثبت دستی</button>
+          </div>
+        </div>
+        <div class="card" id="pcSmsBox" style="display:none">
+          <div class="card-title"><span>📩 پیامک بانک</span></div>
+          <textarea class="form-input" id="pcSmsText" rows="5" placeholder="متن پیامک را اینجا بچسبانید"></textarea>
+          <button class="btn btn-pri" style="width:100%;margin-top:8px" onclick="pcParseSms()">خواندن پیامک</button>
+        </div>
+        <div class="card" id="pcForm" style="display:none">
+          <div class="card-title"><span>ثبت تنخواه</span></div>
+          <div id="pcNote" style="display:none;font-size:12px;color:var(--wa);margin-bottom:8px"></div>
+          <div class="form-group"><label class="form-label">تاریخ (شمسی)</label><input class="form-input" id="pcDate" placeholder="1405/08/26" style="direction:ltr;text-align:center"></div>
+          <div class="form-group"><label class="form-label">مبلغ (ریال)</label><input class="form-input" id="pcAmount" inputmode="numeric" placeholder="مثلاً 3200000" style="direction:ltr;text-align:center"></div>
+          <div class="form-group"><label class="form-label">نوع</label><select class="form-input" id="pcType"><option value="withdraw">برداشت</option></select></div>
+          <div class="form-group"><label class="form-label">شرح</label><input class="form-input" id="pcDesc" placeholder="مثلاً خرید لوله"></div>
+          <div class="form-group"><label class="form-label">پروژه</label><select class="form-input" id="pcProject"></select></div>
+          <div class="form-group"><label class="form-label">عکس رسید (اختیاری)</label><input type="file" accept="image/*" id="pcFile" onchange="pcPickImage(this)"><div id="pcImgInfo" style="font-size:11px;color:var(--tx-m);margin-top:4px"></div></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-pri" style="flex:1" id="pcSaveBtn" onclick="pcSave()">ثبت در تنخواه</button>
+            <button class="btn btn-sec" onclick="pcCloseForm()">انصراف</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>ردیف‌ها</span></div>
+          <div style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;margin-bottom:6px;width:100%;max-width:100%;box-sizing:border-box;overflow:hidden">
+            <input class="form-input" id="pcRegDate" placeholder="روز ثبت 1405/09/14" style="direction:ltr;text-align:center;width:100% !important;min-width:0;box-sizing:border-box;margin:0" onchange="pcSetReg(this.value)">
+            <button class="btn btn-sec" style="padding:8px 10px;white-space:nowrap;font-size:12px;width:auto;margin:0" onclick="pcRegToday()">امروز</button>
+            <button class="btn btn-sec" style="padding:8px 10px;white-space:nowrap;font-size:12px;width:auto;margin:0" onclick="pcRegAll()">همه</button>
+          </div>
+          <div style="font-size:11px;color:var(--tx-m);margin-bottom:6px">فیلتر بر اساس روز ثبت در سیستم (نه تاریخ رسید)</div>
+          <div class="list" id="pcList"></div>
+        </div>
+      </div>
+      <div id="cartableMat" style="display:none"></div>
+      <div id="cartableTeam">
+        <div class="card hidden" id="manualAttCard">
+          <div class="card-title">
+            <span>📋 ثبت تردد گروهی</span>
+            <span class="bdg bdg-mu" style="font-size:10.5px" id="manualAttCardCnt">—</span>
+          </div>
+          <p style="font-size:12px;color:var(--tx-m);margin-bottom:12px">ثبت تردد دستی برای پرسنل تیم در روزهای گذشته</p>
+          <button class="btn btn-sec" style="width:100%" onclick="openManualAttendanceModal()">⏱ ثبت تردد دستی گروهی</button>
+        </div>
+        <div class="segmented" id="leaveSegs">
+          <button class="seg-btn active" onclick="switchLevTab('pending', this)">در انتظار<span class="cnt" id="cntLeavePending"></span></button>
+          <button class="seg-btn" onclick="switchLevTab('approved', this)">تأیید</button>
+          <button class="seg-btn" onclick="switchLevTab('rejected', this)">رد</button>
+        </div>
+        <div id="leavesList">
+          <div class="empty" style="padding:40px">در حال بارگذاری...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="page" id="page-profile">
+      <div class="profile-head">
+        <div class="avatar" id="profAvatar">—</div>
+        <div class="profile-name" id="profName">—</div>
+        <div class="profile-role">سرپرست</div>
+      </div>
+      <div class="card">
+        <div class="info-row">
+          <span class="k">کد پرسنلی</span>
+          <span class="v" id="profCode">—</span>
+        </div>
+        <div class="info-row">
+          <span class="k">سمت</span>
+          <span class="v" id="profPos">—</span>
+        </div>
+        <div class="info-row">
+          <span class="k">تعداد تیم</span>
+          <span class="v" id="profTeam">—</span>
+        </div>
+      </div>
+      <button class="btn btn-er" onclick="doLogout()">🚪 خروج از حساب</button>
+    </div>
+
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
+      <span class="icon">🏠</span><span>خانه</span>
+    </button>
+    <button class="nav-btn" data-tab="team" onclick="switchTab('team')">
+      <span class="icon">👥</span><span>تیم</span>
+    </button>
+    <button class="nav-btn" data-tab="reports" onclick="switchTab('reports')">
+      <span class="icon">📝</span><span>گزارش</span>
+      <span class="badge-dot hidden" id="badgeReports">0</span>
+    </button>
+    <button class="nav-btn" data-tab="leaves" onclick="switchTab('leaves')">
+      <span class="icon">🗂️</span><span>کارتابل</span>
+      <span class="badge-dot hidden" id="badgeLeaves">0</span>
+    </button>
+    <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')">
+      <span class="icon">👤</span><span>پروفایل</span>
+    </button>
+  </nav>
+
+</div>
+
+<!-- Own Leave Modal -->
+<div class="modal-overlay" id="ownLeaveModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">📅 درخواست مرخصی خودم</div>
+      <button class="modal-close" onclick="closeModal('ownLeaveModal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">تاریخ (روز / ماه / سال)</label>
+      <div class="form-row-3">
+        <input class="form-input" id="ownLvDay" type="number" placeholder="روز" min="1" max="31">
+        <input class="form-input" id="ownLvMonth" type="number" placeholder="ماه" min="1" max="12">
+        <input class="form-input" id="ownLvYear" type="number" placeholder="سال">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">نوع مرخصی</label>
+      <select class="form-input" id="ownLvType" onchange="onOwnLvTypeChange()">
+        <option value="ساعتی">ساعتی</option>
+        <option value="روزانه">روزانه</option>
+      </select>
+    </div>
+    <div id="ownLvHourlyBox">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">از ساعت</label>
+          <input class="form-input" id="ownLvFrom" type="time" step="60">
+        </div>
+        <div class="form-group">
+          <label class="form-label">تا ساعت</label>
+          <input class="form-input" id="ownLvTo" type="time" step="60">
+        </div>
+      </div>
+    </div>
+    <div id="ownLvDailyBox" style="display:none">
+      <div class="form-group">
+        <label class="form-label">تعداد روز (۱ تا ۳)</label>
+        <select class="form-input" id="ownLvNumDays">
+          <option value="1">۱ روز</option>
+          <option value="2">۲ روز</option>
+          <option value="3">۳ روز</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">دلیل</label>
+      <textarea class="form-input" id="ownLvReason" rows="2" placeholder="مثلاً: کار شخصی" oninput="autoResizeField(this)"></textarea>
+    </div>
+    <button class="btn btn-pri" id="ownLeaveSubmitBtn" onclick="doSubmitOwnLeave()">📤 ثبت درخواست</button>
+  </div>
+</div>
+
+<!-- Own Report Modal -->
+<div class="modal-overlay" id="ownReportModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">📝 ثبت گزارش کار </div>
+      <button class="modal-close" onclick="closeModal('ownReportModal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">شرح فعالیت</label>
+      <textarea class="form-input" id="ownAct" rows="3" placeholder="مثلاً: سرویس کولر شیمی" oninput="autoResizeField(this)"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">مدت (دقیقه)</label>
+      <input class="form-input" id="ownDur" type="number" placeholder="مثلاً 90">
+    </div>
+    <div class="form-group">
+      <label class="form-label">متریال مصرفی (اختیاری)</label>
+      <textarea class="form-input" id="ownMat" rows="1" placeholder="فیلتر، روغن..." oninput="autoResizeField(this)"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">مشکلات/نواقص (اختیاری)</label>
+      <textarea class="form-input" id="ownIss" rows="2" oninput="autoResizeField(this)"></textarea>
+    </div>
+    <button class="btn btn-pri" id="ownSubmitBtn" onclick="doSubmitOwnReport()">📤 ثبت گزارش</button>
+  </div>
+</div>
+
+<!-- Manual Attendance Modal (تردد دستی گروهی) -->
+<div class="modal-overlay" id="manualAttendanceModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">⏱ ثبت تردد دستی گروهی</div>
+      <button class="modal-close" onclick="closeModal('manualAttendanceModal')">✕</button>
+    </div>
+    <div style="font-size:11.5px;color:var(--tx-m);line-height:1.8;margin-bottom:12px">
+      هر سطر یک رکورد تردد است. یک پرسنل می‌تواند در همین روز چند رکورد با پروژه‌های مختلف داشته باشد.
+      رکوردها پس از ثبت، در انتظار تأیید مدیر قرار می‌گیرند.
+    </div>
+    <div class="form-group">
+      <label class="form-label">تاریخ (روز / ماه / سال)</label>
+      <div class="form-row-3">
+        <input class="form-input" id="mtDay" type="number" placeholder="روز" min="1" max="31">
+        <input class="form-input" id="mtMonth" type="number" placeholder="ماه" min="1" max="12">
+        <input class="form-input" id="mtYear" type="number" placeholder="سال">
+      </div>
+    </div>
+    <div id="mtRows"></div>
+    <button class="btn btn-sec" style="width:100%;margin-bottom:10px" onclick="addManualAttRow()">➕ افزودن سطر</button>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-ok" id="mtSubmitBtn" style="flex:2" onclick="doSubmitManualAttendance()">✅ تأیید</button>
+      <button class="btn btn-er" style="flex:1" onclick="closeModal('manualAttendanceModal')">❌ انصراف</button>
+    </div>
+    <div id="mtMsg" style="margin-top:10px;font-size:12.5px;line-height:1.7"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+function autoResizeField(ta){ if(!ta) return; ta.style.height = 'auto'; ta.style.height = Math.max(44, Math.min(300, ta.scrollHeight)) + 'px'; }
+
+var TOKEN = <?= JSON.stringify(token) ?>;
+var BASE_URL = '<?= webAppUrl ?>';
+var _userInfo = <?= JSON.stringify(userInfo) ?>;
+var _currentTab = 'home';
+var _currentRepFilter = 'pending';
+var _currentLevFilter = 'pending';
+var _timerInterval = null;
+var _openShift = null;
+var _busyClock = false;
+var _counts = { reports: {pending:0,approved:0,rejected:0}, leaves: {pending:0,approved:0,rejected:0} };
+
+function api(action, params){
+  params = params || {};
+  params.action = action;
+  params.t = TOKEN;
+  return fetch(BASE_URL, { method:'POST', body:JSON.stringify(params), cache:'no-store' })
+    .then(function(r){ return r.json(); });
+}
+function esc(s){ return String(s==null?'':s).replace(/[<>&"']/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c];}); }
+function toFa(n){ return String(n).replace(/\d/g, function(d){ return '۰۱۲۳۴۵۶۷۸۹'[d]; }); }
+function toast(msg, type){
+  var t = document.getElementById('toast');
+  t.className = 'toast ' + (type||'info');
+  t.textContent = msg;
+  setTimeout(function(){ t.classList.add('show'); }, 10);
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 3500);
+}
+
+/* ============ CARTABLE (Self/Team sub-tabs) ============ */
+function switchCartableTab(which, el){
+  var self = document.getElementById('cartableSelf');
+  var team = document.getElementById('cartableTeam');
+  var petty = document.getElementById('cartablePetty');
+  if(!self || !team) return;
+  if(petty) petty.style.display = 'none';
+  if(which === 'self'){
+    self.style.display = '';
+    team.style.display = 'none';
+    loadOnCallCard();
+  } else if(which === 'petty'){
+    self.style.display = 'none';
+    team.style.display = 'none';
+    if(petty) petty.style.display = '';
+    loadPetty();
+  } else {
+    self.style.display = 'none';
+    team.style.display = '';
+    loadLeaves();
+  }
+  if(el){
+    document.querySelectorAll('#cartableSegs .seg-btn').forEach(function(b){ b.classList.remove('active'); });
+    el.classList.add('active');
+  }
+  window.scrollTo(0, 0);
+}
+
+/* ============ PETTY CASH (تنخواه) ============ */
+var _pcSms = null, _pcImg = null, _pcBusy = false;
+function _pcEsc(s){ return String(s == null ? '' : s).replace(/[<>&"']/g, function(c){ return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function _pcMoney(n){ n = Number(n) || 0; return (n < 0 ? '−' : '') + Math.abs(n).toLocaleString('fa-IR'); }
+function _pcDigits(s){
+  return String(s || '').replace(/[۰-۹]/g, function(d){ return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); })
+    .replace(/[٠-٩]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); });
+}
+function _pcToday(){
+  try {
+    var o = {};
+    new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn', { year:'numeric', month:'2-digit', day:'2-digit' })
+      .formatToParts(new Date()).forEach(function(p){ o[p.type] = p.value; });
+    return /^\d{4}$/.test(o.year) ? o.year + '/' + o.month + '/' + o.day : '';
+  } catch(e){ return ''; }
+}
+function openPettyTab(){
+  switchTab('leaves');
+  switchCartableTab('petty', document.querySelectorAll('#cartableSegs .seg-btn')[2]);
+}
+function pcToggleSms(){
+  var b = document.getElementById('pcSmsBox');
+  document.getElementById('pcForm').style.display = 'none';
+  b.style.display = b.style.display === 'none' ? '' : 'none';
+}
+var _pcEditId = null, _pcRows = [], _pcRegDate = null;
+function pcCloseForm(){ _pcEditId = null; document.getElementById('pcForm').style.display = 'none'; var _b = document.getElementById('pcSaveBtn'); if(_b) _b.textContent = 'ثبت در تنخواه'; }
+function pcSetReg(v){ _pcRegDate = _pcDigits(v).trim(); loadPetty(); }
+function pcRegToday(){ _pcRegDate = _pcToday(); var e = document.getElementById('pcRegDate'); if(e) e.value = _pcRegDate; loadPetty(); }
+function pcRegAll(){ _pcRegDate = ''; var e = document.getElementById('pcRegDate'); if(e) e.value = ''; loadPetty(); }
+function pcEdit(id){
+  var r = null;
+  for(var i = 0; i < _pcRows.length; i++){ if(Number(_pcRows[i].id) === Number(id)){ r = _pcRows[i]; break; } }
+  if(!r || !r.canEdit) return;
+  pcOpenForm(false);
+  _pcEditId = Number(id);
+  document.getElementById('pcDate').value = r.date || '';
+  document.getElementById('pcAmount').value = Math.abs(r.amount);
+  document.getElementById('pcDesc').value = r.description || '';
+  var pv = r.projectCode || '';
+  (function setP(n){
+    var ps = document.getElementById('pcProject');
+    if(ps && (ps.options.length > 1 || n <= 0)){ ps.value = pv; }
+    else setTimeout(function(){ setP(n - 1); }, 200);
+  })(10);
+  var nt = document.getElementById('pcNote');
+  nt.textContent = 'در حال ویرایش ردیف؛ برای تغییر عکس رسید، عکس جدید انتخاب کنید';
+  nt.style.display = '';
+  document.getElementById('pcSaveBtn').textContent = 'ذخیره ویرایش';
+  try { document.getElementById('pcForm').scrollIntoView({behavior: 'smooth'}); } catch(e){}
+}
+function pcOpenForm(fromSms){
+  _pcEditId = null;
+  var _sb = document.getElementById('pcSaveBtn'); if(_sb) _sb.textContent = 'ثبت در تنخواه';
+  document.getElementById('pcSmsBox').style.display = 'none';
+  document.getElementById('pcForm').style.display = '';
+  var ps = document.getElementById('pcProject'), src = document.getElementById('projectSelect');
+  ps.innerHTML = '<option value="">بدون پروژه</option>';
+  if(src){ for(var i = 0; i < src.options.length; i++){ var o = document.createElement('option'); o.value = src.options[i].value; o.textContent = src.options[i].text; ps.appendChild(o); } }
+  if(!fromSms){
+    _pcSms = null;
+    document.getElementById('pcDate').value = _pcToday();
+    document.getElementById('pcAmount').value = '';
+    document.getElementById('pcType').value = 'withdraw';
+    document.getElementById('pcDesc').value = '';
+    document.getElementById('pcNote').style.display = 'none';
+  }
+  _pcImg = null;
+  document.getElementById('pcFile').value = '';
+  document.getElementById('pcImgInfo').textContent = '';
+}
+
+function pcParseSms(){
+  var text = document.getElementById('pcSmsText').value.trim();
+  if(!text){ toast('متن پیامک را بچسبانید', 'err'); return; }
+  api('pettyParseSms', { text: text }).then(function(res){
+    if(!res.ok){ toast('خطا: ' + (res.error || 'نامشخص'), 'err'); return; }
+    var d = res.data || {};
+    if(!d.ok){ toast('پیامک خوانده نشد: ' + (d.problems || []).join('، '), 'err'); return; }
+    if (d.type === 'deposit') { toast('این پیامک واریز است؛ واریز را حسابداری ثبت می‌کند', 'err'); return; }
+    pcOpenForm(true);
+    _pcSms = { raw: text, balance: d.balance };
+    document.getElementById('pcDate').value = d.jalali || '';
+    document.getElementById('pcAmount').value = d.amount || '';
+    document.getElementById('pcType').value = 'withdraw';
+    var note = document.getElementById('pcNote');
+    note.textContent = d.yearGuessed ? 'سال در پیامک نبود و حدس زده شد؛ تاریخ را بررسی کنید. شرح و پروژه را خودتان بنویسید.' : 'از پیامک خوانده شد. شرح و پروژه را خودتان بنویسید.';
+    note.style.display = '';
+    document.getElementById('pcSmsText').value = '';
+  }).catch(function(e){ toast('خطا: ' + e.message, 'err'); });
+}
+
+function pcPickImage(inp){
+  var f = inp.files && inp.files[0];
+  if(!f){ _pcImg = null; document.getElementById('pcImgInfo').textContent = ''; return; }
+  var info = document.getElementById('pcImgInfo');
+  info.textContent = 'در حال آماده‌سازی عکس...';
+  var url = URL.createObjectURL(f), img = new Image();
+  img.onload = function(){
+    function make(max, q){
+      var r = Math.min(1, max / Math.max(img.width, img.height));
+      var c = document.createElement('canvas');
+      c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', q);
+    }
+    var out = make(1600, 0.8);
+    if(out.length > 5000000) out = make(1200, 0.6);
+    URL.revokeObjectURL(url);
+    if(out.length > 5300000){ _pcImg = null; info.textContent = 'عکس خیلی بزرگ است'; toast('عکس خیلی بزرگ است', 'err'); return; }
+    _pcImg = out;
+    info.textContent = 'عکس آماده شد (' + Math.round(out.length * 0.75 / 1024) + ' کیلوبایت)';
+  };
+  img.onerror = function(){ URL.revokeObjectURL(url); _pcImg = null; info.textContent = 'عکس خوانده نشد'; };
+  img.src = url;
+}
+
+function pcSave(){
+  if(_pcBusy) return;
+  var date = _pcDigits(document.getElementById('pcDate').value).trim();
+  var amount = parseInt(_pcDigits(document.getElementById('pcAmount').value).replace(/[^\d]/g, ''), 10);
+  if(!/^\d{4}\/\d{1,2}\/\d{1,2}$/.test(date)){ toast('تاریخ را مثل 1405/08/26 بنویسید', 'err'); return; }
+  if(!amount || amount <= 0){ toast('مبلغ را وارد کنید', 'err'); return; }
+  var type = document.getElementById('pcType').value;
+  var desc = document.getElementById('pcDesc').value.trim();
+  if(type === 'withdraw' && desc.length < 2){ toast('شرح را بنویسید', 'err'); return; }
+  var payload = {
+    date: date, amount: amount, type: type, description: desc,
+    projectCode: document.getElementById('pcProject').value,
+    receipt: _pcImg || '',
+    source: _pcSms ? 'sms' : 'manual',
+    rawSms: _pcSms ? _pcSms.raw : '',
+    balanceAfter: _pcSms && _pcSms.balance != null ? _pcSms.balance : ''
+  };
+  _pcBusy = true;
+  var btn = document.getElementById('pcSaveBtn'); btn.textContent = '⏳ در حال ثبت...';
+  api(_pcEditId ? 'pettyEdit' : 'pettyAdd', _pcEditId ? Object.assign({id: _pcEditId}, payload) : payload).then(function(res){
+    _pcBusy = false; btn.textContent = 'ثبت در تنخواه';
+    if(!res.ok){ toast('خطا: ' + (res.error || 'نامشخص'), 'err'); return; }
+    toast('✅ در تنخواه ثبت شد', 'ok');
+    _pcSms = null; _pcImg = null; _pcEditId = null;
+    pcCloseForm();
+    loadPetty();
+  }).catch(function(e){ _pcBusy = false; btn.textContent = 'ثبت در تنخواه'; toast('خطا: ' + e.message, 'err'); });
+}
+
+function loadPetty(){
+  var box = document.getElementById('pcList');
+  if(!box) return;
+  if(_pcRegDate === null){ _pcRegDate = _pcToday(); var _re = document.getElementById('pcRegDate'); if(_re) _re.value = _pcRegDate; }
+  box.innerHTML = '<div class="empty" style="padding:20px;font-size:12px">در حال بارگذاری...</div>';
+  api('pettyList', { order: 'desc', regDate: _pcRegDate || '' }).then(function(res){
+    if(!res.ok){ box.innerHTML = '<div class="empty" style="padding:20px;font-size:12px;color:var(--er)">' + _pcEsc(res.error || 'خطا') + '</div>'; return; }
+    var d = res.data || { rows: [] };
+    _pcRows = d.rows || [];
+    document.getElementById('pcBalance').textContent = 'موجودی ' + _pcMoney(d.balance) + ' ریال';
+    document.getElementById('pcSummary').textContent = 'واریز ' + _pcMoney(d.deposit) + ' · برداشت ' + _pcMoney(d.withdraw) + ' (کل ردیف‌های زیر)';
+    if(!d.rows.length){ box.innerHTML = '<div class="empty" style="padding:20px;font-size:12px">هنوز ردیفی ثبت نشده</div>'; return; }
+    box.innerHTML = d.rows.map(function(r){
+      var plus = r.amount >= 0;
+      return '<div style="display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--bd)' + (r.canEdit ? ';cursor:pointer" onclick="pcEdit(' + Number(r.id) + ')">' : '">')
+        + '<div style="min-width:0"><div style="font-size:13px">' + _pcEsc(r.description || (plus ? 'واریز' : 'برداشت'))
+        + (r.hasReceipt ? ' <span style="cursor:pointer" onclick="event.stopPropagation();pcShowReceipt(' + Number(r.id) + ')">🖼</span>' : '') + '</div>'
+        + '<div style="font-size:11px;color:var(--tx-m)">' + _pcEsc(r.date) + (r.time ? ' ' + _pcEsc(r.time) : '') + (r.projectName ? ' · ' + _pcEsc(r.projectName) : '') + (r.createdDate ? ' · ثبت ' + _pcEsc(r.createdDate) + ' ' + _pcEsc(r.createdTime || '') : '') + '</div>'
+        + (r.canDelete ? '<span style="cursor:pointer;color:var(--er);font-size:11px" onclick="event.stopPropagation();pcDelete(' + Number(r.id) + ')">حذف</span>' : '') + '</div>'
+        + '<div style="font-size:13px;font-weight:600;white-space:nowrap;color:' + (plus ? 'var(--ok)' : 'var(--er)') + '">' + (plus ? '+' : '') + _pcMoney(r.amount) + '</div></div>';
+    }).join('');
+  }).catch(function(e){ box.innerHTML = '<div class="empty" style="padding:20px;font-size:12px;color:var(--er)">خطای ارتباط: ' + _pcEsc(e.message) + '</div>'; });
+}
+
+function pcShowReceipt(id){
+  api('pettyReceipt', { id: id }).then(function(res){
+    if(!res.ok){ toast('خطا: ' + (res.error || 'نامشخص'), 'err'); return; }
+    var ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.85);z-index:99999;display:flex;align-items:center;justify-content:center;padding:12px';
+    var im = document.createElement('img');
+    im.src = res.data.dataUrl;
+    im.style.cssText = 'max-width:100%;max-height:100%;border-radius:8px';
+    ov.appendChild(im);
+    ov.onclick = function(){ document.body.removeChild(ov); };
+    document.body.appendChild(ov);
+  });
+}
+
+function pcDelete(id){
+  if(!confirm('این ردیف تنخواه حذف شود؟')) return;
+  api('pettyDelete', { id: id }).then(function(res){
+    if(!res.ok){ toast('خطا: ' + (res.error || 'نامشخص'), 'err'); return; }
+    toast('حذف شد', 'ok');
+    loadPetty();
+  });
+}
+
+
+/* ============ ON-CALL ============ */
+function loadOnCallCard(){
+  api('getOnCallStatus', {}).then(function(res){
+    var body = document.getElementById('onCallBody');
+    if(!body) return;
+    if(!res.ok || !res.data){
+      body.innerHTML = '<div style="text-align:center;padding:15px;color:var(--er);font-size:12px">خطا در بارگذاری</div>';
+      return;
+    }
+    var d = res.data;
+    var active = d.active;
+    var hasOpen = d.hasOpen;
+    var html = '';
+    if(hasOpen && d.open){
+      html += '<div style="background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.35);border-radius:12px;padding:14px;margin-bottom:10px">';
+      html += '<div style="font-weight:600;color:var(--ok);margin-bottom:6px">\u2705 \u0622\u0646\u06a9\u0627\u0644 \u0641\u0639\u0627\u0644</div>';
+      html += '<div style="font-size:12px;color:var(--tx-m);margin-bottom:4px">\u0648\u0631\u0648\u062f: ' + esc(d.open.inTime) + ' \u2014 ' + esc(d.open.dateJalali) + '</div>';
+      html += '</div>';
+      html += '<button class="btn btn-er" id="onCallOutBtn" style="width:100%">\ud83d\udd34 \u062e\u0631\u0648\u062c \u0622\u0646\u06a9\u0627\u0644</button>';
+    } else {
+      if(!active){
+        html += '<div style="background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);border-radius:10px;padding:10px 14px;margin-bottom:10px;font-size:12px;color:var(--wa);text-align:center">\u23f0 \u0641\u0642\u0637 \u0628\u06cc\u0646 15:00 \u062a\u0627 03:00 \u0641\u0639\u0627\u0644 \u0627\u0633\u062a</div>';
+      } else {
+        html += '<div style="background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.3);border-radius:10px;padding:10px 14px;margin-bottom:10px;font-size:12px;color:var(--pri);text-align:center">\u0628\u0631\u0627\u06cc \u06a9\u0627\u0631 \u0628\u0639\u062f \u0627\u0632 \u0633\u0627\u0639\u062a \u06a9\u0627\u0631\u06cc</div>';
+      }
+      html += '<div class="form-group" style="margin-bottom:10px">';
+      html += '<label class="form-label" style="margin-bottom:4px;font-size:11px">\u067e\u0631\u0648\u0698\u0647</label>';
+      html += '<select class="form-input" id="onCallProject" style="margin:0">';
+      (d.projects||[]).forEach(function(p){
+        html += '<option value="' + esc(p.code) + '">' + esc(p.name) + '</option>';
+      });
+      html += '</select></div>';
+      html += '<button class="btn btn-ok" id="onCallInBtn" style="width:100%' + (active?'':';opacity:.55;cursor:not-allowed') + '" ' + (active?'':'disabled') + '>\ud83d\udfe2 \u0648\u0631\u0648\u062f \u0622\u0646\u06a9\u0627\u0644</button>';
+    }
+    body.innerHTML = html;
+    var inBtn = document.getElementById('onCallInBtn');
+    if(inBtn){ inBtn.onclick = doOnCallClockIn; }
+    var outBtn = document.getElementById('onCallOutBtn');
+    if(outBtn){ outBtn.onclick = doOnCallClockOut; }
+  }).catch(function(e){
+    var body = document.getElementById('onCallBody');
+    if(body) body.innerHTML = '<div style="text-align:center;padding:15px;color:var(--er);font-size:12px">' + esc(e.message) + '</div>';
+  });
+}
+
+function doOnCallClockIn(){
+  var proj = document.getElementById('onCallProject');
+  if(!proj || !proj.value){ toast('\u067e\u0631\u0648\u0698\u0647 \u0627\u0646\u062a\u062e\u0627\u0628 \u0646\u0634\u062f\u0647', 'err'); return; }
+  var btn = document.getElementById('onCallInBtn');
+  if(btn){ btn.disabled = true; btn.textContent = '\u23f3 \u062f\u0631 \u062d\u0627\u0644 \u062f\u0631\u06cc\u0627\u0641\u062a \u0645\u0648\u0642\u0639\u06cc\u062a...'; }
+  getLoc(function(lat, lng){
+    if(btn){ btn.textContent = '\u23f3 \u062f\u0631 \u062d\u0627\u0644 \u062b\u0628\u062a...'; }
+    api('onCallClockIn', { p: proj.value, lat: lat || 0, lng: lng || 0 }).then(function(res){
+      if(!res.ok){
+        toast('\u062e\u0637\u0627: ' + (res.error || '\u0646\u0627\u0645\u0634\u062e\u0635'), 'err');
+        if(btn){ btn.disabled = false; btn.textContent = '\ud83d\udfe2 \u0648\u0631\u0648\u062f \u0622\u0646\u06a9\u0627\u0644'; }
+        return;
+      }
+      toast('\u2705 \u0648\u0631\u0648\u062f \u0622\u0646\u06a9\u0627\u0644 \u062b\u0628\u062a \u0634\u062f: ' + res.data.time, 'ok');
+      loadOnCallCard();
+    }).catch(function(e){
+      toast('\u062e\u0637\u0627: ' + e.message, 'err');
+      if(btn){ btn.disabled = false; btn.textContent = '\ud83d\udfe2 \u0648\u0631\u0648\u062f \u0622\u0646\u06a9\u0627\u0644'; }
+    });
+  });
+}
+
+function doOnCallClockOut(){
+  var btn = document.getElementById('onCallOutBtn');
+  if(btn){ btn.disabled = true; btn.textContent = '\u23f3 \u062f\u0631 \u062d\u0627\u0644 \u062f\u0631\u06cc\u0627\u0641\u062a \u0645\u0648\u0642\u0639\u06cc\u062a...'; }
+  getLoc(function(lat, lng){
+    if(btn){ btn.textContent = '\u23f3 \u062f\u0631 \u062d\u0627\u0644 \u062b\u0628\u062a...'; }
+    api('onCallClockOut', { lat: lat || 0, lng: lng || 0 }).then(function(res){
+      if(!res.ok){
+        toast('\u062e\u0637\u0627: ' + (res.error || '\u0646\u0627\u0645\u0634\u062e\u0635'), 'err');
+        if(btn){ btn.disabled = false; btn.textContent = '\ud83d\udd34 \u062e\u0631\u0648\u062c \u0622\u0646\u06a9\u0627\u0644'; }
+        return;
+      }
+      toast('\u2705 \u062e\u0631\u0648\u062c \u0622\u0646\u06a9\u0627\u0644 \u062b\u0628\u062a \u0634\u062f \u2014 \u0645\u0646\u062a\u0638\u0631 \u062a\u0623\u06cc\u06cc\u062f \u0645\u062f\u06cc\u0631', 'ok');
+      loadOnCallCard();
+    }).catch(function(e){
+      toast('\u062e\u0637\u0627: ' + e.message, 'err');
+      if(btn){ btn.disabled = false; btn.textContent = '\ud83d\udd34 \u062e\u0631\u0648\u062c \u0622\u0646\u06a9\u0627\u0644'; }
+    });
+  });
+}
+
+function switchTab(tab){
+  _currentTab = tab;
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  document.getElementById('page-' + tab).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.tab === tab); });
+  window.scrollTo(0, 0);
+  if(tab === 'team') loadTeam();
+  if(tab === 'reports') loadReports();
+  if(tab === 'leaves'){
+    var _selfEl = document.getElementById('cartableSelf');
+    var _teamEl = document.getElementById('cartableTeam');
+    if(_selfEl) _selfEl.style.display = 'none';
+    if(_teamEl) _teamEl.style.display = '';
+    var _pcEl = document.getElementById('cartablePetty'); if(_pcEl) _pcEl.style.display = 'none';
+    var _cs = document.querySelectorAll('#cartableSegs .seg-btn');
+    if(_cs[0]) _cs[0].classList.remove('active');
+    if(_cs[1]) _cs[1].classList.add('active');
+    loadManualAttCard();
+    loadLeaves();
+  }
+  if(tab === 'profile') loadProfile();
+}
+
+/* auto-refresh */
+(function(){
+  function tick(){
+    if (document.hidden) return;
+    try {
+      if (_currentTab === 'home') {
+        loadHomeStats();
+        loadMyTodayAttendance();
+      }
+      else if (_currentTab === 'reports') loadReports();
+      else if (_currentTab === 'leaves') loadLeaves();
+      else if (_currentTab === 'team') loadTeam();
+    } catch(e){}
+  }
+  document.addEventListener('visibilitychange', function(){
+    if (!document.hidden) tick();
+  });
+  window.addEventListener('pageshow', function(e){
+    if (e.persisted) tick();
+  });
+  setInterval(tick, 30000);
+})();
+
+/* ============ HOME ============ */
+function refreshAll(){
+  api('myStatus').then(function(res){
+    if(!res.ok){ document.getElementById('loading').textContent = 'خطا: ' + (res.error||'نامعلوم'); return; }
+    onMyStatus(res.data);
+  }).catch(function(e){
+    document.getElementById('loading').textContent = 'خطای ارتباط: ' + e.message;
+  });
+  loadHomeStats();
+  loadMyTodayAttendance();
+}
+
+function onMyStatus(res){
+  _userInfo = res.userInfo || _userInfo;
+  document.getElementById('loading').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('headerName').textContent = _userInfo.name || '—';
+  document.getElementById('profName').textContent = _userInfo.name || '—';
+  document.getElementById('profCode').textContent = _userInfo.personnelCode || '—';
+  document.getElementById('profPos').textContent = _userInfo.position || '—';
+  document.getElementById('profAvatar').textContent = (_userInfo.name || '?').substring(0,1);
+
+  window._projects = res.projects || [];
+  var ps = document.getElementById('projectSelect');
+  ps.innerHTML = '';
+  window._projects.forEach(function(p){
+    var o = document.createElement('option');
+    o.value = p.code; o.textContent = p.name;
+    ps.appendChild(o);
+  });
+
+  var badge = document.getElementById('statusBadge');
+  var loc = document.getElementById('statusLoc');
+  var timerWrap = document.getElementById('timerWrap');
+  var statusMeta = document.getElementById('statusMeta');
+  var notStarted = document.getElementById('notStartedArea');
+  var started = document.getElementById('startedArea');
+
+  if(res.open){
+    _openShift = res.open;
+    badge.className = 'badge-status active';
+    badge.textContent = 'در حال کار';
+    loc.textContent = '📍 ' + (res.open.project || '—');
+    timerWrap.style.display = 'flex';
+    statusMeta.style.display = 'block';
+    notStarted.style.display = 'none';
+    started.style.display = 'block';
+    document.getElementById('metaIn').textContent = res.open.inTime || '—';
+    document.getElementById('metaOut').textContent = res.open.outTime || '—';
+       document.getElementById('timerSub').textContent = 'از ' + (res.open.inTime || '—');
+    startTimerUpdates(res.open);
+    var copyBtn1 = document.getElementById('copyTodayBtn');
+    if(copyBtn1) copyBtn1.classList.add('hidden');
+  } else {
+    _openShift = null;
+    badge.className = 'badge-status idle';
+    badge.textContent = 'شروع نشده';
+    loc.textContent = '📍 —';
+       timerWrap.style.display = 'none';
+    statusMeta.style.display = 'none';
+    notStarted.style.display = 'block';
+    started.style.display = 'none';
+    if(_timerInterval) clearInterval(_timerInterval);
+    var copyBtn2 = document.getElementById('copyTodayBtn');
+    if(copyBtn2) copyBtn2.classList.remove('hidden');
+  }
+}
+
+function startTimerUpdates(open){
+  if(_timerInterval) clearInterval(_timerInterval);
+  function update(){
+    if(!open || !open.inTime) return;
+    var parts = String(open.inTime).split(':');
+    if(parts.length < 2) return;
+    var inMin = parseInt(parts[0],10)*60 + parseInt(parts[1],10);
+    var now = new Date();
+    var nowMin = now.getHours()*60 + now.getMinutes();
+    var diff = nowMin - inMin;
+    if(diff < 0) diff += 24*60;
+    var h = Math.floor(diff/60);
+    var m = diff % 60;
+    document.getElementById('timerText').textContent = toFa(h) + ':' + toFa(m<10?'0'+m:m);
+    var pct = Math.min(1, diff/720);
+    var circ = 2 * Math.PI * 64;
+    document.getElementById('timerFg').setAttribute('stroke-dashoffset', circ * (1 - pct));
+  }
+  update();
+  _timerInterval = setInterval(update, 30000);
+}
+
+function getLoc(cb){
+  var done = false;
+  window._gpsErr = '';
+  function fin(a, b){ if(done) return; done = true; cb(a, b); }
+  setTimeout(function(){ if(!window._gpsErr) window._gpsErr = 'زمان دریافت موقعیت تمام شد'; fin(null, null); }, 32000);
+  if(!navigator.geolocation){ window._gpsErr = 'این مرورگر GPS ندارد'; fin(null, null); return; }
+  function ok(p){ fin(p.coords.latitude, p.coords.longitude); }
+  function bad(e){
+    if(e && e.code === 1){ window._gpsErr = 'مجوز موقعیت رد شده؛ در تنظیمات مرورگر اجازه دهید'; fin(null, null); return; }
+    window._gpsErr = (e && e.code === 3) ? 'زمان دریافت موقعیت تمام شد' : 'موقعیت در دسترس نیست؛ GPS گوشی را روشن کنید';
+    try {
+      navigator.geolocation.getCurrentPosition(ok, function(e2){
+        if(e2 && e2.code === 1) window._gpsErr = 'مجوز موقعیت رد شده؛ در تنظیمات مرورگر اجازه دهید';
+        fin(null, null);
+      }, { enableHighAccuracy:false, timeout:18000, maximumAge:120000 });
+    } catch(e3){ fin(null, null); }
+  }
+  try {
+    navigator.geolocation.getCurrentPosition(ok, bad, { enableHighAccuracy:true, timeout:12000, maximumAge:0 });
+  } catch(e){ fin(null, null); }
+}
+
+function askNoGps(cb){
+  var sel = document.getElementById('projectSelect');
+  var ov = document.createElement('div');
+  ov.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
+  var bx = document.createElement('div');
+  bx.style.cssText = 'background:#fff;color:#111;border-radius:14px;padding:16px;max-width:360px;width:100%;direction:rtl;font-size:14px;line-height:1.7';
+  var t = document.createElement('div');
+  t.style.cssText = 'font-weight:700;margin-bottom:6px';
+  t.textContent = '📍 موقعیت (GPS) در دسترس نیست';
+  var m = document.createElement('div');
+  m.style.cssText = 'font-size:12px;color:#b45309;margin-bottom:10px';
+  m.textContent = (window._gpsErr || '') + ' — اگر GPS گوشی‌تان خراب است، پروژه و دلیل را بنویسید؛ ورود شما پس از تأیید مدیر نهایی می‌شود.';
+  var s2 = document.createElement('select');
+  s2.style.cssText = 'width:100%;padding:8px;margin-bottom:8px;border:1px solid #ccc;border-radius:8px;font-size:14px';
+  if(sel){ for(var i = 0; i < sel.options.length; i++){ var o = document.createElement('option'); o.value = sel.options[i].value; o.textContent = sel.options[i].text; s2.appendChild(o); } }
+  var r = document.createElement('textarea');
+  r.placeholder = 'دلیل (مثلاً: GPS گوشی کار نمی‌کند)';
+  r.rows = 2;
+  r.style.cssText = 'width:100%;padding:8px;border:1px solid #ccc;border-radius:8px;font-size:14px;box-sizing:border-box';
+  var row = document.createElement('div');
+  row.style.cssText = 'display:flex;gap:8px;margin-top:10px';
+  var b1 = document.createElement('button'); b1.textContent = 'ثبت ورود بدون GPS';
+  b1.style.cssText = 'flex:1;padding:10px;border:0;border-radius:8px;background:#16a34a;color:#fff;font-size:14px';
+  var b2 = document.createElement('button'); b2.textContent = 'انصراف';
+  b2.style.cssText = 'padding:10px 14px;border:0;border-radius:8px;background:#e5e7eb;color:#111;font-size:14px';
+  b2.onclick = function(){ document.body.removeChild(ov); };
+  b1.onclick = function(){
+    var pc = s2.value, why = r.value.trim();
+    if(!pc){ alert('پروژه را انتخاب کنید'); return; }
+    if(why.length < 3){ alert('دلیل را بنویسید'); return; }
+    document.body.removeChild(ov);
+    cb(pc, why);
+  };
+  row.appendChild(b1); row.appendChild(b2);
+  [t, m, s2, r, row].forEach(function(x){ bx.appendChild(x); });
+  ov.appendChild(bx);
+  document.body.appendChild(ov);
+}
+
+function _noGpsClockIn(pc, reason){
+  if(_busyClock) return;
+  _busyClock = true;
+  api('clockIn', { p:pc, lat:0, lng:0, noGps:1, reason:reason }).then(function(res){
+    _busyClock = false;
+    if(!res.ok){ toast('خطا: ' + res.error, 'err'); return; }
+    var _d = res.data || {};
+    toast('✅ ورود بدون GPS ثبت شد' + (_d.projectName ? ' — ' + _d.projectName : '') + (_d.pending ? ' (در انتظار تأیید مدیر)' : ''), 'ok');
+    setTimeout(refreshAll, 800);
+  }).catch(function(e){ _busyClock = false; toast('خطا: ' + e.message, 'err'); });
+}
+
+function doClockIn(){
+  if(_busyClock) return;
+  _busyClock = true;
+  getLoc(function(lat, lng){
+    if(lat == null || lng == null){
+      _busyClock = false;
+      askNoGps(function(pc, reason){ _noGpsClockIn(pc, reason); });
+      return;
+    }
+    api('clockIn', { p:'', lat:lat, lng:lng }).then(function(res){
+      _busyClock = false;
+      if(!res.ok){ toast('خطا: ' + res.error, 'err'); return; }
+      var _d = res.data || {};
+      toast('✅ ورود ثبت شد' + (_d.projectName ? ' — ' + _d.projectName : '') + (_d.status === 'خارج از محدوده' ? ' (خارج از محدوده)' : ''), 'ok');
+      setTimeout(refreshAll, 800);
+    }).catch(function(e){ _busyClock = false; toast('خطا: ' + e.message, 'err'); });
+  });
+}
+
+function doClockOut(){
+  if(_busyClock) return;
+  if(!confirm('پایان کار ثبت شود؟')) return;
+  _busyClock = true;
+  getLoc(function(lat, lng){
+    api('clockOut', { lat:lat||0, lng:lng||0 }).then(function(res){
+      _busyClock = false;
+      if(!res.ok){ toast('خطا: ' + res.error, 'err'); return; }
+      toast('✅ خروج ثبت شد', 'ok');
+      setTimeout(refreshAll, 800);
+    }).catch(function(e){ _busyClock = false; toast('خطا: ' + e.message, 'err'); });
+  });
+}
+
+function loadHomeStats(){
+  api('getSupervisorHome').then(function(res){
+    if(!res.ok) return;
+    var d = res.data || {};
+    document.getElementById('statTeam').textContent = toFa(d.teamSize || 0);
+    document.getElementById('statPresent').textContent = toFa(d.presentToday || 0);
+    document.getElementById('statReports').textContent = toFa(d.pendingReportsCount || 0);
+    document.getElementById('statLeaves').textContent = toFa(d.pendingLeavesCount || 0);
+    document.getElementById('profTeam').textContent = toFa(d.teamSize || 0) + ' نفر';
+
+    // badge
+    var br = document.getElementById('badgeReports');
+    if(d.pendingReportsCount > 0){ br.textContent = toFa(d.pendingReportsCount); br.classList.remove('hidden'); }
+    else br.classList.add('hidden');
+    var bl = document.getElementById('badgeLeaves');
+    if(d.pendingLeavesCount > 0){ bl.textContent = toFa(d.pendingLeavesCount); bl.classList.remove('hidden'); }
+    else bl.classList.add('hidden');
+
+    var tl = document.getElementById('todayList');
+    var records = d.todayRecords || [];
+    document.getElementById('todayCount').textContent = toFa(records.length) + ' نفر';
+    if(records.length === 0){
+      tl.innerHTML = '<div class="empty" style="padding:20px;font-size:12px">هنوز کسی از تیم وارد نشده</div>';
+    } else {
+      tl.innerHTML = records.map(function(r){
+        var statusBadge = r.status === 'خارج از محدوده' ? 'bdg-wa' : (r.outTime ? 'bdg-ok' : 'bdg-mu');
+        return '<div class="list-item">' +
+          '<div class="list-item-body">' +
+            '<div class="list-item-title">' + esc(r.name) + '</div>' +
+           '<div class="list-item-meta">' + esc(r.project||'—') + ' · ' + esc(r.inTime) + (r.outTime ? ' → ' + esc(r.outTime) : ' → 🔴 در حال کار') + '</div>' +
+          '</div>' +
+          '<span class="bdg ' + statusBadge + '">' + (r.status==='خارج از محدوده'?'خارج':'حاضر') + '</span>' +
+        '</div>';
+      }).join('');
+    }
+  }).catch(function(){});
+}
+
+function loadMyTodayAttendance(){
+  // فقط برای آمارهای تیم؛ خود شخص از myStatus گرفته می‌شود
+}
+
+/* ============ TEAM ============ */
+function loadTeam(){
+  var tl = document.getElementById('teamList');
+  tl.innerHTML = '<div class="empty" style="padding:20px;font-size:12px">در حال بارگذاری...</div>';
+  api('getSupervisorTeam').then(function(res){
+    if(!res.ok){ tl.innerHTML = '<div class="empty">خطا: ' + esc(res.error) + '</div>'; return; }
+    var team = res.data || [];
+    document.getElementById('teamCount').textContent = toFa(team.length) + ' نفر';
+    updateManualAttCard(team);
+    if(team.length === 0){
+      tl.innerHTML = '<div class="empty">تیمی ندارید</div>';
+      return;
+    }
+    tl.innerHTML = team.map(function(t){
+      var cls = t.status === 'فعال' ? 'bdg-ok' : 'bdg-mu';
+      return '<div class="list-item">' +
+        '<div class="list-item-body">' +
+          '<div class="list-item-title">' + esc(t.name) + '</div>' +
+          '<div class="list-item-meta">کد ' + esc(t.code) + ' · ' + esc(t.position||'—') + '</div>' +
+        '</div>' +
+        '<span class="bdg ' + cls + '">' + esc(t.status) + '</span>' +
+      '</div>';
+    }).join('');
+  }).catch(function(e){ tl.innerHTML = '<div class="empty">خطای ارتباط</div>'; });
+}
+
+/* ============ REPORTS ============ */
+function switchRepTab(f, el){
+  _currentRepFilter = f;
+  document.querySelectorAll('#reportSegs .seg-btn').forEach(function(b){ b.classList.remove('active'); });
+  if(el) el.classList.add('active');
+  loadReports();
+}
+
+function loadReports(){
+  var rl = document.getElementById('reportsList');
+  rl.innerHTML = '<div class="empty" style="padding:40px">در حال بارگذاری...</div>';
+  api('getSupervisorTeamReports', { filter: _currentRepFilter, from: window._repFrom || '', to: window._repTo || '' }).then(function(res){
+    if(!res.ok){ rl.innerHTML = '<div class="empty">خطا: ' + esc(res.error) + '</div>'; return; }
+    var d = res.data || {};
+    var reports = d.reports || [];
+    _counts.reports = d.counts || _counts.reports;
+    document.getElementById('cntPending').textContent = _counts.reports.pending > 0 ? ' (' + toFa(_counts.reports.pending) + ')' : '';
+
+    if(reports.length === 0){
+      rl.innerHTML = '<div class="empty" style="padding:40px">گزارشی نیست</div>';
+      return;
+    }
+    rl.innerHTML = reports.map(function(r){
+      var actions = '';
+      if(r.supervisorStatus === 'pending'){
+        actions = '<div class="report-actions">' +
+          '<button class="btn btn-ok" onclick="decideReport(' + r.row + ',\'approved\')">✅ تأیید</button>' +
+          '<button class="btn btn-er" onclick="decideReport(' + r.row + ',\'rejected\')">❌ رد</button>' +
+        '</div>';
+      }
+      var badgeCls = r.supervisorStatus === 'pending' ? 'bdg-wa' : (r.supervisorStatus === 'approved' ? 'bdg-ok' : 'bdg-er');
+      var badgeTxt = r.supervisorStatus === 'pending' ? 'در انتظار' : (r.supervisorStatus === 'approved' ? 'تأیید' : 'رد');
+      return '<div class="report-card">' +
+        '<div class="report-head">' +
+          '<div class="report-name">' + esc(r.name) + '</div>' +
+          '<span class="bdg ' + badgeCls + '">' + badgeTxt + '</span>' +
+        '</div>' +
+        '<div class="report-date">' +
+          '<span>📅 ' + esc(r.date) + '</span>' +
+          (r.submitTime ? '<span>🕐 ' + esc(r.submitTime) + '</span>' : '') +
+        '</div>' +
+        '<div class="report-body">' + esc(r.activity) + '</div>' +
+        (r.duration || r.materials || r.issues ?
+          '<div class="report-meta">' +
+            (r.duration ? '<span>⏱ ' + esc(r.duration) + ' دقیقه</span>' : '') +
+            (r.materials ? '<span>🔧 ' + esc(r.materials) + '</span>' : '') +
+            (r.issues ? '<span>⚠️ ' + esc(r.issues) + '</span>' : '') +
+          '</div>' : '') +
+        actions +
+      '</div>';
+    }).join('');
+  }).catch(function(e){ rl.innerHTML = '<div class="empty">خطای ارتباط</div>'; });
+}
+
+function decideReport(row, decision){
+  var label = decision === 'approved' ? 'تأیید' : 'رد';
+  if(!confirm('این گزارش ' + label + ' شود؟')) return;
+  api('supervisorDecision', { row: row, decision: decision }).then(function(res){
+    if(!res.ok){ toast('خطا: ' + res.error, 'err'); return; }
+    toast('✅ ' + label + ' شد', 'ok');
+    loadReports();
+    loadHomeStats();
+  }).catch(function(e){ toast('خطا: ' + e.message, 'err'); });
+}
+
+/* ============ LEAVES ============ */
+function switchLevTab(f, el){
+  _currentLevFilter = f;
+  document.querySelectorAll('#leaveSegs .seg-btn').forEach(function(b){ b.classList.remove('active'); });
+  if(el) el.classList.add('active');
+  loadLeaves();
+}
+
+function loadLeaves(){
+  var ll = document.getElementById('leavesList');
+  ll.innerHTML = '<div class="empty" style="padding:40px">در حال بارگذاری...</div>';
+  api('getSupervisorTeamLeaves', { filter: _currentLevFilter }).then(function(res){
+    if(!res.ok){ ll.innerHTML = '<div class="empty">خطا: ' + esc(res.error) + '</div>'; return; }
+    var d = res.data || {};
+    var leaves = d.leaves || [];
+    _counts.leaves = d.counts || _counts.leaves;
+    document.getElementById('cntLeavePending').textContent = _counts.leaves.pending > 0 ? ' (' + toFa(_counts.leaves.pending) + ')' : '';
+
+    if(leaves.length === 0){
+      ll.innerHTML = '<div class="empty" style="padding:40px">مرخصی نیست</div>';
+      return;
+    }
+    ll.innerHTML = leaves.map(function(l){
+      var actions = '';
+      if(l.supervisorStatus === 'pending'){
+        actions = '<div class="report-actions">' +
+          '<button class="btn btn-ok" onclick="decideLeave(\'' + esc(l.id) + '\',\'approved\')">✅ تأیید</button>' +
+          '<button class="btn btn-er" onclick="decideLeave(\'' + esc(l.id) + '\',\'rejected\')">❌ رد</button>' +
+        '</div>';
+      }
+      var badgeCls = l.supervisorStatus === 'pending' ? 'bdg-wa' : (l.supervisorStatus === 'approved' ? 'bdg-ok' : 'bdg-er');
+      var badgeTxt = l.supervisorStatus === 'pending' ? 'در انتظار' : (l.supervisorStatus === 'approved' ? 'تأیید' : 'رد');
+      var detail = l.type === 'ساعتی' ? ('از ' + esc(l.fromHour) + ' تا ' + esc(l.toHour)) : (l.days + ' روز');
+      return '<div class="report-card">' +
+        '<div class="report-head">' +
+          '<div>' +
+            '<div class="report-name">' + esc(l.name) + '</div>' +
+            '<div class="report-date">📅 ' + esc(l.dateJalali) + '</div>' +
+          '</div>' +
+          '<span class="bdg ' + badgeCls + '">' + badgeTxt + '</span>' +
+        '</div>' +
+        '<div class="report-body">' +
+          '<div>' + esc(l.type) + ' — ' + detail + '</div>' +
+          (l.reason ? '<div style="margin-top:6px;font-size:11.5px;color:var(--tx-m)">📝 ' + esc(l.reason) + '</div>' : '') +
+        '</div>' +
+        '<div class="report-meta"><span>⏱ ' + toFa(l.hours) + ' ساعت</span></div>' +
+        actions +
+      '</div>';
+    }).join('');
+  }).catch(function(e){ ll.innerHTML = '<div class="empty">خطای ارتباط</div>'; });
+}
+
+function decideLeave(id, decision){
+  var label = decision === 'approved' ? 'تأیید' : 'رد';
+  if(!confirm('این مرخصی ' + label + ' شود؟')) return;
+  api('supervisorLeaveDecision', { leaveId: id, decision: decision }).then(function(res){
+    if(!res.ok){ toast('خطا: ' + res.error, 'err'); return; }
+    toast('✅ ' + label + ' شد', 'ok');
+    loadLeaves();
+    loadHomeStats();
+  }).catch(function(e){ toast('خطا: ' + e.message, 'err'); });
+}
+
+/* ============ PROFILE ============ */
+function loadProfile(){
+  document.getElementById('profName').textContent = _userInfo.name || '—';
+  document.getElementById('profCode').textContent = _userInfo.personnelCode || '—';
+  document.getElementById('profPos').textContent = _userInfo.position || '—';
+  document.getElementById('profAvatar').textContent = (_userInfo.name || '?').substring(0,1);
+  loadHomeStats(); // updates profTeam
+}
+
+function doLogout(){
+  if(!confirm('از حساب خارج می‌شوی؟')) return;
+  try { localStorage.clear(); } catch(e){}
+  window.location.href = '/logout';
+}
+
+/* ============ INIT ============ */
+/* ============ OWN REPORT (ثبت گزارش خودم) ============ */
+function openModal(id){
+  document.getElementById(id).classList.add('show');
+  document.body.classList.add('modal-open');
+}
+function closeModal(id){
+  document.getElementById(id).classList.remove('show');
+  document.body.classList.remove('modal-open');
+}
+
+function openOwnReportModal(){
+  document.getElementById('ownAct').value = '';
+  document.getElementById('ownDur').value = '';
+  document.getElementById('ownMat').value = '';
+  document.getElementById('ownIss').value = '';
+  openModal('ownReportModal');
+}
+
+function doSubmitOwnReport(){
+  var act = document.getElementById('ownAct').value.trim();
+  var dur = document.getElementById('ownDur').value.trim();
+  var mat = document.getElementById('ownMat').value.trim();
+  var iss = document.getElementById('ownIss').value.trim();
+  if(!act){ toast('شرح فعالیت را بنویسید', 'err'); return; }
+  
+  var btn = document.getElementById('ownSubmitBtn');
+  btn.disabled = true;
+  btn.textContent = 'در حال ارسال...';
+  
+  api('submitReport', { aid:'', act:act, dur:dur, mat:mat, iss:iss }).then(function(res){
+    btn.disabled = false;
+    btn.textContent = '📤 ثبت گزارش';
+    if(!res.ok){ toast('خطا: ' + res.error, 'err'); return; }
+    toast('✅ گزارش ثبت شد', 'ok');
+    closeModal('ownReportModal');
+    // refresh badge
+    loadHomeStats();
+  }).catch(function(e){
+    btn.disabled = false;
+    btn.textContent = '📤 ثبت گزارش';
+    toast('خطا: ' + e.message, 'err');
+  });
+}
+
+function toJalaliClient(date){
+  var gy=date.getFullYear(),gm=date.getMonth()+1,gd=date.getDate();
+  var g_d_m=[0,31,59,90,120,151,181,212,243,273,304,334];
+  var jy=(gy<=1600)?0:979; gy-=(gy<=1600)?621:1600;
+  var gy2=(gm>2)?(gy+1):gy;
+  var days=(365*gy)+Math.floor((gy2+3)/4)-Math.floor((gy2+99)/100)+Math.floor((gy2+399)/400)-80+gd+g_d_m[gm-1];
+  jy+=33*Math.floor(days/12053); days%=12053;
+  jy+=4*Math.floor(days/1461); days%=1461;
+  if(days>365){ jy+=Math.floor((days-1)/365); days=(days-1)%365; }
+  var jm=(days<186)?1+Math.floor(days/31):7+Math.floor((days-186)/30);
+  var jd=1+((days<186)?(days%31):((days-186)%30));
+  return jy+"/"+(jm<10?"0"+jm:jm)+"/"+(jd<10?"0"+jd:jd);
+}
+
+/* ============ OWN LEAVE (درخواست مرخصی خودم) ============ */
+function openOwnLeaveModal(){
+  var j = toJalaliClient(new Date()).split('/');
+  var jy = parseInt(j[0],10);
+  var jm = parseInt(j[1],10);
+  var jd = parseInt(j[2],10) + 1;
+  if(jd > 30){ jd = 1; jm++; if(jm > 12){ jm = 1; jy++; } }
+  
+  document.getElementById('ownLvDay').value = jd;
+  document.getElementById('ownLvMonth').value = jm;
+  document.getElementById('ownLvYear').value = jy;
+  document.getElementById('ownLvType').value = 'ساعتی';
+  document.getElementById('ownLvFrom').value = '';
+  document.getElementById('ownLvTo').value = '';
+  document.getElementById('ownLvNumDays').value = '1';
+  document.getElementById('ownLvReason').value = '';
+  onOwnLvTypeChange();
+  openModal('ownLeaveModal');
+}
+
+function onOwnLvTypeChange(){
+  var t = document.getElementById('ownLvType').value;
+  document.getElementById('ownLvHourlyBox').style.display = t === 'ساعتی' ? 'block' : 'none';
+  document.getElementById('ownLvDailyBox').style.display = t === 'روزانه' ? 'block' : 'none';
+}
+
+function doSubmitOwnLeave(){
+  var day = document.getElementById('ownLvDay').value;
+  var month = document.getElementById('ownLvMonth').value;
+  var year = document.getElementById('ownLvYear').value;
+  var type = document.getElementById('ownLvType').value;
+  var reason = document.getElementById('ownLvReason').value.trim();
+  if(!day || !month || !year){ toast('تاریخ را کامل وارد کن', 'err'); return; }
+  if(!reason){ toast('دلیل الزامی', 'err'); return; }
+  
+  var dateStr = year + '/' + ('0'+month).slice(-2) + '/' + ('0'+day).slice(-2);
+  var data = { dateJalali: dateStr, type: type, reason: reason };
+  
+  if(type === 'ساعتی'){
+    data.fromHour = document.getElementById('ownLvFrom').value;
+    data.toHour = document.getElementById('ownLvTo').value;
+    if(!data.fromHour || !data.toHour){ toast('ساعت شروع و پایان الزامی', 'err'); return; }
+  } else {
+    data.numDays = document.getElementById('ownLvNumDays').value;
+  }
+  
+  var btn = document.getElementById('ownLeaveSubmitBtn');
+  btn.disabled = true;
+  btn.textContent = 'در حال ارسال...';
+  
+  api('submitLeave', data).then(function(res){
+    btn.disabled = false;
+    btn.textContent = '📤 ثبت درخواست';
+    if(!res.ok){ toast('خطا: ' + res.error, 'err'); return; }
+    toast('✅ درخواست مرخصی ثبت شد', 'ok');
+    closeModal('ownLeaveModal');
+  }).catch(function(e){
+    btn.disabled = false;
+    btn.textContent = '📤 ثبت درخواست';
+    toast('خطا: ' + e.message, 'err');
+  });
+}
+
+/* ============ MANUAL ATTENDANCE (تردد دستی گروهی) ============ */
+var _mtTeam = null;
+
+/* کارت «ثبت تردد گروهی» فقط اگر تیم حداقل ۱ نفر داشته باشد نمایش داده می‌شود */
+function updateManualAttCard(team){
+  var card = document.getElementById('manualAttCard');
+  if(!card) return;
+  var n = (team && team.length) ? team.length : 0;
+  _mtTeam = team || [];
+  var cntEl = document.getElementById('manualAttCardCnt');
+  if(cntEl) cntEl.textContent = toFa(n) + ' نفر';
+  card.classList.toggle('hidden', n < 1);
+}
+function loadManualAttCard(){
+  var card = document.getElementById('manualAttCard');
+  if(!card) return;
+  api('getSupervisorTeam').then(function(res){
+    updateManualAttCard((res && res.ok && res.data) ? res.data : []);
+  }).catch(function(){ updateManualAttCard([]); });
+}
+
+function _mtProjects(){
+  return (window._projects || []).map(function(p){ return { code:p.code, name:p.name }; });
+}
+function _mtOptionsProjects(selected){
+  return _mtProjects().map(function(p){
+    return '<option value="' + esc(p.code) + '"' + (String(p.code) === String(selected) ? ' selected' : '') + '>' + esc(p.name) + '</option>';
+  }).join('');
+}
+function _mtOptionsTeam(selected){
+  return (_mtTeam || []).map(function(t){
+    return '<option value="' + esc(t.code) + '"' + (String(t.code) === String(selected) ? ' selected' : '') + '>' + esc(t.name) + ' (' + esc(t.code) + ')</option>';
+  }).join('');
+}
+function _mtRowHtml(){
+  return '<div class="mt-row" style="background:var(--card-h);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px">'
+    + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">'
+    +   '<span style="font-size:12px;font-weight:600;color:var(--pri)">سطر</span>'
+    +   '<button type="button" class="btn btn-sec btn-sm" style="min-height:30px;width:auto;padding:1px 10px;font-size:13px" onclick="removeManualRow(this)" title="حذف سطر">🗑</button>'
+    + '</div>'
+    + '<div style="display:flex;flex-wrap:wrap;gap:8px">'
+    +   '<div style="flex:1 1 100%;min-width:0"><label class="form-label" style="font-size:11px">پرسنل</label>'
+    +     '<select class="form-input mt-person" style="padding:10px 12px">' + _mtOptionsTeam() + '</select></div>'
+    +   '<div style="flex:1 1 28%;min-width:88px"><label class="form-label" style="font-size:11px">ورود</label>'
+    +     '<input class="form-input mt-in" type="time" step="60" style="direction:ltr;text-align:center;padding:10px 6px"></div>'
+    +   '<div style="flex:1 1 28%;min-width:88px"><label class="form-label" style="font-size:11px">خروج</label>'
+    +     '<input class="form-input mt-out" type="time" step="60" style="direction:ltr;text-align:center;padding:10px 6px"></div>'
+    +   '<div style="flex:1 1 100%;min-width:0"><label class="form-label" style="font-size:11px">پروژه</label>'
+    +     '<select class="form-input mt-project" style="padding:10px 12px">' + _mtOptionsProjects() + '</select></div>'
+    +   '<div style="flex:1 1 100%;min-width:0"><label class="form-label" style="font-size:11px">یادداشت (اختیاری)</label>'
+    +     '<input class="form-input mt-notes" type="text" placeholder="توضیح..." style="padding:10px 12px"></div>'
+    + '</div>'
+    + '</div>';
+}
+function openManualAttendanceModal(){
+  var modal = document.getElementById('manualAttendanceModal');
+  var rowsEl = document.getElementById('mtRows');
+  if(!modal || !rowsEl) return;
+
+  // تاریخ پیش‌فرض: دیروز
+  var y = new Date(); y.setDate(y.getDate() - 1);
+  var j = toJalaliClient(y).split('/');
+  document.getElementById('mtDay').value = parseInt(j[2], 10);
+  document.getElementById('mtMonth').value = parseInt(j[1], 10);
+  document.getElementById('mtYear').value = parseInt(j[0], 10);
+  document.getElementById('mtMsg').textContent = '';
+  rowsEl.innerHTML = '';
+  modal.classList.add('show');
+  document.body.classList.add('modal-open');
+
+  if(_mtTeam && _mtTeam.length){ addManualRow(); return; }
+
+  rowsEl.innerHTML = '<div class="empty" style="padding:16px;font-size:12px">در حال بارگذاری تیم...</div>';
+  api('getSupervisorTeam').then(function(res){
+    _mtTeam = (res && res.ok && res.data) ? res.data : [];
+    rowsEl.innerHTML = '';
+    addManualRow();
+  }).catch(function(){
+    _mtTeam = [];
+    rowsEl.innerHTML = '';
+    addManualRow();
+  });
+}
+/* نام‌های مطابق مشخصات مودال جدید */
+function addManualAttRow(){ addManualRow(); }
+function doSubmitManualAttendance(){ submitManualRows(); }
+
+function addManualRow(){
+  var rowsEl = document.getElementById('mtRows');
+  if(!rowsEl) return;
+  var wrap = document.createElement('div');
+  wrap.innerHTML = _mtRowHtml();
+  rowsEl.appendChild(wrap.firstChild);
+  renumberManualRows();
+}
+function removeManualRow(btn){
+  var row = btn && btn.closest ? btn.closest('.mt-row') : null;
+  if(row) row.remove();
+  var rowsEl = document.getElementById('mtRows');
+  if(rowsEl && !rowsEl.querySelector('.mt-row')) addManualRow();
+  renumberManualRows();
+}
+function renumberManualRows(){
+  var rows = document.querySelectorAll('#mtRows .mt-row');
+  Array.prototype.forEach.call(rows, function(r, i){
+    var t = r.querySelector('span');
+    if(t) t.textContent = 'سطر ' + toFa(i + 1);
+  });
+}
+function submitManualRows(){
+  var dEl = document.getElementById('mtDay');
+  var mEl = document.getElementById('mtMonth');
+  var yEl = document.getElementById('mtYear');
+  var msg = document.getElementById('mtMsg');
+  var d = dEl ? String(dEl.value).trim() : '';
+  var m = mEl ? String(mEl.value).trim() : '';
+  var y = yEl ? String(yEl.value).trim() : '';
+
+  /* اعتبارسنجی تاریخ */
+  if(!d || !m || !y){
+    if(dEl) dEl.style.borderColor = d ? '' : 'var(--er)';
+    if(mEl) mEl.style.borderColor = m ? '' : 'var(--er)';
+    if(yEl) yEl.style.borderColor = y ? '' : 'var(--er)';
+    toast('❌ تاریخ ناقص است (روز / ماه / سال را کامل کنید)', 'err');
+    if(msg){ msg.style.color = 'var(--er)'; msg.textContent = '⚠ تاریخ ناقص است'; }
+    return;
+  }
+  var di = parseInt(d, 10), mi = parseInt(m, 10), yi = parseInt(y, 10);
+  var dateOk = !isNaN(di) && !isNaN(mi) && !isNaN(yi) && di >= 1 && di <= 31 && mi >= 1 && mi <= 12 && yi >= 1300 && yi <= 1500;
+  if(!dateOk){
+    if(dEl) dEl.style.borderColor = (di >= 1 && di <= 31) ? '' : 'var(--er)';
+    if(mEl) mEl.style.borderColor = (mi >= 1 && mi <= 12) ? '' : 'var(--er)';
+    if(yEl) yEl.style.borderColor = (yi >= 1300 && yi <= 1500) ? '' : 'var(--er)';
+    toast('❌ تاریخ نامعتبر است — روز ۱ تا ۳۱، ماه ۱ تا ۱۲', 'err');
+    if(msg){ msg.style.color = 'var(--er)'; msg.textContent = '⚠ تاریخ نامعتبر است'; }
+    return;
+  }
+  if(dEl) dEl.style.borderColor = '';
+  if(mEl) mEl.style.borderColor = '';
+  if(yEl) yEl.style.borderColor = '';
+
+  var dateIso = String(yi) + '/' + ('0' + mi).slice(-2) + '/' + ('0' + di).slice(-2);
+
+  var rows = document.querySelectorAll('#mtRows .mt-row');
+  var records = [];
+  var bad = [];
+  Array.prototype.forEach.call(rows, function(r, i){
+    var person = r.querySelector('.mt-person');
+    var inEl = r.querySelector('.mt-in');
+    var outEl = r.querySelector('.mt-out');
+    var proj = r.querySelector('.mt-project');
+    var notesEl = r.querySelector('.mt-notes');
+    var rec = {
+      personnelCode: person ? String(person.value || "").trim() : "",
+      projectCode: proj ? proj.value : '',
+      dateIso: dateIso,
+      inTime: inEl ? inEl.value : '',
+      outTime: outEl ? outEl.value : '',
+      notes: notesEl ? notesEl.value.trim() : ''
+    };
+
+    var missing = [];
+    if(!rec.personnelCode) missing.push('کارگر');
+    if(!rec.inTime) missing.push('ورود');
+    if(!rec.outTime) missing.push('خروج');
+    if(!rec.projectCode) missing.push('پروژه');
+
+    if(person) person.style.borderColor = rec.personnelCode ? '' : 'var(--er)';
+    if(inEl) inEl.style.borderColor = rec.inTime ? '' : 'var(--er)';
+    if(outEl) outEl.style.borderColor = rec.outTime ? '' : 'var(--er)';
+    if(proj) proj.style.borderColor = rec.projectCode ? '' : 'var(--er)';
+
+    if(missing.length){
+      r.style.borderColor = 'var(--er)';
+      bad.push('سطر ' + toFa(i + 1) + ': ' + missing.join('، ') + ' خالی است');
+      return;
+    }
+    r.style.borderColor = '';
+    records.push(rec);
+  });
+  if(bad.length){
+    toast('❌ ' + bad.join(' | '), 'err');
+    if(msg){ msg.style.color = 'var(--er)'; msg.textContent = '⚠ ' + bad.join(' | '); }
+    return;
+  }
+  if(!records.length){ toast('❌ حداقل یک سطر کامل لازم است', 'err'); return; }
+
+  var btn = document.getElementById('mtSubmitBtn');
+  if(btn){ btn.disabled = true; btn.textContent = 'در حال ارسال...'; }
+  if(msg){ msg.style.color = 'var(--tx-m)'; msg.textContent = 'در حال ثبت...'; }
+
+  var rowsPayload = records.map(function(r){
+    return {
+      personnelCode: r.personnelCode,
+      dateIso: r.dateIso,
+      inTime: r.inTime,
+      outTime: r.outTime,
+      projectCode: r.projectCode,
+      notes: r.notes || ''
+    };
+  });
+
+  api('supervisorManualAttendance', { rows: rowsPayload }).then(function(res){
+    if(btn){ btn.disabled = false; btn.textContent = '✅ تأیید'; }
+    if(!res.ok){
+      if(msg){ msg.style.color = 'var(--er)'; msg.textContent = 'خطا: ' + (res.error || 'نامشخص'); }
+      toast('خطا: ' + (res.error || 'نامشخص'), 'err');
+      return;
+    }
+    var data = res.data || {};
+    var okCount = Number(data.count || 0);
+    var failedArr = Array.isArray(data.failed) ? data.failed : [];
+
+    if(failedArr.length > 0){
+      toast('⚠️ ' + toFa(okCount) + ' موفق، ' + toFa(failedArr.length) + ' ناموفق', 'info');
+      if(msg){
+        msg.style.color = 'var(--wa)';
+        msg.textContent = '⚠️ ' + toFa(okCount) + ' موفق، ' + toFa(failedArr.length) + ' ناموفق (در انتظار تأیید مدیر)';
+      }
+    } else if(okCount > 0){
+      toast('✅ ' + toFa(okCount) + ' رکورد ثبت شد', 'ok');
+      if(msg){
+        msg.style.color = 'var(--ok)';
+        msg.textContent = '✅ ' + toFa(okCount) + ' رکورد ثبت شد و در انتظار تأیید مدیر است';
+      }
+    }
+
+    if(okCount > 0){
+      document.getElementById('mtRows').innerHTML = '';
+      addManualRow();
+    }
+  }).catch(function(e){
+    if(btn){ btn.disabled = false; btn.textContent = '✅ تأیید'; }
+    if(msg){ msg.style.color = 'var(--er)'; msg.textContent = 'خطای ارتباط: ' + e.message; }
+  });
+}
+
+/* ============ COPY TODAY REPORT (کپی گزارش امروز) ============ */
+function doCopyTodayReport(){
+  var btn = document.getElementById('copyTodayBtn');
+  btn.disabled = true;
+  btn.textContent = 'در حال آماده‌سازی...';
+  
+  api('dayReportsSelf').then(function(res){
+    btn.disabled = false;
+    btn.textContent = '📋 کپی گزارش امروز';
+    if(!res.ok){ toast('خطا: ' + res.error, 'err'); return; }
+    var d = res.data || {};
+    var acts = d.activities || [];
+    if(acts.length === 0){ toast('امروز گزارشی نداری', 'err'); return; }
+    
+    var txt = '📋 گزارش کار روزانه\n';
+    txt += '👤 ' + (_userInfo.name || '—') + '\n';
+    if(d.dateJalali) txt += '📅 ' + d.dateJalali + '\n';
+    if(d.inTime) txt += '⏰ ورود: ' + d.inTime;
+    if(d.outTime) txt += ' — خروج: ' + d.outTime;
+    txt += '\n';
+    if(d.projectName) txt += '🏗 ' + d.projectName + '\n';
+    txt += '\n📝 فعالیت‌ها:\n';
+    
+    var materials = [], issues = [];
+    acts.forEach(function(a, i){
+      txt += (i+1) + '. ' + (a.activity || '') + (a.duration ? ' — ' + a.duration + ' دقیقه' : '') + '\n';
+      if(a.materials) materials.push(a.materials);
+      if(a.issues) issues.push(a.issues);
+    });
+    if(materials.length){ txt += '\n🔧 متریال:\n'; materials.forEach(function(m){ txt += '• ' + m + '\n'; }); }
+    if(issues.length){ txt += '\n⚠️ مشکلات:\n'; issues.forEach(function(x){ txt += '• ' + x + '\n'; }); }
+    
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ toast('✅ کپی شد', 'ok'); })
+        .catch(function(){ fbCopy(txt); });
+    } else fbCopy(txt);
+  }).catch(function(e){
+    btn.disabled = false;
+    btn.textContent = '📋 کپی گزارش امروز';
+    toast('خطا: ' + e.message, 'err');
+  });
+}
+
+function fbCopy(text){
+  var ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;left:-9999px';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); toast('✅ کپی شد', 'ok'); }
+  catch(e){ toast('کپی نشد — دستی انتخاب کن', 'err'); }
+  document.body.removeChild(ta);
+}
+
+refreshAll();
+</script>
+<script>/* tmcode-script */
+(function(){
+  var busy = false, _items = [];
+  function $(id){ return document.getElementById(id); }
+  function en(s){
+    return String(s || '').replace(/[۰-۹]/g, function(d){ return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); })
+      .replace(/[٠-٩]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/\D/g, '');
+  }
+  function mk(tag, cls, txt){ var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function afterChange(){ window.loadTeam(); try { if (typeof loadHomeStats === 'function') loadHomeStats(); } catch(e){} }
+  function enter(codes){
+    if (busy) return; busy = true;
+    toast('📍 در حال دریافت موقعیت...');
+    getLoc(function(lat, lng){
+      if (lat == null || lng == null){ busy = false; toast('موقعیت (GPS) دریافت نشد: ' + (window._gpsErr || 'GPS را روشن کنید'), 'err'); return; }
+      api('supWorkerClockIn', { codes: codes, lat: lat, lng: lng }).then(function(res){
+        busy = false;
+        if (!res.ok){ toast('خطا: ' + res.error, 'err'); return; }
+        var d = res.data || {};
+        if ((d.done || []).length) toast('✅ ورود ' + toFa(d.done.length) + ' نفر ثبت شد' + (d.project ? ' — ' + d.project : ''), 'ok');
+        if ((d.failed || []).length) toast('⚠️ ' + d.failed[0].code + ': ' + d.failed[0].error, 'err');
+        afterChange();
+      }).catch(function(e){ busy = false; toast('خطا: ' + e.message, 'err'); });
+    });
+  }
+  function leave(params){
+    if (busy) return; busy = true;
+    getLoc(function(lat, lng){
+      params.lat = lat || 0; params.lng = lng || 0;
+      api('supWorkerClockOut', params).then(function(res){
+        busy = false;
+        if (!res.ok){ toast('خطا: ' + res.error, 'err'); return; }
+        var d = res.data || {};
+        if (d.closed) toast('✅ خروج ' + toFa(d.closed) + ' نفر ثبت شد', 'ok');
+        if ((d.failed || []).length) toast('⚠️ ' + d.failed[0].error, 'err');
+        afterChange();
+      }).catch(function(e){ busy = false; toast('خطا: ' + e.message, 'err'); });
+    });
+  }
+  window.tmAddByCode = function(){
+    var code = en($('tmCode').value);
+    if (!code){ toast('کد پرسنلی را بنویسید', 'err'); return; }
+    if (busy) return;
+    api('supWorkerLookup', { code: code }).then(function(res){
+      if (!res.ok){ toast('خطا: ' + res.error, 'err'); return; }
+      var d = res.data || {};
+      if (d.open){ toast('⛔ ' + d.name + ' — ورود باز در پروژه ' + (d.project || '—') + ' دارد', 'err'); return; }
+      if (!confirm('ورود «' + d.name + '» (کد ' + d.code + ') ثبت شود؟\nبعد از ثبت، او در تیم شما قرار می‌گیرد.')) return;
+      $('tmCode').value = '';
+      enter([d.code]);
+    }).catch(function(e){ toast('خطا: ' + e.message, 'err'); });
+  };
+  window.tmEnterAll = function(){
+    var codes = _items.filter(function(x){ return !(x.today && x.today.open); }).map(function(x){ return x.code; });
+    if (!codes.length) return;
+    if (confirm('ورود ' + toFa(codes.length) + ' نفر ثبت شود؟')) enter(codes);
+  };
+  window.tmLeaveAll = function(){
+    var n = _items.filter(function(x){ return x.today && x.today.open; }).length;
+    if (!n) return;
+    if (confirm('خروج ' + toFa(n) + ' نفر ثبت شود؟')) leave({ all: 1 });
+  };
+  // ====== برنامه امروز ======
+  function _tpEsc(x){ return String(x==null?'':x).replace(/[<>&"']/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function _tpRender(items){
+    var box = $('todayPlanBox');
+    if(!box) return;
+    if(!items || !items.length){
+      box.style.display = 'none'; box.innerHTML = ''; return;
+    }
+    box.style.display = '';
+    var planned = items.filter(function(x){ return !x.clocked; });
+    var clocked = items.filter(function(x){ return x.clocked; });
+    var h = '<div class="card" style="padding:10px"><div style="font-size:12.5px;font-weight:700;margin-bottom:6px">📋 برنامه امروز <span style="font-weight:400;color:var(--tx-m);font-size:11px">('+toFa(items.length)+' نفر)</span></div>';
+    if(planned.length){
+      h += '<div style="font-size:11px;color:var(--tx-m);margin-bottom:4px">⏳ در انتظار ورود ('+toFa(planned.length)+')</div>';
+      h += planned.map(function(x){
+        return '<div style="display:flex;align-items:center;gap:8px;padding:6px;border:1px solid var(--bd);border-radius:10px;margin-bottom:4px">'+
+          '<div style="flex:1"><div style="font-weight:700;font-size:12.5px">'+_tpEsc(x.name)+'</div>'+
+          '<div style="font-size:11px;color:var(--tx-m)">کد '+_tpEsc(x.code)+' · '+_tpEsc(x.project)+'</div></div>'+
+          '<button class="btn btn-ok" style="width:auto;flex:none;padding:5px 10px;font-size:11.5px" onclick="todayPlanEnter(\''+_tpEsc(x.code)+'\')">🟢 ورود</button>'+
+        '</div>';
+      }).join('');
+    }
+    if(clocked.length){
+      h += '<div style="font-size:11px;color:var(--tx-m);margin:6px 0 4px">✅ وارد شده ('+toFa(clocked.length)+')</div>';
+      h += clocked.map(function(x){
+        return '<div style="display:flex;align-items:center;gap:8px;padding:6px;border:1px solid rgba(16,185,129,.3);background:rgba(16,185,129,.05);border-radius:10px;margin-bottom:4px">'+
+          '<div style="flex:1"><div style="font-weight:700;font-size:12.5px">✅ '+_tpEsc(x.name)+'</div>'+
+          '<div style="font-size:11px;color:var(--tx-m)">کد '+_tpEsc(x.code)+' · '+_tpEsc(x.project)+'</div></div>'+
+          (x.open === false ? '<span style="font-size:11px;color:var(--tx-m)">خروج ' + _tpEsc(x.outTime || '') + '</span><button class="btn btn-ok" style="width:auto;flex:none;padding:5px 10px;font-size:11.5px;margin-right:6px" data-code="' + _tpEsc(x.code) + '" onclick="todayPlanReEnter(this.dataset.code)">🟢 ورود</button>' : '<button class="btn btn-er" style="width:auto;flex:none;padding:5px 10px;font-size:11.5px" onclick="todayPlanLeave(\''+_tpEsc(x.code)+'\',\''+_tpEsc(x.attendanceId||'')+'\')">🔴 خروج</button>')+
+        '</div>';
+      }).join('');
+    }
+    h += '</div>';
+    box.innerHTML = h;
+  }
+  window.loadTodayPlan = function(){
+    api('supTodayPlan').then(function(res){
+      if(!res.ok) return;
+      _tpRender((res.data||{}).items || []);
+    }).catch(function(){});
+  };
+  window._tpSend = function(code, lat, lng, noGps){
+    busy = true;
+    var pr = noGps ? {codes: [code], noGps: 1} : {codes: [code], lat: lat, lng: lng};
+    api('supWorkerClockIn', pr).then(function(r){
+      busy = false;
+      if(!r.ok){ toast('خطا: ' + r.error, 'err'); return; }
+      var dd = r.data || {};
+      if((dd.done || []).length) toast('✅ ورود ثبت شد ' + (dd.time || ''), 'ok');
+      else if((dd.failed || []).length) toast('⚠️ ' + (dd.failed[0].error || ''), 'err');
+      window.loadTeam();
+    }).catch(function(e){ busy = false; toast('خطا: ' + e.message, 'err'); });
+  };
+  window.todayPlanEnter = function(code){
+    if(busy) return;
+    busy = true;
+    toast('📍 در حال دریافت موقعیت...');
+    getLoc(function(lat, lng){
+      if(lat == null || lng == null){ busy = false; window._tpSend(code, null, null, 1); return; }
+      api('supWorkerClockIn', {codes: [code], lat: lat, lng: lng}).then(function(r){
+        busy = false;
+        if(!r.ok){ toast('خطا: ' + r.error, 'err'); return; }
+        var dd = r.data || {};
+        if((dd.done || []).length) toast('✅ ورود ثبت شد ' + (dd.time || ''), 'ok');
+        else if((dd.failed || []).length) toast('⚠️ ' + (dd.failed[0].error || ''), 'err');
+        window.loadTeam();
+      }).catch(function(e){ busy = false; toast('خطا: ' + e.message, 'err'); });
+    });
+  };
+  window.todayPlanReEnter = function(code){
+    if(busy) return;
+    busy = true;
+    toast('📍 در حال دریافت موقعیت...');
+    getLoc(function(lat, lng){
+      busy = false;
+      if(lat == null || lng == null){ toast(window._gpsErr || 'GPS دریافت نشد', 'err'); return; }
+      window._tpSend(code, lat, lng, 0);
+    });
+  };
+  window.todayPlanLeave = function(code, attId){
+    if(busy) return;
+    if(!confirm('خروج این کارگر ثبت شود؟')) return;
+    leave({ ids: [attId] });
+  };
+
+  // ====== کاندیدهای افزودن ======
+  function _groupCandidates(items){
+    var groups = {
+      in_team: {label: '👥 در تیم شما', items: []},
+      planned_today: {label: '📋 برنامه امروز', items: []},
+      open_here: {label: '✅ حاضر در پروژه فعلی', items: []},
+      open_elsewhere: {label: '⚠️ حاضر در پروژه دیگر', items: []},
+      free: {label: '⚪ بدون شیفت', items: []}
+    };
+    items.forEach(function(x){ if(groups[x.state]) groups[x.state].items.push(x); });
+    return groups;
+  }
+  // GPS بدون toast (برای مواردی که اگر نشد، بی‌صدا رد شود)
+  function getLocSilent(cb){
+    try {
+      if(navigator.permissions && navigator.permissions.query){
+        navigator.permissions.query({name: 'geolocation'}).then(function(st){
+          if(st.state === 'granted' && navigator.geolocation){
+            navigator.geolocation.getCurrentPosition(
+              function(pos){ cb(pos.coords.latitude, pos.coords.longitude); },
+              function(){ cb(null, null); },
+              { enableHighAccuracy: false, timeout: 5000, maximumAge: 60000 });
+          } else { cb(null, null); }
+        }).catch(function(){ cb(null, null); });
+      } else { cb(null, null); }
+    } catch(e){ cb(null, null); }
+  }
+  function getLocSilentOld(cb){
+    try {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          function(pos){ cb(pos.coords.latitude, pos.coords.longitude); },
+          function(){ cb(null, null); },
+          { enableHighAccuracy: false, timeout: 5000, maximumAge: 60000 }
+        );
+      } else { cb(null, null); }
+    } catch(e){ cb(null, null); }
+  }
+  window.loadCandidates = function(){
+    var sel = $('tmWorkerSelect');
+    if(!sel) return;
+    // اگر GPS در دسترس نبود، بدون خطا و بدون موقعیت صدا بزن
+    var _done = false;
+    function _call(lat, lng){
+      if(_done) return; _done = true;
+      api('supWorkerCandidates', {lat: lat||0, lng: lng||0}).then(function(res){
+        if(!res.ok) return;
+        var d = res.data || {};
+        var groups = _groupCandidates(d.items || []);
+        var html = '<option value="">انتخاب کارگر...</option>';
+        Object.keys(groups).forEach(function(k){
+          var g = groups[k];
+          if(!g.items.length) return;
+          html += '<optgroup label="'+g.label+'">';
+          g.items.forEach(function(x){
+            var extra = '';
+            if(x.state === 'open_here') extra = ' — خروج';
+            else if(x.state === 'open_elsewhere') extra = ' — در ' + (x.openProject||'—');
+            else if(x.state === 'planned_today') extra = ' — ' + (x.planProject||'—');
+            html += '<option value="'+x.code+'">'+_tpEsc(x.name)+' (کد '+x.code+')'+extra+'</option>';
+          });
+          html += '</optgroup>';
+        });
+        sel.innerHTML = html;
+      });
+    }
+    try {
+      getLocSilent(function(lat, lng){ _call(lat, lng); });
+    } catch(e){ _call(0, 0); }
+    setTimeout(function(){ _call(0, 0); }, 3000); // fallback
+  };
+
+  function _doAdd(code){
+    if(busy) return;
+    busy = true;
+    toast('📍 در حال دریافت موقعیت...');
+    getLoc(function(lat, lng){
+      if(lat==null || lng==null){ busy=false; toast('GPS دریافت نشد','err'); return; }
+      api('supWorkerLookup', {code: code}).then(function(res){
+        if(!res.ok){ busy=false; toast('خطا: '+res.error,'err'); return; }
+        var d = res.data || {};
+        if(d.open && d.attendanceId){
+          if(!confirm('کارگر «'+d.name+'» الان در پروژه «'+d.project+'» شیفت باز دارد. خروج ثبت شود؟')){ busy=false; return; }
+          api('supWorkerClockOut', {ids: [d.attendanceId], lat: lat, lng: lng}).then(function(r){
+            busy=false;
+            if(!r.ok){ toast('خطا: '+r.error,'err'); return; }
+            toast('✅ خروج ثبت شد','ok');
+            $('tmCode').value = '';
+            window.loadTeam();
+          }).catch(function(e){ busy=false; toast('خطا: '+e.message,'err'); });
+        } else {
+          if(!confirm('کارگر «'+d.name+'» به تیم شما اضافه شود و ورود ثبت شود؟')){ busy=false; return; }
+          api('supWorkerClockIn', {codes:[code], lat: lat, lng: lng}).then(function(r){
+            busy=false;
+            if(!r.ok){ toast('خطا: '+r.error,'err'); return; }
+            var dd = r.data || {};
+            if((dd.done||[]).length) toast('✅ کارگر اضافه و ورود ثبت شد','ok');
+            if((dd.failed||[]).length) toast('⚠️ '+(dd.failed[0].error||''),'err');
+            $('tmCode').value = '';
+            window.loadTeam();
+          }).catch(function(e){ busy=false; toast('خطا: '+e.message,'err'); });
+        }
+      }).catch(function(e){ busy=false; toast('خطا: '+e.message,'err'); });
+    });
+  }
+  window.tmAddBySelect = function(){
+    var code = $('tmWorkerSelect').value;
+    if(!code){ toast('یک کارگر انتخاب کنید','err'); return; }
+    _doAdd(code);
+  };
+  window.tmAddByCode = function(){
+    var code = en($('tmCode').value);
+    if(!code){ toast('کد را بنویسید','err'); return; }
+    _doAdd(code);
+  };
+
+  window.loadTeam = function(){
+    var tl = $('teamList'); if (!tl) return;
+    tl.innerHTML = '<div class="empty" style="padding:20px;font-size:12px">در حال بارگذاری...</div>';
+    try { loadTodayPlan(); } catch(e){}
+    try { loadCandidates(); } catch(e){}
+    api('supTeamStatus').then(function(res){
+      if (!res.ok){ tl.innerHTML = '<div class="empty">خطا: ' + esc(res.error) + '</div>'; return; }
+      _items = (res.data || {}).items || [];
+      $('teamCount').textContent = toFa(_items.length) + ' نفر';
+      try { updateManualAttCard(_items); } catch(e){}
+      var openN = _items.filter(function(x){ return x.today && x.today.open; }).length;
+      
+      
+      tl.innerHTML = '';
+      if (!_items.length){ tl.innerHTML = '<div class="empty">تیمی ندارید — با کد کارگر او را اضافه کنید</div>'; return; }
+      _items.forEach(function(t){
+        var td = t.today;
+        var row = mk('div', 'list-item'), body = mk('div', 'list-item-body');
+        body.appendChild(mk('div', 'list-item-title', t.name));
+        var line = 'کد ' + t.code + ' · ' + (t.position || '—');
+        if (td) line += ' · ' + (td.project || '—') + ' · ' + td.inTime + (td.outTime ? ' → ' + td.outTime : ' → 🔴 در حال کار');
+        body.appendChild(mk('div', 'list-item-meta', line));
+        row.appendChild(body);
+        var open = !!(td && td.open);
+        var b = mk('button', 'btn ' + (open ? 'btn-er' : 'btn-ok'), open ? '🔴 خروج' : '🟢 ورود');
+        b.style.cssText = 'width:auto;flex:none;padding:6px 12px;font-size:12px';
+        b.onclick = function(){
+          if (open){ if (confirm('خروج «' + t.name + '» ثبت شود؟')) leave({ ids: [td.id] }); }
+          else { if (confirm('ورود «' + t.name + '» ثبت شود؟')) enter([t.code]); }
+        };
+        row.appendChild(b); tl.appendChild(row);
+      });
+    }).catch(function(){ tl.innerHTML = '<div class="empty">خطای ارتباط</div>'; });
+  };
+})();
+
+</script>
+<script>/* rep-script */
+(function(){
+  function $(id){ return document.getElementById(id); }
+  function today(){ try { return new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Tehran' }).format(new Date()); } catch(e){ return new Date().toISOString().slice(0,10); } }
+  function addDays(iso, n){ var d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0,10); }
+  function setInputs(f, t){ if ($('repFrom')) $('repFrom').value = f || ''; if ($('repTo')) $('repTo').value = t || ''; }
+  function info(t){ var e = $('repRangeInfo'); if (e) e.textContent = t; }
+  window.repToday = function(){ window._repFrom = ''; window._repTo = ''; setInputs('', ''); info('امروز + همه‌ی در انتظار'); loadReports(); };
+  window.repQuick = function(fo, to){
+    var t = today(), f = addDays(t, fo), e = addDays(t, to);
+    window._repFrom = f; window._repTo = e; setInputs(f, e); info(f + ' تا ' + e + ' (+ همه‌ی در انتظار)'); loadReports();
+  };
+  window.repShow = function(){
+    var f = ($('repFrom') || {}).value, t = ($('repTo') || {}).value;
+    if (!f || !t){ toast('هر دو تاریخ را انتخاب کنید', 'err'); return; }
+    if (f > t){ toast('تاریخ شروع بعد از پایان است', 'err'); return; }
+    window._repFrom = f; window._repTo = t; info(f + ' تا ' + t + ' (+ همه‌ی در انتظار)'); loadReports();
+  };
+})();
+
+</script>
+<script id="mat-script">
+(function(){
+  var KIND_FA={receipt:'رسید',weigh:'قبض باسکول',invoice:'فاکتور',other:'سایر'};
+  var ACT_FA={create:'ثبت درخواست',note:'پاراف',qty:'تغییر مقدار',item:'تغییر نوع مصالح',w_ok:'تایید ناظر',w_return:'برگشت توسط ناظر',m_approve:'تایید مدیر',m_return:'برگشت توسط مدیر',m_reject:'رد توسط مدیر',resubmit:'اصلاح و ارسال مجدد',assign:'ارجاع به خریدار',buy:'ثبت خرید',m_back:'برگشت به خریدار',m_confirm:'تایید خرید توسط مدیر',w_confirm:'تایید ناظر',file:'پیوست مدرک',receive:'تایید دریافت',account:'ثبت در حسابداری'};
+  var ST_COLOR={new:'#3b82f6',returned:'#f59e0b',approved:'#06b6d4',purchased:'#8b5cf6',mgr_ok:'#8b5cf6',w_ok:'#06b6d4',delivered:'#10b981',accounted:'#10b981',rejected:'#ef4444'};
+  var QTY_ACTS={matEdit:1,matWatcherReview:1,matMgrDecide:1};
+  var _filter='open', _busy=false, _cur=null, _projects=null;
+
+  function E(id){ return document.getElementById(id); }
+  function errMsg(r){ return (r&&(r.error||r.message||r.msg))||'خطا'; }
+  function call(action,params){
+    return api(action,params||{}).then(function(r){ if(!r||!r.ok) throw new Error(errMsg(r)); return r.data; });
+  }
+  function jd(s){ if(!s) return ''; try{ return toFa(toJalaliClient(new Date(s+'T00:00:00'))); }catch(e){ return s; } }
+  function jdt(s){ s=String(s||''); var p=s.split(' '); return jd(p[0])+(p[1]?' – '+toFa(p[1]):''); }
+  function fmtQ(n){ return Number(n).toLocaleString('fa-IR'); }
+  function badge(r){
+    var c=ST_COLOR[r.status]||'#64748b';
+    return '<span style="display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700;color:'+c+';background:'+c+'22">'+esc(r.statusFa)+'</span>';
+  }
+  function row(l,v){
+    return '<div style="display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--bd);font-size:12.5px"><span style="color:var(--tx-m)">'+l+'</span><span style="text-align:left">'+v+'</span></div>';
+  }
+  function ensureModals(){
+    if(E('matDetailModal')) return;
+    var d=document.createElement('div');
+    d.innerHTML=
+      '<div class="modal-overlay" id="matFormModal"><div class="modal"><div class="modal-head"><div class="modal-title" id="matFormTitle">🧱 درخواست مصالح</div><button class="modal-close" onclick="matClose(\'matFormModal\')">✕</button></div><div id="matFormBody" style="max-height:75vh;overflow-y:auto"></div></div></div>'+
+      '<div class="modal-overlay" id="matDetailModal"><div class="modal"><div class="modal-head"><div class="modal-title">🧱 جزئیات درخواست</div><button class="modal-close" onclick="matClose(\'matDetailModal\')">✕</button></div><div id="matDetailBody" style="max-height:75vh;overflow-y:auto"></div></div></div>';
+    while(d.firstChild) document.body.appendChild(d.firstChild);
+  }
+  function show(id){ ensureModals(); var el=E(id); document.body.appendChild(el); el.classList.add('show'); document.body.classList.add('modal-open'); }
+  window.matClose=function(id){ var m=E(id); if(m) m.classList.remove('show'); if(!document.querySelector('.modal-overlay.show')) document.body.classList.remove('modal-open'); };
+
+  /* ---------- لیست ---------- */
+  window.loadMat=function(){
+    var box=E('cartableMat'); if(!box) return;
+    if(!box.getAttribute('data-built')){
+      box.setAttribute('data-built','1');
+      box.innerHTML=
+        '<button class="btn btn-ok" style="margin-bottom:10px" onclick="matOpenForm()">➕ درخواست جدید مصالح</button>'+
+        '<div class="segmented" id="matFilter" style="margin-bottom:10px">'+
+          '<button class="seg-btn active" onclick="matSetFilter(\'open\',this)">جاری</button>'+
+          '<button class="seg-btn" onclick="matSetFilter(\'mine\',this)">اقدام من</button>'+
+          '<button class="seg-btn" onclick="matSetFilter(\'done\',this)">تمام‌شده</button>'+
+        '</div><div id="matList"></div>';
+    }
+    loadList();
+  };
+  window.matSetFilter=function(f,el){
+    _filter=f;
+    document.querySelectorAll('#matFilter .seg-btn').forEach(function(b){ b.classList.remove('active'); });
+    if(el) el.classList.add('active');
+    loadList();
+  };
+  function loadList(){
+    var L=E('matList'); if(!L) return;
+    L.innerHTML='<div style="text-align:center;color:var(--tx-m);padding:20px;font-size:13px">در حال بارگذاری...</div>';
+    var p={};
+    if(_filter==='mine') p.inbox=true; else p.status=_filter;
+    call('matList',p).then(function(d){
+      if(!d.rows.length){ L.innerHTML='<div style="text-align:center;color:var(--tx-m);padding:24px;font-size:13px">درخواستی نیست</div>'; return; }
+      L.innerHTML=d.rows.map(function(r){
+        var mine=(r.todo&&r.todo.length)?'<span style="color:#f59e0b;font-weight:700"> • اقدام شما</span>':'';
+        return '<div class="card" style="padding:12px;margin-bottom:10px;cursor:pointer" onclick="matOpen(\''+esc(r.reqId)+'\')">'+
+          '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div style="font-weight:700;font-size:14px">'+esc(r.item)+(r.urgency==='فوری'?' 🔥':'')+'</div>'+badge(r)+'</div>'+
+          '<div style="font-size:12.5px;margin-top:6px">'+fmtQ(r.qty)+' '+esc(r.unit)+' • '+esc(r.projectName)+'</div>'+
+          '<div style="font-size:11.5px;color:var(--tx-m);margin-top:4px">نیاز: '+jd(r.needDate)+' • '+esc(r.requesterName)+mine+'</div></div>';
+      }).join('');
+    }).catch(function(e){ L.innerHTML='<div style="text-align:center;color:#ef4444;padding:20px;font-size:13px">'+esc(e.message||'خطا')+'</div>'; });
+  }
+  window.matBadge=function(){
+    call('matList',{inbox:true}).then(function(d){
+      var el=E('matHomeSub'); if(el) el.textContent=d.count?(toFa(d.count)+' اقدام در انتظار'):'درخواست و پیگیری';
+    }).catch(function(){});
+  };
+
+  /* ---------- فرم ثبت / اصلاح ---------- */
+  function _dg(s){ return String(s||'').replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d);}).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);}); }
+  function _j2g(jy,jm,jd){
+    jy+=1595;
+    var days=-355668+(365*jy)+Math.floor(jy/33)*8+Math.floor(((jy%33)+3)/4)+jd+((jm<7)?(jm-1)*31:((jm-7)*30)+186);
+    var gy=400*Math.floor(days/146097); days%=146097;
+    if(days>36524){ days--; gy+=100*Math.floor(days/36524); days%=36524; if(days>=365) days++; }
+    gy+=4*Math.floor(days/1461); days%=1461;
+    if(days>365){ gy+=Math.floor((days-1)/365); days=(days-1)%365; }
+    var gd=days+1;
+    var sal=[0,31,((gy%4==0&&gy%100!=0)||(gy%400==0))?29:28,31,30,31,30,31,31,30,31,30,31];
+    var gm; for(gm=0;gm<13&&gd>sal[gm];gm++) gd-=sal[gm];
+    return [gy,gm,gd];
+  }
+  function matJ2ISO(s){
+    var m=_dg(s).trim().match(/^(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})$/);
+    if(!m) return '';
+    var jy=+m[1],jm=+m[2],jd=+m[3];
+    if(jy<1300||jy>1500||jm<1||jm>12||jd<1||jd>31) return '';
+    var g=_j2g(jy,jm,jd);
+    var iso=g[0]+'-'+(g[1]<10?'0':'')+g[1]+'-'+(g[2]<10?'0':'')+g[2];
+    var back=toJalaliClient(new Date(g[0],g[1]-1,g[2]));
+    var want=jy+'/'+(jm<10?'0':'')+jm+'/'+(jd<10?'0':'')+jd;
+    return back===want?iso:'';
+  }
+  function matISO2J(iso){ if(!iso) return ''; var p=String(iso).split('-'); if(p.length!==3) return ''; return toJalaliClient(new Date(+p[0],+p[1]-1,+p[2])); }
+  window.matJ2ISO = matJ2ISO;
+  window.matISO2J = matISO2J;
+  var MN=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+  var _pk={y:0,m:0};
+  var _dateTarget='mfDate';
+  function _pad(n){ return (n<10?'0':'')+n; }
+  function _dim(y,m){ if(m<=6) return 31; if(m<=11) return 30; return matJ2ISO(y+'/12/30')?30:29; }
+  function ensureDateModal(){
+    if(E('matDateModal')) return;
+    var d=document.createElement('div');
+    d.innerHTML='<div class="modal-overlay" id="matDateModal"><div class="modal"><div class="modal-head"><div class="modal-title">📅 انتخاب تاریخ</div><button class="modal-close" onclick="matClose(\'matDateModal\')">✕</button></div><div id="matDateBody"></div></div></div>';
+    document.body.appendChild(d.firstChild);
+  }
+  function drawCal(){
+    var y=_pk.y, m=_pk.m;
+    var g=_j2g(y,m,1);
+    var first=(new Date(g[0],g[1]-1,g[2]).getDay()+1)%7;
+    var n=_dim(y,m);
+    var td=toJalaliClient(new Date());
+    var sel=E('mfDate')?_dg(E('mfDate').value).trim():'';
+    var bs='width:auto;flex:none;padding:6px 14px;font-size:12px';
+    var h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><button type="button" class="btn btn-sec" style="'+bs+'" onclick="matCalNav(-1)">ماه قبل</button><b>'+MN[m-1]+' '+toFa(y)+'</b><button type="button" class="btn btn-sec" style="'+bs+'" onclick="matCalNav(1)">ماه بعد</button></div>';
+    var c='';
+    ['ش','ی','د','س','چ','پ','ج'].forEach(function(w){ c+='<div style="text-align:center;font-size:11px;color:var(--tx-m);padding:4px 0">'+w+'</div>'; });
+    for(var i=0;i<first;i++) c+='<div></div>';
+    for(var d=1; d<=n; d++){
+      var key=y+'/'+_pad(m)+'/'+_pad(d);
+      var st='padding:9px 0;border-radius:10px;border:1px solid var(--bd);background:var(--card);font-size:13px;color:inherit';
+      if(key===td) st+=';border-color:var(--pri)';
+      if(key===sel) st+=';background:var(--pri);color:#fff';
+      c+='<button type="button" style="'+st+'" onclick="matCalPick('+d+')">'+toFa(d)+'</button>';
+    }
+    h+='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;direction:rtl">'+c+'</div>';
+    h+='<div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="btn btn-sec" onclick="matQuickDate(0)">امروز</button><button type="button" class="btn btn-sec" onclick="matQuickDate(1)">فردا</button></div>';
+    E('matDateBody').innerHTML=h;
+  }
+  window.matPickDate=function(targetId){
+    if(targetId) _dateTarget=targetId;
+    var e=E(_dateTarget); var v=_dg(e?e.value:'').trim();
+    var parts=(matJ2ISO(v)?v:toJalaliClient(new Date())).split('/');
+    _pk.y=+parts[0]; _pk.m=+parts[1];
+    ensureDateModal(); drawCal(); show('matDateModal');
+  };
+  window.matCalNav=function(dir){
+    _pk.m+=dir;
+    if(_pk.m>12){ _pk.m=1; _pk.y++; }
+    if(_pk.m<1){ _pk.m=12; _pk.y--; }
+    drawCal();
+  };
+  window.matCalPick=function(d){
+    var e=E(_dateTarget); if(e) e.value=toFa(_pk.y+'/'+_pad(_pk.m)+'/'+_pad(d));
+    matClose('matDateModal');
+  };
+  window.matQuickDate=function(n){
+    var d=new Date(); d.setDate(d.getDate()+n);
+    var e=E(_dateTarget); if(e) e.value=toFa(toJalaliClient(d));
+    matClose('matDateModal');
+  };
+  window.matOpenForm=function(editId){
+    ensureModals();
+    var r=editId&&_cur?_cur.req:null;
+    E('matFormTitle').textContent=r?'✏️ اصلاح و ارسال دوباره':'🧱 درخواست جدید مصالح';
+    function inp(l,html){ return '<div style="font-size:12px;color:var(--tx-m);margin:8px 0 3px">'+l+'</div>'+html; }
+    var S='style="width:100%"';
+    var h='';
+    if(!r) h+=inp('پروژه','<select id="mfProj" class="form-input" '+S+'><option value="">در حال بارگذاری...</option></select>');
+    h+=inp('نوع مصالح','<input id="mfItem" class="form-input" '+S+' maxlength="200" placeholder="مثلاً سیمان پاکتی" value="'+(r?esc(r.item):'')+'">');
+    h+='<div style="display:flex;gap:8px"><div style="flex:1">'+inp('مقدار','<input id="mfQty" class="form-input" '+S+' type="number" inputmode="decimal" step="any" value="'+(r?r.qty:'')+'">')+'</div>'+
+       '<div style="flex:1">'+inp('واحد','<input id="mfUnit" class="form-input" '+S+' list="matUnits" placeholder="تن، عدد، کیسه..." value="'+(r?esc(r.unit):'')+'"><datalist id="matUnits"><option>تن</option><option>کیلوگرم</option><option>عدد</option><option>کیسه</option><option>پاکت</option><option>متر</option><option>متر مربع</option><option>متر مکعب</option><option>لیتر</option><option>بسته</option></datalist>')+'</div></div>';
+    h+=inp('تاریخ نیاز (شمسی)','<input id="mfDate" class="form-input" '+S+' readonly placeholder="برای انتخاب تاریخ بزنید" onclick="matPickDate()" value="'+(r?toFa(matISO2J(r.needDate)):'')+'">');
+    h+=inp('فوریت','<select id="mfUrg" class="form-input" '+S+'><option value="عادی"'+(r&&r.urgency==='عادی'?' selected':'')+'>عادی</option><option value="فوری"'+(r&&r.urgency==='فوری'?' selected':'')+'>فوری</option></select>');
+    h+=inp('شرح نیاز','<textarea id="mfDesc" class="form-input" '+S+' rows="3" maxlength="2000" placeholder="جهت دیوارکشی ضلع ...">'+(r?esc(r.description):'')+'</textarea>');
+    if(r) h+=inp('توضیح اصلاح (اختیاری)','<textarea id="mfNote" class="form-input" '+S+' rows="2" maxlength="500"></textarea>');
+    h+='<button class="btn btn-ok" style="margin-top:12px" onclick="matSubmitForm('+(r?'\''+esc(r.reqId)+'\'':'')+')">'+(r?'🔁 ارسال دوباره':'📨 ارسال درخواست')+'</button>';
+    E('matFormBody').innerHTML=h;
+    _dateTarget='mfDate';
+    show('matFormModal');
+    if(!r){
+      var fill=function(list){
+        var sel=E('mfProj'); if(!sel) return;
+        sel.innerHTML='<option value="">انتخاب پروژه...</option>'+list.map(function(p){ return '<option value="'+esc(p.code)+'">'+esc(p.name)+'</option>'; }).join('');
+        if(list.length===1) sel.value=list[0].code;
+      };
+      if(_projects) fill(_projects); else call('matProjects').then(function(l){ _projects=l; fill(l); }).catch(function(e){ toast(e.message,'err'); });
+    }
+  };
+  window.matSubmitForm=function(editId){
+    if(_busy) return;
+    var p={item:E('mfItem').value.trim(),qty:E('mfQty').value,unit:E('mfUnit').value.trim(),needDate:matJ2ISO(E('mfDate').value),urgency:E('mfUrg').value,description:E('mfDesc').value.trim()};
+    if(editId){ p.reqId=editId; var n=E('mfNote'); if(n) p.note=n.value.trim(); }
+    else { p.projectCode=E('mfProj').value; if(!p.projectCode){ toast('پروژه را انتخاب کنید','err'); return; } }
+    if(!p.item||!p.qty||!p.unit||!p.needDate||!p.description){ toast('همه‌ی فیلدها را پر کنید','err'); return; }
+    _busy=true;
+    call(editId?'matResubmit':'matCreate',p).then(function(){
+      _busy=false; toast(editId?'دوباره ارسال شد':'درخواست ثبت شد','ok');
+      matClose('matFormModal'); if(editId) matClose('matDetailModal');
+      loadList(); matBadge();
+    }).catch(function(e){ _busy=false; toast(e.message||'خطا','err'); });
+  };
+
+  /* ---------- جزئیات و اقدام‌ها ---------- */
+  window.matOpen=function(id){
+    call('matGet',{reqId:id}).then(function(d){ ensureModals(); renderDetail(d); show('matDetailModal'); })
+      .catch(function(e){ toast(e.message||'خطا','err'); });
+  };
+  function btn(cls,label,fn,color){
+    return '<button class="btn '+cls+'" style="margin-top:6px'+(color?';color:'+color:'')+'" onclick="'+fn+'">'+label+'</button>';
+  }
+  function renderDetail(d){
+    _cur=d;
+    var r=d.req, A=d.actions||[];
+    function has(a){ return A.indexOf(a)>=0; }
+    var h='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><b style="font-size:15px">'+esc(r.item)+(r.urgency==='فوری'?' 🔥':'')+'</b>'+badge(r)+'</div>';
+    h+=row('پروژه',esc(r.projectName))+(has('edit_qty')?row('نوع مصالح','<input id="mdItem" class="form-input" maxlength="200" value="'+esc(r.item)+'" style="width:65%">')+row('مقدار','<span style="display:inline-flex;gap:6px;align-items:center;width:65%;justify-content:flex-end"><input id="mdQty" class="form-input" type="number" inputmode="decimal" step="any" value="'+r.qty+'" style="width:60%"><span>'+esc(r.unit)+'</span></span>'):row('مقدار',fmtQ(r.qty)+' '+esc(r.unit)))+row('تاریخ نیاز',jd(r.needDate))+row('ثبت‌کننده',esc(r.requesterName))+row('زمان ثبت',esc(jdt(r.createdAt)));
+    if(r.buyerName) h+=row('خریدار',esc(r.buyerName));
+    h+='<div style="font-size:12.5px;margin:8px 0;white-space:pre-wrap">'+esc(r.description)+'</div>';
+
+    h+='<div style="font-weight:700;font-size:13px;margin:10px 0 4px">📎 مدارک ('+toFa(d.files.length)+')</div>';
+    if(!d.files.length) h+='<div style="font-size:12px;color:var(--tx-m)">هنوز مدرکی ثبت نشده</div>';
+    d.files.forEach(function(f){
+      h+='<div style="margin-bottom:6px"><button class="btn btn-sec" style="width:auto;flex:none;padding:5px 12px;font-size:12px" onclick="matShowFile(\''+f.fileId+'\')">🖼️ '+(KIND_FA[f.kind]||'مدرک')+' – '+esc(f.by)+'</button><div id="mfi_'+f.fileId+'"></div></div>';
+    });
+
+    h+='<div style="font-weight:700;font-size:13px;margin:12px 0 4px">🕘 تاریخچه</div>';
+    d.log.forEach(function(l){
+      var t=ACT_FA[l.action]||l.action, extra='';
+      if(l.action==='qty') extra=' ('+fmtQ(l.oldQty)+' ← '+fmtQ(l.newQty)+')';
+      var note=l.action==='file'?(KIND_FA[l.note]||''):l.note;
+      h+='<div style="font-size:12px;padding:6px 0;border-bottom:1px dashed var(--bd)"><b>'+esc(t)+extra+'</b> • '+esc(l.actor)+' <span style="color:var(--tx-m)">'+esc(jdt(l.at))+'</span>'+(note?'<div style="color:var(--tx-m);white-space:pre-wrap;margin-top:2px">'+esc(note)+'</div>':'')+'</div>';
+    });
+
+    var ctl='';
+    if(A.length){
+      ctl+='<div style="font-weight:700;font-size:13px;margin:14px 0 4px">⚡ اقدام</div>';
+      if(has('comment')||has('w_review')||has('m_decide')||has('buy')||has('m_confirm')||has('w_confirm')||has('receive')||has('account')||has('assign')||has('edit_qty'))
+        ctl+='<div id="mdErr" style="display:none;color:#ef4444;font-size:12.5px;margin-bottom:6px"></div><textarea id="mdNote" class="form-input" rows="2" maxlength="1000" placeholder="پاراف / توضیح (برای تایید و رد الزامی است)..." style="width:100%;margin-bottom:6px"></textarea>';
+      if(has('m_decide')||has('assign'))
+        ctl+='<div style="font-size:12px;color:var(--tx-m);margin:4px 0 3px">خریدار</div><select id="mdBuyer" class="form-input" style="width:100%;margin-bottom:6px"><option value="">مدیر / مدیرعامل (خرید پیش‌فرض)</option></select>';
+      if(has('upload'))
+        ctl+='<div style="font-size:12px;color:var(--tx-m);margin:8px 0 3px">افزودن مدرک (عکس)</div><div style="display:flex;gap:6px"><select id="mdKind" class="form-input" style="flex:1"><option value="receipt">رسید</option><option value="weigh">قبض باسکول</option><option value="invoice">فاکتور</option><option value="other">سایر</option></select><input type="file" accept="image/*" onchange="matUploadPick(this)" style="flex:2;font-size:12px"></div>';
+      if(has('w_review')){ ctl+=btn('btn-ok','✅ تایید و ارسال برای مدیر',"matAct('matWatcherReview',{decision:'ok'})"); ctl+=btn('btn-sec','⛔ رد درخواست (برگشت به سرپرست)',"matAct('matWatcherReview',{decision:'return'})"); }
+      if(has('m_decide')){ ctl+=btn('btn-ok','✅ تایید و ارجاع برای خرید',"matAct('matMgrDecide',{decision:'approve'})"); ctl+=btn('btn-sec','⛔ رد درخواست (برگشت به سرپرست)',"matAct('matMgrDecide',{decision:'reject'})",'#ef4444'); }
+      if(has('edit_qty')&&!has('w_review')&&!has('m_decide')) ctl+=btn('btn-sec','✏️ ثبت مقدار جدید',"matAct('matEdit')");
+      if(has('resubmit')) ctl+=btn('btn-ok','✏️ اصلاح و ارسال دوباره',"matOpenForm('"+r.reqId+"')");
+      if(has('assign')) ctl+=btn('btn-sec','👤 ارجاع به خریدار انتخاب‌شده',"matAct('matAssign')");
+      if(has('buy')) ctl+=btn('btn-ok','🛒 ثبت خرید (پاراف خریدار)',"matAct('matBuy')");
+      if(has('m_confirm')){ ctl+=btn('btn-ok','✅ تایید خرید',"matAct('matMgrConfirm',{decision:'ok'})"); ctl+=btn('btn-sec','↩️ برگشت به خریدار',"matAct('matMgrConfirm',{decision:'back'})"); }
+      if(has('w_confirm')) ctl+=btn('btn-ok','✅ تایید ناظر',"matAct('matWatcherConfirm')");
+      if(has('receive')) ctl+=btn('btn-ok','📦 تایید دریافت (مدرک الزامی است)',"matAct('matReceive')");
+      if(has('account')) ctl+=btn('btn-ok','🧾 ثبت شد در حسابداری',"matAct('matAccount')");
+      if(has('comment')) ctl+=btn('btn-sec','💬 فقط ثبت پاراف',"matAct('matComment')");
+    }
+    E('matDetailBody').innerHTML=h+ctl;
+    if(E('mdBuyer')){
+      call('matBuyers').then(function(list){
+        var sel=E('mdBuyer'); if(!sel) return;
+        list.forEach(function(b){ var o=document.createElement('option'); o.value=b.code; o.textContent=b.name; sel.appendChild(o); });
+      }).catch(function(){});
+    }
+  }
+  window.matAct=function(action,extra){
+    if(_busy||!_cur) return;
+    var p={reqId:_cur.req.reqId};
+    var n=E('mdNote'); if(n) p.note=n.value.trim();
+    var rule=null, dec=extra&&extra.decision;
+    if(action==='matMgrDecide') rule=[3, dec==='approve'?'برای ارجاع به خرید حتماً باید پاراف بنویسید':'برای رد کردن حتماً باید پاراف (دلیل رد) بنویسید'];
+    else if(action==='matWatcherReview'&&dec==='return') rule=[3,'برای رد کردن حتماً باید دلیل رد را بنویسید'];
+    else if(action==='matBuy') rule=[5,'برای ثبت خرید حتماً پاراف خریدار را بنویسید (حداقل ۵ حرف)'];
+    else if(action==='matMgrConfirm'&&dec==='back') rule=[3,'برای برگشت به خریدار حتماً توضیح بنویسید'];
+    if(rule&&(!p.note||p.note.length<rule[0])){
+      var eb=E('mdErr'); if(eb){ eb.textContent='⚠️ '+rule[1]; eb.style.display=''; }
+      if(n){ n.style.borderColor='#ef4444'; n.focus(); }
+      toast(rule[1],'err'); return;
+    }
+    if(QTY_ACTS[action]){ var q=E('mdQty'); if(q&&q.value!=='') p.qty=q.value; var it=E('mdItem'); if(it&&it.value.trim()) p.item=it.value.trim(); }
+    if(action==='matMgrDecide'||action==='matAssign'){ var b=E('mdBuyer'); if(b) p.buyerCode=b.value; }
+    for(var k in (extra||{})) p[k]=extra[k];
+    if(extra&&extra.decision==='reject'&&!confirm('درخواست رد و به سرپرست برگردانده شود؟')) return;
+    _busy=true;
+    call(action,p).then(function(){
+      _busy=false; toast('انجام شد','ok');
+      var keep=(action==='matComment'||action==='matEdit'||(action==='matMgrDecide'&&extra&&extra.decision==='approve'&&!p.buyerCode)); if(keep) matOpen(p.reqId); else matClose('matDetailModal'); loadList(); matBadge();
+    }).catch(function(e){ _busy=false; toast(e.message||'خطا','err'); });
+  };
+  window.matShowFile=function(id){
+    var box=E('mfi_'+id); if(!box) return;
+    if(box.innerHTML){ box.innerHTML=''; return; }
+    box.innerHTML='<div style="font-size:12px;color:var(--tx-m)">در حال بارگذاری...</div>';
+    call('matFile',{fileId:id}).then(function(d){
+      box.innerHTML='<img src="'+d.dataUrl+'" style="max-width:100%;border-radius:8px;margin-top:6px">';
+    }).catch(function(e){ box.innerHTML=''; toast(e.message||'خطا','err'); });
+  };
+  function compress(file,cb){
+    var url=URL.createObjectURL(file), img=new Image();
+    img.onload=function(){
+      function make(max,q){
+        var r=Math.min(1,max/Math.max(img.width,img.height));
+        var c=document.createElement('canvas');
+        c.width=Math.round(img.width*r); c.height=Math.round(img.height*r);
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        return c.toDataURL('image/jpeg',q);
+      }
+      var out=make(1600,0.8);
+      if(out.length>5000000) out=make(1200,0.6);
+      URL.revokeObjectURL(url);
+      if(out.length>5300000) cb(null,'عکس خیلی بزرگ است'); else cb(out);
+    };
+    img.onerror=function(){ URL.revokeObjectURL(url); cb(null,'عکس خوانده نشد'); };
+    img.src=url;
+  }
+  window.matUploadPick=function(inp){
+    var f=inp.files&&inp.files[0]; if(!f||!_cur) return;
+    if(_busy){ toast('لطفاً صبر کنید','info'); return; }
+    _busy=true; toast('در حال ارسال مدرک...','info');
+    compress(f,function(img,e){
+      if(!img){ _busy=false; toast(e,'err'); inp.value=''; return; }
+      call('matUpload',{reqId:_cur.req.reqId,kind:E('mdKind').value,img:img}).then(function(){
+        _busy=false; toast('مدرک ثبت شد','ok'); matOpen(_cur.req.reqId);
+      }).catch(function(e2){ _busy=false; toast(e2.message||'خطا','err'); });
+    });
+  };
+
+  /* ---------- اتصال به تب‌های کارتابل ---------- */
+  var _sct=window.switchCartableTab;
+  window.switchCartableTab=function(which,el){
+    var m=E('cartableMat');
+    if(which==='mat'){
+      ['cartableSelf','cartableTeam','cartablePetty'].forEach(function(i){ var x=E(i); if(x) x.style.display='none'; });
+      if(m) m.style.display='';
+      document.querySelectorAll('#cartableSegs .seg-btn').forEach(function(b){ b.classList.remove('active'); });
+      if(el) el.classList.add('active');
+      window.loadMat(); window.scrollTo(0,0);
+      return;
+    }
+    if(m) m.style.display='none';
+    return _sct(which,el);
+  };
+  var _st=window.switchTab;
+  window.switchTab=function(tab){
+    var r=_st(tab);
+    var m=E('cartableMat'); if(m) m.style.display='none';
+    return r;
+  };
+  window.openMatTab=function(){
+    window.switchTab('leaves');
+    window.switchCartableTab('mat',document.querySelectorAll('#cartableSegs .seg-btn')[3]);
+  };
+  setTimeout(window.matBadge,2500);
+})();
+
+</script>
+<style id="mat-style2">#toast{z-index:100000 !important}</style>
+</body>
+</html>

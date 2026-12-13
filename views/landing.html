@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مهرازی هور نوین یزد | معماری، ساختمان، تاسیسات</title>
+<link rel="stylesheet" href="/static/libs/aos/aos.css">
+<link href="/fonts/vazirmatn.css" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Vazirmatn',Tahoma,sans-serif;background:#fff;color:#0f172a;line-height:1.7;overflow-x:hidden}
+.topbar{background:#0a0f1e;color:#cbd5e1;font-size:12px;padding:8px 0;position:relative;z-index:100}
+.topbar-inner{max-width:1280px;margin:0 auto;padding:0 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.topbar-contact{display:flex;gap:24px;flex-wrap:wrap}
+.topbar-contact span{display:flex;align-items:center;gap:6px}
+.topbar-login{color:#fff;text-decoration:none;padding:6px 16px;background:#dc2626;border-radius:6px;font-weight:700;transition:.3s}
+.topbar-login:hover{background:#b91c1c}
+.btn-download{background:linear-gradient(135deg,#10b981,#059669);color:#fff;padding:14px 28px;border-radius:8px;text-decoration:none;font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:8px;transition:.3s;box-shadow:0 4px 16px rgba(16,185,129,.35)}
+.btn-download:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(16,185,129,.5)}
+header{background:#fff;box-shadow:0 2px 20px rgba(0,0,0,.08);position:sticky;top:0;z-index:99;transition:.3s}
+.header-inner{max-width:1280px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:32px}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-icon{width:52px;height:52px;border-radius:10px;background:linear-gradient(135deg,#1e40af,#0891b2);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:22px;box-shadow:0 6px 20px rgba(30,64,175,.3)}
+.logo-text h1{font-size:17px;font-weight:800;color:#0f172a;margin-bottom:2px}
+.logo-text p{font-size:11px;color:#64748b}
+nav.main-nav{display:flex;gap:32px;align-items:center}
+nav.main-nav a{color:#0f172a;text-decoration:none;font-size:14px;font-weight:600;position:relative;padding:8px 0;transition:.2s}
+nav.main-nav a::after{content:'';position:absolute;bottom:0;right:0;left:0;height:2px;background:#dc2626;transform:scaleX(0);transform-origin:right;transition:transform .3s}
+nav.main-nav a:hover{color:#dc2626}
+nav.main-nav a:hover::after{transform:scaleX(1)}
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;overflow:hidden;background:linear-gradient(180deg,#0a0f1e 0%,#1e3a5f 40%,#2d4a7c 70%,#3b5998 100%)}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 20% 30%,rgba(59,130,246,.3),transparent 50%),radial-gradient(circle at 80% 70%,rgba(220,38,38,.2),transparent 50%)}
+.hero::after{content:'';position:absolute;bottom:0;left:0;right:0;height:200px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 200' preserveAspectRatio='none'%3E%3Cpath fill='%230a0f1e' d='M0,200 L0,150 L60,150 L60,100 L120,100 L120,140 L180,140 L180,80 L260,80 L260,130 L320,130 L320,60 L400,60 L400,120 L480,120 L480,40 L580,40 L580,100 L660,100 L660,70 L740,70 L740,130 L820,130 L820,90 L900,90 L900,150 L980,150 L980,110 L1060,110 L1060,80 L1140,80 L1140,150 L1200,150 L1200,200 Z'/%3E%3C/svg%3E");background-size:cover;background-position:bottom;opacity:.9}
+.hero-content{position:relative;z-index:2;max-width:900px;padding:120px 24px}
+.hero-badge{display:inline-block;padding:10px 22px;background:rgba(220,38,38,.9);border-radius:100px;font-size:13px;font-weight:600;margin-bottom:32px;box-shadow:0 8px 24px rgba(220,38,38,.4)}
+.hero h1{font-size:clamp(36px,6vw,72px);font-weight:900;line-height:1.15;margin-bottom:28px;text-shadow:0 4px 20px rgba(0,0,0,.5)}
+.hero h1 .accent{background:linear-gradient(90deg,#fbbf24,#f59e0b);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{font-size:18px;line-height:1.9;margin-bottom:40px;color:#e2e8f0;max-width:700px;margin-left:auto;margin-right:auto}
+.hero-buttons{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:18px 38px;border-radius:8px;text-decoration:none;font-size:16px;font-weight:700;transition:all .3s;border:2px solid transparent}
+.btn-primary{background:#dc2626;color:#fff;box-shadow:0 8px 24px rgba(220,38,38,.4)}
+.btn-primary:hover{background:#b91c1c;transform:translateY(-3px);box-shadow:0 12px 32px rgba(220,38,38,.6)}
+.btn-outline{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.5);backdrop-filter:blur(10px)}
+.btn-outline:hover{background:#fff;color:#0f172a}
+.stats{background:#0a0f1e;color:#fff;padding:64px 24px;position:relative;z-index:2}
+.stats-grid{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:32px;text-align:center}
+.stat-num{font-size:clamp(40px,5vw,60px);font-weight:900;line-height:1;margin-bottom:8px;background:linear-gradient(135deg,#fbbf24,#f59e0b);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.stat-label{font-size:14px;color:#94a3b8;font-weight:500}
+section{padding:100px 24px;position:relative}
+.container{max-width:1280px;margin:0 auto}
+.section-head{text-align:center;margin-bottom:64px}
+.section-tag{display:inline-block;padding:6px 16px;background:#fee2e2;color:#dc2626;border-radius:100px;font-size:12px;font-weight:700;margin-bottom:16px}
+.section-title{font-size:clamp(28px,4vw,44px);font-weight:800;color:#0f172a;line-height:1.3;margin-bottom:16px}
+.section-title::after{content:'';display:block;width:60px;height:4px;background:linear-gradient(90deg,#dc2626,#f59e0b);margin:20px auto 0;border-radius:2px}
+.section-sub{font-size:16px;color:#64748b;max-width:640px;margin:0 auto;line-height:1.9}
+.services{background:#f8fafc}
+.services-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.service{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.06);transition:all .4s;text-align:center}
+.service:hover{transform:translateY(-12px);box-shadow:0 20px 50px rgba(0,0,0,.15)}
+.service-img{height:180px;position:relative;display:flex;align-items:center;justify-content:center;font-size:64px}
+.service:nth-child(1) .service-img{background:linear-gradient(135deg,#1e40af 0%,#3b82f6 100%)}
+.service:nth-child(2) .service-img{background:linear-gradient(135deg,#7c3aed 0%,#a855f7 100%)}
+.service:nth-child(3) .service-img{background:linear-gradient(135deg,#0891b2 0%,#06b6d4 100%)}
+.service:nth-child(4) .service-img{background:linear-gradient(135deg,#dc2626 0%,#ea580c 100%)}
+.service-body{padding:24px}
+.service h3{font-size:17px;font-weight:700;color:#0f172a;margin-bottom:10px}
+.service p{font-size:13px;color:#64748b;line-height:1.8}
+.projects{background:#fff}
+.projects-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.project{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:4/3;cursor:pointer;box-shadow:0 4px 20px rgba(0,0,0,.08);transition:all .4s;display:flex;align-items:center;justify-content:center;font-size:96px}
+.project:nth-child(1){background:linear-gradient(135deg,#1e40af 0%,#0891b2 100%)}
+.project:nth-child(2){background:linear-gradient(135deg,#7c3aed 0%,#db2777 100%)}
+.project:nth-child(3){background:linear-gradient(135deg,#ea580c 0%,#dc2626 100%)}
+.project:hover{transform:scale(1.02);box-shadow:0 20px 50px rgba(0,0,0,.2)}
+.project-overlay{position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(10,15,30,.9))}
+.project-info{position:absolute;bottom:0;right:0;left:0;padding:24px;color:#fff;z-index:2;text-align:right}
+.project-tag{display:inline-block;padding:4px 12px;background:#dc2626;border-radius:4px;font-size:11px;font-weight:700;margin-bottom:12px}
+.project-info h3{font-size:19px;font-weight:700;margin-bottom:6px}
+.project-info p{font-size:13px;color:#cbd5e1;line-height:1.6}
+.about{background:linear-gradient(135deg,#0a0f1e 0%,#1e293b 100%);color:#fff}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.about-visual{position:relative;aspect-ratio:4/3;border-radius:20px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5);background:linear-gradient(135deg,#1e40af 0%,#0891b2 100%);display:flex;align-items:center;justify-content:center;font-size:120px}
+.about-badge{position:absolute;bottom:-30px;right:-30px;background:#dc2626;color:#fff;padding:24px 32px;border-radius:16px;text-align:center;box-shadow:0 12px 40px rgba(220,38,38,.4);z-index:2}
+.about-badge-num{font-size:42px;font-weight:900;line-height:1}
+.about-badge-label{font-size:12px;margin-top:4px;opacity:.9}
+.about-content h2{font-size:clamp(28px,3.5vw,42px);font-weight:800;line-height:1.3;margin-bottom:24px}
+.about-content h2 span{color:#fbbf24}
+.about-content p{font-size:15px;color:#cbd5e1;line-height:2;margin-bottom:32px}
+.cta{position:relative;padding:120px 24px;text-align:center;color:#fff;overflow:hidden;background:linear-gradient(135deg,#dc2626 0%,#991b1b 100%)}
+.cta-content{position:relative;z-index:2;max-width:700px;margin:0 auto}
+.cta h2{font-size:clamp(28px,4vw,44px);font-weight:900;margin-bottom:20px;line-height:1.3}
+.cta p{font-size:17px;margin-bottom:40px;opacity:.95}
+.cta .btn-primary{background:#fff;color:#dc2626;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.cta .btn-primary:hover{background:#f8fafc;color:#991b1b}
+.contact{background:#f8fafc}
+.contact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.contact-item{background:#fff;padding:40px 24px;border-radius:16px;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,.06);transition:all .4s;border-top:4px solid transparent}
+.contact-item:hover{transform:translateY(-8px);box-shadow:0 12px 40px rgba(0,0,0,.12);border-top-color:#dc2626}
+.downloads{background:#fff;padding:80px 0}
+.downloads-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:24px;max-width:900px;margin:0 auto}
+.dl-card{background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:32px 24px;text-align:center;transition:all .4s;box-shadow:0 4px 20px rgba(0,0,0,.05);display:flex;flex-direction:column;align-items:center;gap:16px}
+.dl-card:hover{transform:translateY(-8px);box-shadow:0 16px 40px rgba(0,0,0,.12);border-color:#dc2626}
+.dl-icon{width:88px;height:88px;background:linear-gradient(135deg,#dc2626,#0891b2);border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:900;color:#fff;box-shadow:0 8px 24px rgba(220,38,38,.3)}
+.dl-name{font-size:18px;font-weight:800;color:#0f172a}
+.dl-meta{font-size:12px;color:#64748b}
+.dl-actions{display:flex;flex-direction:column;gap:8px;width:100%;margin-top:8px}
+.dl-action{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none;transition:.2s;border:1px solid transparent}
+.dl-action.direct{background:linear-gradient(135deg,#10b981,#059669);color:#fff;box-shadow:0 4px 14px rgba(16,185,129,.35)}
+.dl-action.direct:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(16,185,129,.5)}
+.dl-action.soon{background:#f1f5f9;color:#94a3b8;cursor:not-allowed;font-size:12px}
+.dl-action.soon:hover{background:#f1f5f9}
+.dl-soon-badge{font-size:10px;background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:10px;font-weight:600}
+@media(max-width:768px){.downloads-grid{grid-template-columns:1fr}.dl-card{padding:24px 20px}}
+
+.contact-icon{width:64px;height:64px;background:linear-gradient(135deg,#1e40af,#0891b2);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:28px;color:#fff}
+.contact-label{font-size:12px;color:#64748b;margin-bottom:8px;font-weight:600;letter-spacing:1px}
+.contact-value{font-size:15px;font-weight:700;color:#0f172a}
+footer{background:#0a0f1e;color:#94a3b8;padding:64px 24px 24px}
+.footer-inner{max-width:1280px;margin:0 auto}
+.footer-top{display:grid;grid-template-columns:2fr 1fr 1fr;gap:48px;margin-bottom:48px}
+.footer-brand h4{color:#fff;font-size:18px;font-weight:700;margin-bottom:16px}
+.footer-brand p{font-size:13px;line-height:1.9;max-width:400px}
+.footer-col h4{color:#fff;font-size:14px;font-weight:700;margin-bottom:16px}
+.footer-col ul{list-style:none}
+.footer-col ul li{margin-bottom:10px}
+.footer-col ul li a{color:#94a3b8;text-decoration:none;font-size:13px;transition:.2s}
+.footer-col ul li a:hover{color:#fbbf24}
+.footer-bottom{padding-top:24px;border-top:1px solid rgba(255,255,255,.1);text-align:center;font-size:12px;color:#64748b}
+@media(max-width:968px){
+  nav.main-nav{display:none}
+  .stats-grid,.services-grid{grid-template-columns:repeat(2,1fr)}
+  .projects-grid{grid-template-columns:1fr}
+  .about-grid{grid-template-columns:1fr;gap:60px}
+  .about-badge{right:20px;bottom:20px}
+  .contact-grid{grid-template-columns:1fr}
+  .footer-top{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  .stats-grid,.services-grid{grid-template-columns:1fr}
+  .topbar-contact{display:none}
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="topbar-contact">
+      <span>📞 ۰۳۵-۳۶۲۹۱۲۳۴</span>
+      <span>✉️ info@hornu.ir</span>
+      <span>📍 یزد، بلوار دانشگاه</span>
+    </div>
+    <a href="/login" class="topbar-login">ورود به سیستم پرسنل ←</a>
+  </div>
+</div>
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">H</div>
+      <div class="logo-text">
+        <h1>مهرازی هور نوین یزد</h1>
+        <p>معماری | ساختمان | تاسیسات</p>
+      </div>
+    </div>
+    <nav class="main-nav">
+      <a href="#services">خدمات</a>
+      <a href="#projects">پروژه‌ها</a>
+      <a href="#about">درباره ما</a>
+      <a href="#contact">تماس</a>
+      <a href="#downloads">دانلودها</a>
+    </nav>
+  </div>
+</header>
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge" data-aos="fade-down">بیش از ۱۵ سال تجربه در صنعت ساختمان</div>
+    <h1 data-aos="fade-up">طراحی، اجرا و نگهداری<br><span class="accent">پروژه‌های معماری و تاسیساتی</span></h1>
+    <p data-aos="fade-up" data-aos-delay="100">شرکت مهرازی هور نوین یزد با تکیه بر تیم متخصص و تجربه ارزشمند، خدمات کامل طراحی معماری، اجرای ساختمان و تاسیسات مکانیکی و الکتریکی را به مشتریان خود ارائه می‌دهد.</p>
+    <div class="hero-buttons" data-aos="fade-up" data-aos-delay="200">
+      <a href="/login" class="btn btn-primary">ورود به سیستم پرسنل</a>
+      <a href="/download" class="btn btn-download">📥 دانلود اپ اندروید</a>
+      <a href="#contact" class="btn btn-outline">تماس با ما</a>
+    </div>
+  </div>
+</section>
+<section class="stats">
+  <div class="stats-grid">
+    <div data-aos="zoom-in"><div class="stat-num">۱۵۰+</div><div class="stat-label">پروژه اجرا شده</div></div>
+    <div data-aos="zoom-in" data-aos-delay="100"><div class="stat-num">۵۰+</div><div class="stat-label">مشتری وفادار</div></div>
+    <div data-aos="zoom-in" data-aos-delay="200"><div class="stat-num">۱۵</div><div class="stat-label">سال تجربه</div></div>
+    <div data-aos="zoom-in" data-aos-delay="300"><div class="stat-num">۲۴/۷</div><div class="stat-label">پشتیبانی</div></div>
+  </div>
+</section>
+<section class="services" id="services">
+  <div class="container">
+    <div class="section-head">
+      <span class="section-tag" data-aos="fade-up">خدمات تخصصی</span>
+      <h2 class="section-title" data-aos="fade-up">مجموعه کامل خدمات مهندسی</h2>
+      <p class="section-sub" data-aos="fade-up" data-aos-delay="100">از طراحی معماری تا اجرا و نگهداری تاسیسات، همه چیز در یک شرکت معتبر</p>
+    </div>
+    <div class="services-grid">
+      <div class="service" data-aos="fade-up"><div class="service-img">🏛️</div><div class="service-body"><h3>طراحی معماری</h3><p>طراحی داخلی و خارجی ساختمان‌های مسکونی، اداری و تجاری</p></div></div>
+      <div class="service" data-aos="fade-up" data-aos-delay="100"><div class="service-img">🏗️</div><div class="service-body"><h3>اجرای ساختمان</h3><p>اجرای کامل پروژه‌های عمرانی از فونداسیون تا تحویل</p></div></div>
+      <div class="service" data-aos="fade-up" data-aos-delay="200"><div class="service-img">⚙️</div><div class="service-body"><h3>تاسیسات مکانیکی</h3><p>گرمایش، سرمایش، تهویه و آبرسانی</p></div></div>
+      <div class="service" data-aos="fade-up" data-aos-delay="300"><div class="service-img">⚡</div><div class="service-body"><h3>تاسیسات الکتریکی</h3><p>شبکه برق، روشنایی، اعلام حریق و ایمنی</p></div></div>
+    </div>
+  </div>
+</section>
+<section class="projects" id="projects">
+  <div class="container">
+    <div class="section-head">
+      <span class="section-tag" data-aos="fade-up">نمونه کارها</span>
+      <h2 class="section-title" data-aos="fade-up">پروژه‌های اخیر ما</h2>
+    </div>
+    <div class="projects-grid">
+      <div class="project" data-aos="fade-up"><div class="project-overlay"></div><div class="project-info"><span class="project-tag">تاسیسات</span><h3>بیمارستان شاه ولی</h3><p>تاسیسات کامل سرمایش، گرمایش و تهویه</p></div></div>
+      <div class="project" data-aos="fade-up" data-aos-delay="100"><div class="project-overlay"></div><div class="project-info"><span class="project-tag">اجرا</span><h3>مجتمع دانشگاه آزاد</h3><p>تاسیسات ساختمان‌های آموزشی و اداری</p></div></div>
+      <div class="project" data-aos="fade-up" data-aos-delay="200"><div class="project-overlay"></div><div class="project-info"><span class="project-tag">طراحی + اجرا</span><h3>خوابگاه دانشجویی</h3><p>طراحی و اجرای سیستم‌های تاسیساتی</p></div></div>
+    </div>
+  </div>
+</section>
+<section class="downloads" id="downloads">
+  <div class="container">
+    <div class="section-head">
+      <h2 class="section-title" data-aos="fade-up">دانلودها</h2>
+    </div>
+    <div class="downloads-grid">
+      <div class="dl-card" data-aos="fade-up">
+        <div class="dl-icon">H</div>
+        <div class="dl-name">اپلیکیشن حضور هورنو</div>
+        <div class="dl-meta">نسخه ۱.۰ · ۱.۶ مگابایت</div>
+        <div class="dl-actions">
+          <a href="/downloads/horno.apk" class="dl-action direct" download>📥 دانلود مستقیم (APK)</a>
+          <a class="dl-action soon">🏪 کافه بازار <span class="dl-soon-badge">به‌زودی</span></a>
+          <a class="dl-action soon">▶️ Google Play <span class="dl-soon-badge">به‌زودی</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="about" id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-visual" data-aos="fade-right">🏛️<div class="about-badge"><div class="about-badge-num">+۱۵</div><div class="about-badge-label">سال تجربه</div></div></div>
+      <div class="about-content" data-aos="fade-left">
+        <h2>درباره <span>مهرازی هور نوین</span></h2>
+        <p>شرکت مهرازی هور نوین یزد از سال ۱۳۸۸ فعالیت خود را در حوزه معماری، ساختمان و تاسیسات آغاز کرده و در این مدت با اجرای موفق بیش از ۱۵۰ پروژه در استان یزد و سراسر کشور، به یکی از شرکت‌های معتبر این صنعت تبدیل شده است.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="cta">
+  <div class="cta-content" data-aos="zoom-in">
+    <h2>برای همکاری با ما آماده‌اید؟</h2>
+    <p>همین حالا با تیم متخصص ما تماس بگیرید و پروژه خود را شروع کنید</p>
+    <a href="#contact" class="btn btn-primary">تماس با ما</a>
+  </div>
+</section>
+<section class="contact" id="contact">
+  <div class="container">
+    <div class="section-head">
+      <span class="section-tag" data-aos="fade-up">تماس با ما</span>
+      <h2 class="section-title" data-aos="fade-up">در ارتباط باشیم</h2>
+    </div>
+    <div class="contact-grid">
+      <div class="contact-item" data-aos="fade-up"><div class="contact-icon">📍</div><div class="contact-label">آدرس</div><div class="contact-value">یزد، بلوار دانشگاه</div></div>
+      <div class="contact-item" data-aos="fade-up" data-aos-delay="100"><div class="contact-icon">📞</div><div class="contact-label">تلفن</div><div class="contact-value">۰۳۵-۳۶۲۹۱۲۳۴</div></div>
+      <div class="contact-item" data-aos="fade-up" data-aos-delay="200"><div class="contact-icon">✉️</div><div class="contact-label">ایمیل</div><div class="contact-value">info@hornu.ir</div></div>
+    </div>
+  </div>
+</section>
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <h4>مهرازی هور نوین یزد</h4>
+        <p>ارائه‌دهنده خدمات کامل طراحی معماری، اجرای ساختمان و تاسیسات مکانیکی و الکتریکی در استان یزد و سراسر کشور.</p>
+      </div>
+      <div class="footer-col">
+        <h4>دسترسی سریع</h4>
+        <ul>
+          <li><a href="#services">خدمات</a></li>
+          <li><a href="#projects">پروژه‌ها</a></li>
+          <li><a href="#about">درباره ما</a></li>
+          <li><a href="#contact">تماس</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>سیستم پرسنل</h4>
+        <ul>
+          <li><a href="/login">ورود به پنل</a></li>
+          <li><a href="/login">ثبت حضور</a></li>
+          <li><a href="/login">گزارش کار</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">تمامی حقوق محفوظ است © ۱۴۰۵ | شرکت مهرازی هور نوین یزد</div>
+  </div>
+</footer>
+<script src="/static/libs/aos/aos.js"></script>
+<script>
+AOS.init({once:true,duration:1000,offset:80});
+document.querySelectorAll('a[href^="#"]').forEach(function(a){
+  a.addEventListener('click',function(e){
+    var id=this.getAttribute('href');
+    if(id.length>1){
+      var el=document.querySelector(id);
+      if(el){e.preventDefault();el.scrollIntoView({behavior:'smooth'});}
+    }
+  });
+});
+</script>
+</body>
+</html>

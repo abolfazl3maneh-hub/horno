@@ -1,0 +1,3419 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>هورنو | پنل پرسنل</title>
+<link href="/fonts/vazirmatn.css" rel="stylesheet">
+<style>
+:root{
+  --bg:#04060a;--card:#0c1220;--card-h:#131b2c;--bd:#1b263b;--bd-l:#2a3a54;
+  --pri:#3b82f6;--pri-g:rgba(59,130,246,.4);
+  --cy:#06b6d4;--pu:#8b5cf6;--pu-g:rgba(139,92,246,.4);
+  --ok:#10b981;--wa:#f59e0b;--er:#ef4444;
+  --tx:#f8fafc;--tx-m:#94a3b8;--tx-d:#475569;
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Vazirmatn',sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--tx);font-size:14px;
+  background-image:radial-gradient(circle at 80% 10%,rgba(59,130,246,.05) 0,transparent 40%),
+                    radial-gradient(circle at 20% 90%,rgba(139,92,246,.05) 0,transparent 40%);
+  display:flex;flex-direction:column}
+.hidden{display:none!important}
+
+/* Header */
+.header{height:60px;padding:0 20px;display:flex;align-items:center;gap:12px;
+  background:rgba(4,6,10,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--bd);
+  flex-shrink:0;z-index:50}
+.brand{font-size:16px;font-weight:700;letter-spacing:.5px;
+  background:linear-gradient(135deg,var(--pri),var(--pu));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.header-info{flex:1;padding:0 8px;min-width:0}
+.header-info .n{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.header-info .m{font-size:11px;color:var(--tx-m);margin-top:1px}
+.icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--bd);
+  background:var(--card);color:var(--tx-m);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;position:relative;flex-shrink:0;font-family:inherit;font-size:15px}
+.icon-btn:active{background:var(--card-h)}
+
+/* Pages */
+.pages{flex:1;overflow-y:auto;padding:16px 16px 90px;display:flex;flex-direction:column;gap:14px}
+.page{display:none;flex-direction:column;gap:14px;width:100%;max-width:500px;margin:0 auto}
+.page.active{display:flex}
+
+/* Cards */
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px}
+.card-title{font-size:14px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+/* Status Card - Hero */
+.status-card{background:linear-gradient(160deg,#182925 0%,#0f1a17 100%);
+  border:1px solid var(--bd-l);border-radius:20px;padding:20px;position:relative;overflow:hidden}
+.status-card::before{content:'';position:absolute;top:0;right:20px;width:30px;height:2px;
+  background:var(--pri);opacity:.6;border-radius:0 0 4px 4px}
+.status-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.badge-status{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;
+  border-radius:20px;font-size:11px;font-weight:600}
+.badge-status.active{background:rgba(16,185,129,.12);color:var(--ok)}
+.badge-status.active::before{content:'';width:6px;height:6px;background:var(--ok);border-radius:50%;
+  box-shadow:0 0 8px var(--ok);animation:pulse 2s infinite}
+.badge-status.idle{background:rgba(148,163,184,.12);color:var(--tx-m)}
+@keyframes pulse{50%{opacity:.4}}
+.status-loc{font-size:11px;color:var(--tx-m);display:flex;align-items:center;gap:4px}
+
+/* Timer Ring */
+.timer-wrap{display:flex;justify-content:center;padding:12px 0 8px}
+.timer-ring{width:180px;height:180px;position:relative}
+.timer-ring svg{transform:rotate(-90deg)}
+.timer-ring .bg{fill:none;stroke:rgba(255,255,255,.06);stroke-width:8}
+.timer-ring .fg{fill:none;stroke:url(#timerGrad);stroke-width:8;stroke-linecap:round;
+  filter:drop-shadow(0 0 8px var(--pri-g));transition:stroke-dashoffset .3s}
+.timer-content{position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center}
+.timer-content .time{font-size:38px;font-weight:700;letter-spacing:-1px;
+  background:linear-gradient(180deg,var(--tx) 30%,#e8d5a3 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.timer-content .sub{font-size:11px;color:var(--tx-m);margin-top:4px}
+.status-meta{text-align:center;font-size:12px;color:var(--tx-m);margin:12px 0 16px}
+.status-meta b{color:var(--tx);font-weight:600}
+
+/* Buttons */
+.btn{width:100%;min-height:52px;padding:14px 20px;border-radius:14px;border:none;
+  font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;transition:.15s}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-pri{background:linear-gradient(135deg,var(--pri),#2563eb);color:white;
+  box-shadow:0 8px 20px -6px var(--pri-g)}
+.btn-ok{background:linear-gradient(135deg,var(--ok),#059669);color:white;
+  box-shadow:0 8px 20px -6px rgba(16,185,129,.4)}
+.btn-er{background:linear-gradient(135deg,var(--er),#dc2626);color:white;
+  box-shadow:0 8px 20px -6px rgba(239,68,68,.4)}
+.btn-sec{background:var(--card);color:var(--tx);border:1px solid var(--bd-l)}
+.btn-sm{min-height:44px;padding:12px 14px;font-size:13px;border-radius:12px}
+
+/* Quick Actions */
+.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.quick-btn{background:var(--card);border:1px solid var(--bd);border-radius:14px;
+  padding:16px 8px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;
+  cursor:pointer;transition:.15s;font-family:inherit;color:var(--tx)}
+.quick-btn:active{background:var(--card-h);border-color:var(--bd-l)}
+.quick-icon{width:44px;height:44px;border-radius:12px;display:flex;
+  align-items:center;justify-content:center;font-size:20px}
+.quick-icon.blue{background:rgba(59,130,246,.12);color:var(--pri)}
+.quick-icon.cyan{background:rgba(6,182,212,.12);color:var(--cy)}
+.quick-icon.purple{background:rgba(139,92,246,.12);color:var(--pu)}
+.quick-label{font-size:11.5px;font-weight:500;color:var(--tx-m)}
+
+/* List */
+.list{display:flex;flex-direction:column;gap:8px}
+.list-item{background:var(--card);border:1px solid var(--bd);border-radius:12px;
+  padding:14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.list-item-body{flex:1;min-width:0}
+.list-item-title{font-size:13px;font-weight:500;margin-bottom:3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list-item-meta{font-size:11px;color:var(--tx-m)}
+
+/* Badge */
+.bdg{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;
+  font-size:10.5px;font-weight:600;white-space:nowrap}
+.bdg-ok{background:rgba(16,185,129,.15);color:var(--ok)}
+.bdg-wa{background:rgba(245,158,11,.15);color:var(--wa)}
+.bdg-er{background:rgba(239,68,68,.15);color:var(--er)}
+.bdg-mu{background:rgba(148,163,184,.12);color:var(--tx-m)}
+
+/* Segmented */
+.segmented{display:flex;background:var(--card);border:1px solid var(--bd);
+  border-radius:12px;padding:4px;margin-bottom:6px}
+.seg-btn{flex:1;padding:9px;border:none;background:transparent;border-radius:9px;
+  color:var(--tx-m);font-family:inherit;font-size:12.5px;font-weight:500;cursor:pointer}
+.seg-btn.active{background:var(--pri);color:white}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:12px;
+  padding:12px 8px;text-align:center}
+.stat-val{font-size:18px;font-weight:700;line-height:1;margin-bottom:4px}
+.stat-label{font-size:10.5px;color:var(--tx-m)}
+
+/* Leave balance */
+.balance-card{background:linear-gradient(135deg,rgba(59,130,246,.08),rgba(139,92,246,.08));
+  border:1px solid var(--bd-l);border-radius:16px;padding:18px}
+.balance-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.balance-top .label{font-size:11px;color:var(--tx-m)}
+.balance-num{font-size:26px;font-weight:700;color:var(--pri);line-height:1;margin-bottom:8px}
+.balance-num small{font-size:13px;color:var(--tx-m);font-weight:400}
+.balance-bar{height:6px;background:rgba(59,130,246,.15);border-radius:3px;overflow:hidden;margin-bottom:6px}
+.balance-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pri),var(--cy));
+  border-radius:3px;transition:width .3s}
+.balance-detail{font-size:11px;color:var(--tx-m)}
+
+/* Profile */
+.profile-head{text-align:center;padding:16px 0;margin-bottom:14px}
+.avatar{width:84px;height:84px;border-radius:50%;
+  background:linear-gradient(135deg,var(--pri),var(--pu));
+  display:flex;align-items:center;justify-content:center;
+  font-size:30px;font-weight:700;color:white;margin:0 auto 12px;
+  box-shadow:0 8px 24px -4px var(--pu-g)}
+.profile-name{font-size:18px;font-weight:700;margin-bottom:4px}
+.profile-role{font-size:12.5px;color:var(--pri);font-weight:500}
+
+.info-row{display:flex;justify-content:space-between;padding:14px 0;
+  border-bottom:1px solid var(--bd);font-size:13px}
+.info-row:last-child{border-bottom:none}
+.info-row .k{color:var(--tx-m)}
+.info-row .v{font-weight:500}
+
+/* Chiller card */
+.chiller-banner{background:linear-gradient(135deg,rgba(6,182,212,.1),rgba(59,130,246,.08));
+  border:1px solid rgba(6,182,212,.3);border-radius:14px;padding:16px;
+  display:flex;align-items:center;gap:12px}
+.chiller-icon{width:48px;height:48px;border-radius:12px;background:rgba(6,182,212,.15);
+  color:var(--cy);display:flex;align-items:center;justify-content:center;
+  font-size:24px;flex-shrink:0}
+.chiller-body{flex:1;min-width:0}
+.chiller-title{font-size:13px;font-weight:600;margin-bottom:2px}
+.chiller-sub{font-size:11px;color:var(--tx-m)}
+.chiller-arrow{color:var(--cy);font-size:20px}
+
+/* Queue badge */
+.queue-badge{position:fixed;top:12px;left:12px;background:var(--wa);color:#000;
+  padding:6px 12px;border-radius:20px;font-size:11px;font-weight:700;
+  z-index:60;display:none;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.queue-badge.show{display:block}
+
+/* ⭐ NEW: Storage warning banner (مرحله ۱) */
+.storage-banner{display:none;position:fixed;top:0;left:0;right:0;
+  background:var(--er);color:white;padding:10px 16px;font-size:12px;font-weight:600;
+  z-index:200;text-align:center;line-height:1.6;
+  box-shadow:0 4px 12px rgba(239,68,68,.4)}
+.storage-banner.show{display:block}
+
+/* ⭐ NEW: Queue status bar (مرحله ۱) */
+.queue-bar{display:none;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.35);
+  border-radius:12px;padding:10px 14px;font-size:12px;color:var(--wa);margin-top:10px;
+  align-items:center;justify-content:space-between;gap:10px;line-height:1.6}
+.queue-bar.show{display:flex}
+.queue-bar .retry-btn{background:var(--wa);color:#000;border:none;padding:6px 12px;
+  border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;flex-shrink:0}
+
+/* Bottom Nav */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:70px;
+  background:rgba(4,6,10,.95);backdrop-filter:blur(16px);
+  border-top:1px solid var(--bd);display:flex;z-index:50;
+  padding-bottom:env(safe-area-inset-bottom)}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:3px;background:transparent;border:none;
+  color:var(--tx-d);font-family:inherit;font-size:10px;font-weight:500;cursor:pointer;
+  transition:.15s;position:relative;padding:8px 4px}
+.nav-btn .icon{font-size:22px;line-height:1}
+.nav-btn.active{color:var(--pri)}
+.nav-btn.active::before{content:'';position:absolute;top:0;left:50%;
+  transform:translateX(-50%);width:24px;height:2px;background:var(--pri);
+  border-radius:0 0 2px 2px}
+
+/* Form */
+.form-group{margin-bottom:14px}
+.form-label{display:block;font-size:12px;color:var(--tx-m);margin-bottom:6px;font-weight:500}
+.form-input{width:100%;padding:14px 14px;background:var(--card);border:1px solid var(--bd-l);
+  border-radius:12px;color:var(--tx);font-family:inherit;font-size:14px;outline:none}
+.form-input:focus{border-color:var(--pri)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+textarea.form-input{resize:vertical;min-height:60px;line-height:1.6}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(2,4,8,.85);
+  backdrop-filter:blur(8px);z-index:1000;display:none;
+  align-items:flex-end;justify-content:center;padding:0}
+.modal-overlay.show{display:flex}
+.modal{background:var(--bg);border:1px solid var(--bd-l);
+  border-radius:20px 20px 0 0;width:100%;max-width:500px;
+  max-height:92vh;overflow-y:auto;padding:20px 20px 30px;
+  animation:slideUp .3s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.modal-title{font-size:16px;font-weight:700}
+.modal-close{width:34px;height:34px;border-radius:10px;border:1px solid var(--bd-l);
+  background:var(--card);color:var(--tx-m);cursor:pointer;font-size:18px;
+  display:flex;align-items:center;justify-content:center;font-family:inherit}
+
+/* Fancy confirm out modal */
+.confirm-out-modal{position:fixed;inset:0;background:rgba(15,23,42,.85);
+  backdrop-filter:blur(6px);z-index:1000;display:none;
+  align-items:center;justify-content:center;padding:20px}
+.confirm-out-modal.show{display:flex}
+.confirm-out-card{background:var(--bg);border:1px solid var(--bd-l);
+  border-radius:20px;max-width:420px;width:100%;padding:24px;
+  animation:popIn .3s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes popIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+.confirm-out-head{text-align:center;margin-bottom:20px}
+.confirm-out-icon{width:72px;height:72px;border-radius:50%;
+  background:linear-gradient(135deg,rgba(245,158,11,.15),rgba(239,68,68,.15));
+  display:flex;align-items:center;justify-content:center;font-size:34px;
+  margin:0 auto 14px;animation:pulse 1.5s infinite}
+.confirm-out-title{font-size:18px;font-weight:700;margin-bottom:6px}
+.confirm-out-sub{font-size:12.5px;color:var(--tx-m)}
+.confirm-out-time-box{background:var(--card);border:2px dashed var(--bd-l);
+  border-radius:14px;padding:16px;text-align:center;margin-bottom:18px}
+.confirm-out-time-box .lbl{font-size:11px;color:var(--tx-m);margin-bottom:4px}
+.confirm-out-time-box .val{font-size:34px;font-weight:900;color:var(--wa);
+  font-family:'Courier New',monospace;letter-spacing:3px;direction:ltr}
+.confirm-out-custom{display:none}
+.confirm-out-custom.show{display:block}
+.confirm-out-warning{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.3);
+  border-radius:10px;padding:10px 14px;font-size:11.5px;color:var(--wa);
+  line-height:1.7;margin-bottom:14px}
+.confirm-out-warning b{color:var(--tx)}
+
+/* Toast */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:#1e293b;color:white;padding:12px 20px;border-radius:12px;
+  font-size:13px;z-index:9999;opacity:0;transition:.3s;
+  max-width:calc(100% - 32px);text-align:center;
+  box-shadow:0 8px 24px rgba(0,0,0,.5);pointer-events:none;line-height:1.6}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.ok{background:var(--ok)}
+.toast.err{background:var(--er)}
+.toast.info{background:var(--pri)}
+
+/* Timeline */
+.timeline{position:relative;padding-right:24px}
+.timeline::before{content:'';position:absolute;right:6px;top:4px;bottom:4px;
+  width:1px;background:var(--bd)}
+.tl-item{position:relative;padding-bottom:18px}
+.tl-item:last-child{padding-bottom:0}
+.tl-item::before{content:'';position:absolute;right:-24px;top:4px;
+  width:12px;height:12px;border-radius:50%;background:var(--pri);
+  border:2px solid var(--bg)}
+.tl-item.wa::before{background:var(--wa)}
+.tl-item.er::before{background:var(--er)}
+.tl-item.ok::before{background:var(--ok)}
+.tl-time{font-size:10.5px;color:var(--tx-d);margin-bottom:3px;font-variant-numeric:tabular-nums}
+.tl-title{font-size:13px;font-weight:500;margin-bottom:3px}
+.tl-desc{font-size:11.5px;color:var(--tx-m)}
+
+/* Empty */
+.empty{padding:40px 20px;text-align:center;color:var(--tx-m);font-size:13px;line-height:1.8}
+
+/* Skeleton */
+.skel{background:linear-gradient(90deg,var(--card) 0%,var(--card-h) 50%,var(--card) 100%);
+  background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:8px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+</style>
+</head>
+<body>
+
+<!-- ⭐ NEW: Storage warning banner -->
+<div id="storageBanner" class="storage-banner">
+  ⚠️ این مرورگر ذخیره‌سازی را مسدود کرده. لطفاً از Chrome یا Safari استفاده کن. درخواست‌ها بدون صف ارسال می‌شوند.
+</div>
+
+<!-- Queue Badge -->
+<div id="queueBadge" class="queue-badge" onclick="handleQueueClick()"></div>
+
+<!-- Loading -->
+<div id="loading" class="empty" style="padding-top:80px">در حال بارگذاری...</div>
+
+<!-- App -->
+<div id="app" class="hidden" style="display:flex;flex-direction:column;height:100%">
+
+  <!-- Header -->
+  <header class="header">
+    <div class="brand">هورنو</div>
+    <div class="header-info">
+      <div class="n"><?= userInfo.name ?></div>
+      <div class="m"><?= userInfo.position || '' ?></div>
+    </div>
+    <button class="icon-btn" onclick="refresh()" title="بروزرسانی">🔄</button>
+  </header>
+
+  <!-- Pages -->
+  <div class="pages" id="pages">
+
+    <!-- ========== HOME ========== -->
+    <div class="page active" id="page-home">
+
+      <!-- Status Card -->
+      <div class="status-card">
+        <div class="status-top">
+          <span class="badge-status idle" id="statusBadge">در حال بارگذاری...</span>
+          <span class="status-loc" id="statusLoc">📍 ---</span>
+        </div>
+
+        <div class="timer-wrap" id="timerWrap" style="display:none">
+          <div class="timer-ring">
+            <svg width="180" height="180" viewBox="0 0 180 180">
+              <defs>
+                <linearGradient id="timerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#3b82f6"/>
+                  <stop offset="100%" stop-color="#8b5cf6"/>
+                </linearGradient>
+              </defs>
+              <circle class="bg" cx="90" cy="90" r="72"/>
+              <circle class="fg" id="timerFg" cx="90" cy="90" r="72"
+                stroke-dasharray="452" stroke-dashoffset="250"/>
+            </svg>
+            <div class="timer-content">
+              <div class="time" id="timerText">۳:۲۵</div>
+              <div class="sub" id="timerSub">از ۰۷:۳۱</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="status-meta" id="statusMeta" style="display:none">
+          شروع: <b id="metaIn">—</b> — پایان: <b id="metaOut">—</b>
+        </div>
+
+        <!-- ⭐ NEW: Queue status bar (مرحله ۱) -->
+        <div id="queueBar" class="queue-bar">
+          <span id="queueBarText">⏳ در صف...</span>
+          <button class="retry-btn" onclick="handleQueueClick()">تلاش مجدد</button>
+        </div>
+
+        <!-- Not Started -->
+        <div id="notStartedArea">
+          <div style="font-size:13px;opacity:.8;margin:6px 0 10px;text-align:center" id="projectHint">📍 پروژه از روی موقعیت (GPS) شما تعیین می‌شود</div><select id="projectSelect" style="display:none"></select>
+          <button class="btn btn-ok" onclick="doClockIn()">
+            🟢 شروع کار
+          </button>
+        </div>
+
+        <!-- Started -->
+        <div id="startedArea" style="display:none">
+          <button class="btn btn-er" id="clockOutBtn" onclick="doClockOut()">
+            🔴 پایان کار
+          </button>
+        </div>
+      </div>
+
+      <!-- Chiller Card (only for chiller operator) -->
+      <div id="chillerCard" class="<?= isChiller ? '' : 'hidden' ?>">
+        <div class="chiller-banner" onclick="openChillerForm()">
+          <div class="chiller-icon">❄️</div>
+          <div class="chiller-body">
+            <div class="chiller-title">گزارش چیلر</div>
+            <div class="chiller-sub" id="chillerStatus">ثبت بازدید جدید</div>
+          </div>
+          <div class="chiller-arrow">‹</div>
+        </div>
+      </div>
+
+      <div id="openShiftCard" class="card hidden" style="border-color:rgba(245,158,11,.5)">
+        <div class="card-title">
+          <span>⚠️ شیفت باز از قبل</span>
+          <span style="font-size:11px;color:var(--tx-m);font-weight:400">ساعت خروج واقعی را وارد کن</span>
+        </div>
+        <div id="openShiftBody" class="list"></div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="card">
+        <div class="card-title">دسترسی سریع</div>
+        <div class="quick-grid">
+          <button class="quick-btn" id="matQuickBtn" style="display:none" onclick="openMatPage()">
+            <div class="quick-icon ok">🧱</div>
+            <div><div class="quick-label">مصالح</div><div class="quick-sub" id="matQuickSub">درخواست‌های ارجاع‌شده</div></div>
+          </button>
+          <button class="quick-btn" id="pettyQuickBtn" style="display:none" onclick="openPettyPage()">
+            <div class="quick-icon ok">💰</div>
+            <div><div class="quick-label">تنخواه</div><div class="quick-sub">ثبت و گزارش</div></div>
+          </button>
+          <button class="quick-btn" onclick="switchTab('reports')">
+            <div class="quick-icon blue">📝</div>
+            <div class="quick-label">تسک جدید</div>
+          </button>
+          <button class="quick-btn" onclick="switchTab('leave')">
+            <div class="quick-icon cyan">📅</div>
+            <div class="quick-label">مرخصی</div>
+          </button>
+          <button class="quick-btn" onclick="openMissedRoute()">
+            <div class="quick-icon purple">📋</div>
+            <div class="quick-label">جامانده</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- ⭐ NEW: Copy today report (فقط بعد از خروج) -->
+      <button id="copyTodayHomeBtn" class="btn btn-sec hidden" onclick="doCopyDayReport()" style="width:100%">
+        📋 کپی گزارش امروز
+      </button>
+
+      <!-- Missing Out Review -->
+      <div id="missingOutCard" class="card hidden">
+        <div class="card-title">
+          <span>🔍 خروج‌های نیازمند بازبینی</span>
+        </div>
+        <div id="missingOutBody" class="list"></div>
+      </div>
+
+      <!-- Today's Tasks -->
+      <div class="card">
+        <div class="card-title">
+          <span>تسک‌های امروز</span>
+          <span style="font-size:11px;color:var(--tx-m);font-weight:400" id="todayTaskCount">—</span>
+        </div>
+        <div class="list" id="todayTaskList">
+          <div class="empty" style="padding:20px;font-size:12px">در حال بارگذاری...</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ========== REPORTS ========== -->
+    <div class="page" id="page-material">
+      <button class="btn btn-sec" style="margin-bottom:10px;min-height:44px" onclick="switchTab('home')">← بازگشت</button>
+      <div id="matMgrBox"></div>
+    </div>
+
+    <div class="page" id="page-petty">
+      <button class="btn btn-sec" style="margin-bottom:10px;min-height:44px" onclick="switchTab('home')">← بازگشت</button>
+      <div class="card">
+        <div class="card-title"><span>💰 تنخواه</span><span class="bdg bdg-mu" id="pcBalance">—</span></div>
+        <div id="pcSummary" style="font-size:12px;color:var(--tx-m)"></div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn btn-sec" style="flex:1" onclick="pcToggleSms()">📩 چسباندن پیامک</button>
+          <button class="btn btn-sec" style="flex:1" onclick="pcOpenForm(false)">✍️ ثبت دستی</button>
+        </div>
+      </div>
+      <div class="card" id="pcSmsBox" style="display:none">
+        <div class="card-title"><span>📩 پیامک بانک</span></div>
+        <textarea class="form-input" id="pcSmsText" rows="5" placeholder="متن پیامک را اینجا بچسبانید"></textarea>
+        <button class="btn btn-pri" style="width:100%;margin-top:8px" onclick="pcParseSms()">خواندن پیامک</button>
+      </div>
+      <div class="card" id="pcForm" style="display:none">
+        <div class="card-title"><span>ثبت تنخواه</span></div>
+        <div id="pcNote" style="display:none;font-size:12px;color:var(--wa,#f59e0b);margin-bottom:8px"></div>
+        <div class="form-group"><label class="form-label">تاریخ (شمسی)</label><input class="form-input" id="pcDate" placeholder="1405/08/26" style="direction:ltr;text-align:center"></div>
+        <div class="form-group"><label class="form-label">مبلغ (ریال)</label><input class="form-input" id="pcAmount" inputmode="numeric" placeholder="مثلاً 3200000" style="direction:ltr;text-align:center"></div>
+        <div class="form-group"><label class="form-label">نوع</label><select class="form-input" id="pcType"><option value="withdraw">برداشت</option></select></div>
+        <div class="form-group"><label class="form-label">شرح</label><input class="form-input" id="pcDesc" placeholder="مثلاً خرید لوله"></div>
+        <div class="form-group"><label class="form-label">پروژه</label><select class="form-input" id="pcProject"></select></div>
+        <div class="form-group"><label class="form-label">عکس رسید (اختیاری)</label><input type="file" accept="image/*" id="pcFile" onchange="pcPickImage(this)"><div id="pcImgInfo" style="font-size:11px;color:var(--tx-m);margin-top:4px"></div></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-pri" style="flex:1" id="pcSaveBtn" onclick="pcSave()">ثبت در تنخواه</button>
+          <button class="btn btn-sec" onclick="pcCloseForm()">انصراف</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>ردیف‌ها</span></div>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;margin-bottom:6px;width:100%;max-width:100%;box-sizing:border-box;overflow:hidden">
+            <input class="form-input" id="pcRegDate" placeholder="روز ثبت 1405/09/14" style="direction:ltr;text-align:center;width:100% !important;min-width:0;box-sizing:border-box;margin:0" onchange="pcSetReg(this.value)">
+            <button class="btn btn-sec" style="padding:8px 10px;white-space:nowrap;font-size:12px;width:auto;margin:0" onclick="pcRegToday()">امروز</button>
+            <button class="btn btn-sec" style="padding:8px 10px;white-space:nowrap;font-size:12px;width:auto;margin:0" onclick="pcRegAll()">همه</button>
+          </div>
+          <div style="font-size:11px;color:var(--tx-m);margin-bottom:6px">فیلتر بر اساس روز ثبت در سیستم (نه تاریخ رسید)</div>
+          <div class="list" id="pcList"></div>
+      </div>
+    </div>
+
+    <div class="page" id="page-reports">
+
+      <!-- New Report Card -->
+      <div class="card" id="reportCard">
+        <div class="card-title">
+          <span>ثبت تسک جدید</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">شرح فعالیت</label>
+          <textarea class="form-input" id="activityInput" rows="2" placeholder="مثلاً: سرویس کولر شیمی" oninput="autoResizeField(this)"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">مدت (دقیقه)</label>
+            <input class="form-input" id="durationInput" type="number" placeholder="مثلاً 90">
+          </div>
+          <div class="form-group">
+            <label class="form-label">متریال (اختیاری)</label>
+            <textarea class="form-input" id="materialsInput" rows="1" placeholder="فیلتر، روغن..." oninput="autoResizeField(this)"></textarea>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">مشکلات/نواقص (اختیاری)</label>
+          <textarea class="form-input" id="issuesInput" rows="2" oninput="autoResizeField(this)"></textarea>
+        </div>
+        <button class="btn btn-pri" id="submitReportBtn" onclick="doSubmitReport()">
+          📝 ثبت تسک
+        </button>
+      </div>
+
+      <!-- Reports History -->
+      <div class="card">
+        <div class="card-title">
+          <span>گزارش‌های من</span>
+          <button class="btn-sm btn-sec" style="width:auto;min-height:36px;padding:6px 12px" 
+                  onclick="doCopyDayReport()" id="copyDayBtn">
+            📋 کپی امروز
+          </button>
+        </div>
+        <div class="segmented">
+          <button class="seg-btn active" onclick="switchMyTab('today', this)">امروز</button>
+          <button class="seg-btn" onclick="switchMyTab('past', this)">گذشته</button>
+        </div>
+        <div id="myTodayWrap">
+          <div class="list" id="myTodayList">
+            <div class="empty" style="padding:20px;font-size:12px">در حال بارگذاری...</div>
+          </div>
+        </div>
+        <div id="myPastWrap" style="display:none">
+          <div class="list" id="myPastList">
+            <div class="empty" style="padding:20px;font-size:12px">در حال بارگذاری...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Edit Rejected Report (hidden) -->
+      <div class="card hidden" id="editReportCard">
+        <div class="card-title">اصلاح گزارش رد‌شده</div>
+        <div class="form-group">
+          <label class="form-label">شرح فعالیت</label>
+          <textarea class="form-input" id="editActivityInput" rows="3" oninput="autoResizeField(this)"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">مدت (دقیقه)</label>
+          <input class="form-input" id="editDurationInput" type="number">
+        </div>
+        <div class="form-group">
+          <label class="form-label">متریال مصرفی</label>
+          <textarea class="form-input" id="editMaterialsInput" rows="1" oninput="autoResizeField(this)"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">مشکلات/نواقص</label>
+          <textarea class="form-input" id="editIssuesInput" rows="2" oninput="autoResizeField(this)"></textarea>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-ok" id="resubmitBtn" onclick="doResubmitReport()" style="flex:1">
+            💾 ارسال مجدد
+          </button>
+          <button class="btn btn-sec" onclick="closeEditReport()" style="flex:1">انصراف</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ========== LEAVE ========== -->
+    <div class="page" id="page-leave">
+
+      <!-- On-Call Card -->
+      <div class="card" id="onCallCard" style="border-color:rgba(245,158,11,.4)">
+        <div class="card-title">
+          <span>⏰ آنکال</span>
+          <span id="onCallWindowBadge" class="bdg bdg-wa" style="font-size:10.5px">۱۵:۰۰ تا ۰۳:۰۰</span>
+        </div>
+        <div id="onCallBody">
+          <div style="text-align:center;padding:15px;color:var(--tx-m);font-size:12px">در حال بارگذاری...</div>
+        </div>
+      </div>
+
+      <!-- Balance Card -->
+      <div class="balance-card" id="balanceCard">
+        <div class="balance-top">
+          <span class="label">موجودی مرخصی</span>
+          <span class="bdg bdg-ok" id="balanceStatus">—</span>
+        </div>
+        <div class="balance-num" id="balanceNum">۸:۳۰ <small>ساعت</small></div>
+        <div class="balance-bar">
+          <i id="balanceBar" style="width:53%"></i>
+        </div>
+        <div class="balance-detail" id="balanceDetail">در حال بارگذاری...</div>
+      </div>
+
+      <button class="btn btn-pri" onclick="openLeaveForm()">
+        ➕ درخواست مرخصی جدید
+      </button>
+
+      <!-- Leave List -->
+      <div class="card">
+        <div class="card-title">درخواست‌های من</div>
+        <div class="list" id="myLeavesList">
+          <div class="empty" style="padding:20px;font-size:12px">در حال بارگذاری...</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ========== PROFILE ========== -->
+    <div class="page" id="page-profile">
+
+      <div class="profile-head">
+        <div class="avatar"><?= (userInfo.name || '?').substring(0,1) ?></div>
+        <div class="profile-name"><?= userInfo.name ?></div>
+        <div class="profile-role"><?= userInfo.position || '—' ?></div>
+      </div>
+
+      <div class="card">
+        <div class="info-row">
+          <span class="k">کد پرسنلی</span>
+          <span class="v"><?= userInfo.personnelCode ?></span>
+        </div>
+        <div class="info-row">
+          <span class="k">ایمیل</span>
+          <span class="v" style="font-size:11.5px;direction:ltr"><?= userInfo.email || '—' ?></span>
+        </div>
+        <div class="info-row">
+          <span class="k">سمت</span>
+          <span class="v"><?= userInfo.position || '—' ?></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">آمار من (این ماه)</div>
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-val" style="color:var(--pu)" id="statReports">—</div>
+            <div class="stat-label">گزارش</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val" style="color:var(--pri)" id="statHours">—</div>
+            <div class="stat-label">ساعت کارکرد</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val" style="color:var(--ok)" id="statDays">—</div>
+            <div class="stat-label">روز حضور</div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn-sec" onclick="openMissedRoute()">
+        📝 ثبت گزارش جامانده
+      </button>
+
+      <button class="btn btn-er" onclick="doLogout()">
+        🚪 خروج از حساب
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
+      <span class="icon">🏠</span>
+      <span>خانه</span>
+    </button>
+    <button class="nav-btn" data-tab="reports" onclick="switchTab('reports')">
+      <span class="icon">📋</span>
+      <span>گزارش</span>
+    </button>
+    <button class="nav-btn" data-tab="leave" onclick="switchTab('leave')">
+      <span class="icon">🗂️</span>
+      <span>کارتابل</span>
+    </button>
+    <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')">
+      <span class="icon">👤</span>
+      <span>پروفایل</span>
+    </button>
+  </nav>
+
+</div>
+
+<!-- ========== MODALS ========== -->
+
+<!-- Chiller Form Modal -->
+<div class="modal-overlay" id="chillerFormModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">❄️ ثبت بازدید چیلر</div>
+      <button class="modal-close" onclick="closeModal('chillerFormModal')">✕</button>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">ساختمان</label>
+      <select class="form-input" id="chBuilding" onchange="onChBuildingChange()"></select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">چیلر</label>
+      <select class="form-input" id="chChiller" onchange="onChChillerChange()"></select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">ساعت بازدید</label>
+      <select class="form-input" id="chHour" onchange="onChChillerChange()">
+        <option value="">-- انتخاب ساعت --</option>
+      </select>
+    </div>
+
+    <!-- Abs Form -->
+    <div id="absForm" class="hidden">
+      <div class="form-group">
+        <label class="form-label">⚙️ تنظیمات روزانه (فقط بار اول)</label>
+        <div class="form-row-3">
+          <input class="form-input" id="ab_therm" placeholder="ترموستات">
+          <input class="form-input" id="ab_airtemp" placeholder="هوای بیرون">
+          <input class="form-input" id="ab_hardness" placeholder="سختی آب">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">💧 دمای آب چیلر</label>
+        <div class="form-row">
+          <input class="form-input" id="ab_chw_in" placeholder="ورودی °C">
+          <input class="form-input" id="ab_chw_out" placeholder="خروجی °C">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">🌡 دمای آب برج</label>
+        <div class="form-row">
+          <input class="form-input" id="ab_tw_in" placeholder="ورودی °C">
+          <input class="form-input" id="ab_tw_out" placeholder="خروجی °C">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">💠 دمای مایع</label>
+        <div class="form-row">
+          <input class="form-input" id="ab_hg" placeholder="HIGH GEN">
+          <input class="form-input" id="ab_lg" placeholder="LOW GEN">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">🔵 سطح مایع</label>
+        <div class="form-row">
+          <select class="form-input" id="ab_sol">
+            <option value="">— سلوشن —</option>
+            <option value="OK">اوکی</option>
+            <option value="کم">کم</option>
+            <option value="زیاد">زیاد</option>
+          </select>
+          <select class="form-input" id="ab_dist">
+            <option value="">— آب مقطر —</option>
+            <option value="OK">اوکی</option>
+            <option value="کم">کم</option>
+            <option value="زیاد">زیاد</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">🔧 سایر</label>
+        <div class="form-row">
+          <input class="form-input" id="ab_cond" placeholder="کندانس">
+          <input class="form-input" id="ab_coil" placeholder="کویل">
+        </div>
+        <div class="form-row" style="margin-top:8px">
+          <input class="form-input" id="ab_valve" placeholder="کنترل ولو">
+          <input class="form-input" id="ab_lith" placeholder="غلظت لیتیوم">
+        </div>
+        <div class="form-row" style="margin-top:8px">
+          <input class="form-input" id="ab_flame_temp" placeholder="خروجی احتراق">
+          <select class="form-input" id="ab_flame">
+            <option value="">— شعله —</option>
+            <option value="روشن">روشن</option>
+            <option value="خاموش">خاموش</option>
+            <option value="ضعیف">ضعیف</option>
+          </select>
+        </div>
+        <div class="form-row" style="margin-top:8px">
+          <select class="form-input" id="ab_perf">
+            <option value="">— عملکرد —</option>
+            <option value="عادی">عادی</option>
+            <option value="غیرعادی">غیرعادی</option>
+          </select>
+          <input class="form-input" id="ab_pressure" placeholder="فشار آب">
+        </div>
+      </div>
+    </div>
+
+    <!-- Comp Form -->
+    <div id="compForm" class="hidden">
+      <div class="form-group">
+        <label class="form-label">💧 دمای آب اواپراتور</label>
+        <div class="form-row">
+          <input class="form-input" id="co_evap_in" placeholder="ورودی °C">
+          <input class="form-input" id="co_evap_out" placeholder="خروجی °C">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">🌡 دمای آب کندانسور</label>
+        <div class="form-row">
+          <input class="form-input" id="co_cond_in" placeholder="ورودی °C">
+          <input class="form-input" id="co_cond_out" placeholder="خروجی °C">
+        </div>
+      </div>
+      <div id="compressorsArea"></div>
+    </div>
+
+    <div class="form-group" id="chNotesGroup" style="display:none">
+      <label class="form-label">ملاحظات (اختیاری)</label>
+      <textarea class="form-input" id="chNotes" rows="2"></textarea>
+    </div>
+
+    <button class="btn btn-pri" id="chSubmitBtn" onclick="doSubmitChiller()" style="display:none;margin-top:8px">
+      💾 ثبت بازدید
+    </button>
+
+  </div>
+</div>
+
+<!-- Leave Form Modal -->
+<div class="modal-overlay" id="leaveModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">🕐 درخواست مرخصی</div>
+      <button class="modal-close" onclick="closeModal('leaveModal')">✕</button>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">تاریخ (روز / ماه / سال)</label>
+      <div class="form-row-3">
+        <input class="form-input" id="lvDay" type="number" placeholder="روز" min="1" max="31">
+        <input class="form-input" id="lvMonth" type="number" placeholder="ماه" min="1" max="12">
+        <input class="form-input" id="lvYear" type="number" placeholder="سال">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">نوع مرخصی</label>
+      <select class="form-input" id="lvType" onchange="onLvTypeChange()">
+        <option value="ساعتی">ساعتی</option>
+        <option value="روزانه">روزانه</option>
+      </select>
+    </div>
+
+    <div id="lvHourlyBox">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">از ساعت</label>
+          <input class="form-input" id="lvFrom" type="time" step="60">
+        </div>
+        <div class="form-group">
+          <label class="form-label">تا ساعت</label>
+          <input class="form-input" id="lvTo" type="time" step="60">
+        </div>
+      </div>
+    </div>
+
+    <div id="lvDailyBox" style="display:none">
+      <div class="form-group">
+        <label class="form-label">تعداد روز (۱ تا ۳)</label>
+        <select class="form-input" id="lvNumDays">
+          <option value="1">۱ روز</option>
+          <option value="2">۲ روز</option>
+          <option value="3">۳ روز</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">دلیل</label>
+      <textarea class="form-input" id="lvReason" rows="2" placeholder="مثلاً: کار شخصی"></textarea>
+    </div>
+
+    <button class="btn btn-pri" onclick="doSubmitLeave()" style="margin-top:8px">
+      📤 ثبت درخواست
+    </button>
+  </div>
+</div>
+
+<!-- Missed Report Modal -->
+<div class="modal-overlay" id="missedModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">📝 گزارش جامانده</div>
+      <button class="modal-close" onclick="closeModal('missedModal')">✕</button>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">تاریخ</label>
+      <div class="form-row-3">
+        <input class="form-input" id="miDay" type="number" placeholder="روز">
+        <input class="form-input" id="miMonth" type="number" placeholder="ماه">
+        <input class="form-input" id="miYear" type="number" placeholder="سال">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">ساعت ورود</label>
+        <input class="form-input" id="miIn" type="time" step="60">
+      </div>
+      <div class="form-group">
+        <label class="form-label">ساعت خروج</label>
+        <input class="form-input" id="miOut" type="time" step="60">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">پروژه</label>
+      <select class="form-input" id="miProject"></select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">تسک‌ها</label>
+      <div id="miTasks"></div>
+      <button class="btn btn-sec btn-sm" style="margin-top:8px" onclick="addMiTask()">
+        ➕ افزودن تسک
+      </button>
+    </div>
+
+    <button class="btn btn-pri" onclick="doSubmitMissed()" style="margin-top:8px">
+      💾 ثبت گزارش جامانده
+    </button>
+  </div>
+</div>
+
+<!-- Missed Chiller Modal -->
+<div class="modal-overlay" id="missedChillerModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">❄️ گزارش جامانده چیلر</div>
+      <button class="modal-close" onclick="closeModal('missedChillerModal')">✕</button>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">تاریخ</label>
+      <div class="form-row-3">
+        <input class="form-input" id="mcDay" type="number" placeholder="روز">
+        <input class="form-input" id="mcMonth" type="number" placeholder="ماه">
+        <input class="form-input" id="mcYear" type="number" placeholder="سال">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">ساختمان</label>
+      <select class="form-input" id="mcBuilding" onchange="onMcBuildingChange()"></select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">چیلر</label>
+      <select class="form-input" id="mcChiller" onchange="onMcChillerChange()"></select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">ساعت بازدید</label>
+      <select class="form-input" id="mcHour">
+        <option value="">-- انتخاب --</option>
+        <option value="8">۸ صبح</option>
+        <option value="10">۱۰ صبح</option>
+        <option value="12">۱۲ ظهر</option>
+        <option value="14">۱۴ عصر</option>
+        <option value="16">۱۶ عصر</option>
+        <option value="18">۱۸ عصر</option>
+        <option value="20">۲۰ شب</option>
+      </select>
+    </div>
+
+    <div id="mcAbsForm" class="hidden">
+      <div class="form-group">
+        <label class="form-label">⚙️ تنظیمات روزانه</label>
+        <div class="form-row-3">
+          <input class="form-input" id="mc_ab_therm" placeholder="ترموستات">
+          <input class="form-input" id="mc_ab_airtemp" placeholder="هوای بیرون">
+          <input class="form-input" id="mc_ab_hardness" placeholder="سختی">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">💧 دمای چیلر</label>
+        <div class="form-row">
+          <input class="form-input" id="mc_ab_chw_in" placeholder="ورودی">
+          <input class="form-input" id="mc_ab_chw_out" placeholder="خروجی">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">🌡 دمای برج</label>
+        <div class="form-row">
+          <input class="form-input" id="mc_ab_tw_in" placeholder="ورودی">
+          <input class="form-input" id="mc_ab_tw_out" placeholder="خروجی">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">💠 دمای مایع</label>
+        <div class="form-row">
+          <input class="form-input" id="mc_ab_hg" placeholder="HIGH GEN">
+          <input class="form-input" id="mc_ab_lg" placeholder="LOW GEN">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">🔵 سطح مایع</label>
+        <div class="form-row">
+          <select class="form-input" id="mc_ab_sol"><option value="">— سلوشن —</option><option value="OK">اوکی</option><option value="کم">کم</option><option value="زیاد">زیاد</option></select>
+          <select class="form-input" id="mc_ab_dist"><option value="">— آب مقطر —</option><option value="OK">اوکی</option><option value="کم">کم</option><option value="زیاد">زیاد</option></select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">🔧 سایر</label>
+        <div class="form-row">
+          <input class="form-input" id="mc_ab_cond" placeholder="کندانس">
+          <input class="form-input" id="mc_ab_coil" placeholder="کویل">
+        </div>
+        <div class="form-row" style="margin-top:8px">
+          <input class="form-input" id="mc_ab_valve" placeholder="ولو">
+          <input class="form-input" id="mc_ab_lith" placeholder="لیتیوم">
+        </div>
+        <div class="form-row" style="margin-top:8px">
+          <input class="form-input" id="mc_ab_flame_temp" placeholder="خروجی احتراق">
+          <select class="form-input" id="mc_ab_flame"><option value="">— شعله —</option><option value="روشن">روشن</option><option value="خاموش">خاموش</option><option value="ضعیف">ضعیف</option></select>
+        </div>
+        <div class="form-row" style="margin-top:8px">
+          <select class="form-input" id="mc_ab_perf"><option value="">— عملکرد —</option><option value="عادی">عادی</option><option value="غیرعادی">غیرعادی</option></select>
+          <input class="form-input" id="mc_ab_pressure" placeholder="فشار آب">
+        </div>
+      </div>
+    </div>
+
+    <div id="mcCompForm" class="hidden">
+      <div class="form-group">
+        <label class="form-label">💧 اواپراتور</label>
+        <div class="form-row">
+          <input class="form-input" id="mc_co_evap_in" placeholder="ورودی">
+          <input class="form-input" id="mc_co_evap_out" placeholder="خروجی">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">🌡 کندانسور</label>
+        <div class="form-row">
+          <input class="form-input" id="mc_co_cond_in" placeholder="ورودی">
+          <input class="form-input" id="mc_co_cond_out" placeholder="خروجی">
+        </div>
+      </div>
+      <div id="mcCompressorsArea"></div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">ملاحظات</label>
+      <textarea class="form-input" id="mcNotes" rows="2"></textarea>
+    </div>
+
+    <button class="btn btn-pri" onclick="doSubmitMissedChiller()" style="margin-top:8px">
+      💾 ثبت گزارش
+    </button>
+  </div>
+</div>
+
+<!-- Clock Out Confirmation Modal (Fancy) -->
+<div class="confirm-out-modal" id="confirmOutModal">
+  <div class="confirm-out-card">
+    <div class="confirm-out-head">
+      <div class="confirm-out-icon">⏰</div>
+      <div class="confirm-out-title">تأیید ساعت خروج</div>
+      <div class="confirm-out-sub">ساعت خروجت رو چک کن</div>
+    </div>
+
+    <div class="confirm-out-time-box">
+      <div class="lbl">ساعت الان</div>
+      <div class="val" id="confirmOutCurrentTime">--:--</div>
+    </div>
+
+    <div id="confirmOutQuickBox">
+      <button class="btn btn-ok" onclick="doConfirmOutNow()" style="margin-bottom:10px">
+        ✅ بله، همین ساعت
+      </button>
+      <button class="btn btn-pri" onclick="showCustomOutInput()" style="margin-bottom:10px">
+        ✏️ نه، ساعت واقعی رو وارد می‌کنم
+      </button>
+      <button class="btn btn-sec" onclick="closeConfirmOutModal()">
+        انصراف
+      </button>
+    </div>
+
+    <div id="confirmOutCustomBox" class="confirm-out-custom">
+      <div class="confirm-out-warning">
+        ⚠️ <b>توجه:</b> این خروج برای <b>بازبینی مدیر</b> ارسال می‌شه و ممکنه اصلاح بشه.
+      </div>
+      <div class="form-group">
+        <label class="form-label">ساعت واقعی خروج</label>
+        <input class="form-input" id="confirmOutCustomTime" type="time" step="60"
+          style="font-size:22px;text-align:center;direction:ltr;font-weight:bold">
+      </div>
+      <button class="btn btn-er" onclick="doSubmitCustomOut()" style="margin-bottom:8px">
+        🔴 ثبت خروج
+      </button>
+      <button class="btn btn-sec" onclick="backToConfirmOut()">
+        ← بازگشت
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+function autoResizeField(ta){ if(!ta) return; ta.style.height = 'auto'; ta.style.height = Math.max(44, Math.min(300, ta.scrollHeight)) + 'px'; }
+
+/* ═══════════════════════════════════════════════════════════════
+   CORE API  (مرحله ۱: timeout اضافه شد)
+   ═══════════════════════════════════════════════════════════════ */
+var TOKEN = <?= JSON.stringify(token) ?>;
+var BASE_URL = 'https://script.google.com/macros/s/AKfycbxl0cwAAE9bfpgHqL8o8CeM0NRqME2JylKSRMyw1qPm1ivcr23RtXE4iKHBJyXyifk6/exec';
+var currentOpenId = null;
+var taskCountThisShift = 0;
+var IS_CHILLER = <?= JSON.stringify(isChiller) ?>;
+var _chillersList = [];
+var _userInfo = {};
+
+// ⭐ NEW (مرحله ۱): پرچم مسدود بودن localStorage
+var _storageBlocked = false;
+
+// ⭐ NEW (مرحله ۱): api با AbortController
+function api(action, params, timeoutMs){
+  timeoutMs = timeoutMs || 20000;
+  params = params || {};
+  params.action = action;
+  params.t = TOKEN;
+  var ctrl = new AbortController();
+  var tid = setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, timeoutMs);
+  return fetch(BASE_URL, {
+    method:'POST',
+    body:JSON.stringify(params),
+    signal: ctrl.signal,
+    cache:'no-store'
+  }).then(function(r){
+    clearTimeout(tid);
+    return r.json();
+  }).catch(function(e){
+    clearTimeout(tid);
+    throw e;
+  });
+}
+
+function apiOptimistic(action, params, onSuccess, onFail){
+  params = params || {};
+  if(onSuccess) onSuccess({ok:true, optimistic:true});
+  addToQueue(action, params);
+  updateQueueBadge();
+  setTimeout(processQueue, 100);
+}
+
+function esc(s){
+  return String(s==null?'':s).replace(/[<>&"']/g,function(c){
+    return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+
+function toast(msg, type){
+  type = type || 'info';
+  var t = document.getElementById('toast');
+  var colors = { ok:'var(--ok)', err:'var(--er)', info:'var(--pri)' };
+  t.style.background = colors[type] || colors.info;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 3500);
+}
+
+
+function loadOnCallCard(){
+  api('getOnCallStatus', {}).then(function(res){
+    var body = document.getElementById('onCallBody');
+    if(!body) return;
+    if(!res.ok || !res.data){
+      body.innerHTML = '<div style="text-align:center;padding:15px;color:var(--er);font-size:12px">خطا در بارگذاری</div>';
+      return;
+    }
+    var d = res.data;
+    var active = d.active;
+    var hasOpen = d.hasOpen;
+    var html = '';
+
+    if(hasOpen && d.open){
+      html += '<div style="background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.35);border-radius:12px;padding:14px;margin-bottom:10px">';
+      html += '<div style="font-weight:600;color:var(--ok);margin-bottom:6px">✅ آنکال فعال</div>';
+      html += '<div style="font-size:12px;color:var(--tx-m);margin-bottom:4px">ورود: ' + esc(d.open.inTime) + ' — ' + esc(d.open.dateJalali) + '</div>';
+      html += '</div>';
+      html += '<button class="btn btn-er" id="onCallOutBtn" style="width:100%">🔴 خروج آنکال</button>';
+    } else {
+      if(!active){
+        html += '<div style="background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);border-radius:10px;padding:10px 14px;margin-bottom:10px;font-size:12px;color:var(--wa);text-align:center">⏰ فقط بین ۱۵:۰۰ تا ۰۳:۰۰ فعال است</div>';
+      } else {
+        html += '<div style="background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.3);border-radius:10px;padding:10px 14px;margin-bottom:10px;font-size:12px;color:var(--pri);text-align:center">برای کار بعد از ساعت کاری</div>';
+      }
+      html += '<div class="form-group" style="margin-bottom:10px">';
+      html += '<label class="form-label" style="margin-bottom:4px;font-size:11px">پروژه</label>';
+      html += '<select class="form-input" id="onCallProject" style="margin:0">';
+      (d.projects||[]).forEach(function(p){
+        html += '<option value="' + esc(p.code) + '">' + esc(p.name) + '</option>';
+      });
+      html += '</select></div>';
+      html += '<button class="btn btn-ok" id="onCallInBtn" style="width:100%' + (active?'':';opacity:.55;cursor:not-allowed') + '" ' + (active?'':'disabled') + '>🟢 ورود آنکال</button>';
+    }
+
+    body.innerHTML = html;
+
+    var inBtn = document.getElementById('onCallInBtn');
+    if(inBtn){ inBtn.onclick = doOnCallClockIn; }
+
+    var outBtn = document.getElementById('onCallOutBtn');
+    if(outBtn){ outBtn.onclick = doOnCallClockOut; }
+  }).catch(function(e){
+    var body = document.getElementById('onCallBody');
+    if(body) body.innerHTML = '<div style="text-align:center;padding:15px;color:var(--er);font-size:12px">' + esc(e.message) + '</div>';
+  });
+}
+
+function doOnCallClockIn(){
+  var proj = document.getElementById('onCallProject');
+  if(!proj || !proj.value){ toast('پروژه انتخاب نشده', 'err'); return; }
+  var btn = document.getElementById('onCallInBtn');
+  if(btn){ btn.disabled = true; btn.textContent = '⏳ در حال دریافت موقعیت...'; }
+  getLoc(function(lat, lng){
+    if(btn){ btn.textContent = '⏳ در حال ثبت...'; }
+    api('onCallClockIn', { p: proj.value, lat: lat || 0, lng: lng || 0 }).then(function(res){
+      if(!res.ok){
+        toast('خطا: ' + (res.error || 'نامشخص'), 'err');
+        if(btn){ btn.disabled = false; btn.textContent = '🟢 ورود آنکال'; }
+        return;
+      }
+      toast('✅ ورود آنکال ثبت شد: ' + res.data.time, 'ok');
+      loadOnCallCard();
+      if(typeof refresh === 'function') refresh();
+    }).catch(function(e){
+      toast('خطا: ' + e.message, 'err');
+      if(btn){ btn.disabled = false; btn.textContent = '🟢 ورود آنکال'; }
+    });
+  });
+}
+
+function doOnCallClockOut(){
+  var btn = document.getElementById('onCallOutBtn');
+  if(btn){ btn.disabled = true; btn.textContent = '⏳ در حال دریافت موقعیت...'; }
+  getLoc(function(lat, lng){
+    if(btn){ btn.textContent = '⏳ در حال ثبت...'; }
+    api('onCallClockOut', { lat: lat || 0, lng: lng || 0 }).then(function(res){
+      if(!res.ok){
+        toast('خطا: ' + (res.error || 'نامشخص'), 'err');
+        if(btn){ btn.disabled = false; btn.textContent = '🔴 خروج آنکال'; }
+        return;
+      }
+      toast('✅ خروج آنکال ثبت شد — منتظر تأیید مدیر', 'ok');
+      loadOnCallCard();
+      if(typeof refresh === 'function') refresh();
+    }).catch(function(e){
+      toast('خطا: ' + e.message, 'err');
+      if(btn){ btn.disabled = false; btn.textContent = '🔴 خروج آنکال'; }
+    });
+  });
+}
+
+function switchTab(tab){
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  document.getElementById('page-' + tab).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.tab === tab); });
+  window.scrollTo(0, 0);
+  if(tab === 'leave') { loadLeaveData(); loadOnCallCard(); }
+  if(tab === 'reports') loadMyReports();
+}
+
+function openModal(id){ document.getElementById(id).classList.add('show'); }
+function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+
+/* ═══════════════════════════════════════════════════════════════
+   ⭐ NEW (مرحله ۱): چک localStorage
+   ═══════════════════════════════════════════════════════════════ */
+function _checkStorage(){
+  try{
+    var k = '__hornu_test__';
+    localStorage.setItem(k, '1');
+    localStorage.removeItem(k);
+    _storageBlocked = false;
+    document.getElementById('storageBanner').classList.remove('show');
+  }catch(e){
+    _storageBlocked = true;
+    document.getElementById('storageBanner').classList.add('show');
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   QUEUE SYSTEM (مرحله ۱: مقاوم‌سازی)
+   ═══════════════════════════════════════════════════════════════ */
+var QUEUE_KEY = 'hornu_queue_' + TOKEN;
+var MAX_RETRIES = 5;
+
+// ⭐ NEW (مرحله ۱): backoff نمایی (ms)
+var BACKOFF_MS = [5000, 10000, 20000, 40000, 80000];
+
+// ⭐ NEW (مرحله ۱): اگر sending بیش از این مدت طول کشید، به pending برگردان
+var SENDING_STUCK_MS = 30000;
+
+function getQueue(){
+  if(_storageBlocked) return [];
+  try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); } catch(e){ return []; }
+}
+function saveQueue(q){
+  if(_storageBlocked) return;
+  try { localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); }
+  catch(e){
+    _storageBlocked = true;
+    document.getElementById('storageBanner').classList.add('show');
+  }
+}
+
+function addToQueue(action, params){
+  var q = getQueue();
+  var item = {
+    id: 'q' + Date.now() + '_' + Math.random().toString(36).substr(2,5),
+    action: action, params: params, ts: Date.now(),
+    retries: 0, status: 'pending',
+    nextAttemptAt: 0,
+    sentAt: 0
+  };
+  q.push(item);
+  saveQueue(q);
+  setTimeout(updateQueueBadge, 50);
+  return item.id;
+}
+
+function removeFromQueue(id){
+  saveQueue(getQueue().filter(function(it){ return it.id !== id; }));
+}
+
+// ⭐ NEW (مرحله ۱): برگرداندن sendingهای قدیمی به pending
+function _reviveStuckSending(){
+  if(_storageBlocked) return;
+  var q = getQueue();
+  var now = Date.now();
+  var changed = false;
+  q.forEach(function(it){
+    if(it.status === 'sending'){
+      if(!it.sentAt || (now - it.sentAt) > SENDING_STUCK_MS){
+        it.status = 'pending';
+        it.retries = (it.retries || 0);
+        it.nextAttemptAt = now;
+        it.sentAt = 0;
+        changed = true;
+      }
+    }
+  });
+  if(changed) saveQueue(q);
+}
+
+// ⭐ NEW (مرحله ۱): updateQueueBadge با نوار «در صف»
+function updateQueueBadge(){
+  _reviveStuckSending();
+  var q = getQueue();
+  var pending = q.filter(function(it){ return it.status === 'pending' || it.status === 'sending'; }).length;
+  var failed = q.filter(function(it){ return it.status === 'failed'; }).length;
+
+  // نشان بالای صفحه
+  var el = document.getElementById('queueBadge');
+  if(!el) return;
+  if(pending > 0){
+    el.textContent = '⏳ ' + pending + ' در صف';
+    el.style.background = 'var(--wa)';
+    el.classList.add('show');
+  } else if(failed > 0){
+    el.textContent = '⚠️ ' + failed + ' ناموفق';
+    el.style.background = 'var(--er)';
+    el.classList.add('show');
+  } else {
+    el.classList.remove('show');
+  }
+
+  // ⭐ NEW (مرحله ۱): نوار «در صف» زیر کارت وضعیت
+  var bar = document.getElementById('queueBar');
+  var barText = document.getElementById('queueBarText');
+  if(bar && barText){
+    if(pending > 0){
+      bar.classList.add('show');
+      barText.textContent = '⏳ در صف: ' + pending + ' مورد — منتظر اتصال...';
+    } else if(failed > 0){
+      bar.classList.add('show');
+      barText.textContent = '⚠️ ' + failed + ' مورد ناموفق — روی «تلاش مجدد» بزن';
+    } else {
+      bar.classList.remove('show');
+    }
+  }
+}
+
+function handleQueueClick(){
+  var failed = getQueue().filter(function(it){ return it.status === 'failed'; });
+  if(failed.length === 0) return;
+  var msgs = failed.map(function(it){ return '• ' + (it.lastError || 'خطا'); }).join('\n');
+  if(confirm('موارد ناموفق:\n' + msgs + '\n\nتلاش مجدد کنم؟')){
+    var newQ = getQueue().map(function(it){
+      if(it.status === 'failed'){
+        it.status = 'pending'; it.retries = 0; it.lastError = ''; it.nextAttemptAt = 0;
+      }
+      return it;
+    });
+    saveQueue(newQ);
+    updateQueueBadge();
+    setTimeout(processQueue, 500);
+    toast('تلاش مجدد شروع شد', 'ok');
+  }
+}
+
+// ⭐ NEW (مرحله ۱): گسترش isPermanentError
+function isPermanentError(msg){
+  if(!msg) return false;
+  var patterns = [
+    'تکراری','نامعتبر','الزامی','پیدا نشد','دسترسی','PIN','مجاز نیست',
+    'ورود باز دارید','قبلاً ورود ثبت','امروز قبلاً','حداکثر تعداد ورود',
+    'خارج از محدوده مجاز','پروژه انتخاب نشده'
+  ];
+  for(var i=0; i<patterns.length; i++) if(String(msg).indexOf(patterns[i]) >= 0) return true;
+  return false;
+}
+
+// ⭐ NEW (مرحله ۱): processQueue مقاوم با backoff
+function processQueue(){
+  _reviveStuckSending();
+  var q = getQueue();
+  var now = Date.now();
+  var pending = q.filter(function(it){
+    return it.status === 'pending' && (!it.nextAttemptAt || it.nextAttemptAt <= now);
+  });
+  updateQueueBadge();
+  if(!pending.length) return;
+
+  pending.forEach(function(item){
+    if((item.retries || 0) >= MAX_RETRIES){
+      item.status = 'failed';
+      item.lastError = item.lastError || 'حداکثر تلاش انجام شد';
+      saveQueue(getQueue().map(function(x){ return x.id === item.id ? item : x; }));
+      updateQueueBadge();
+      return;
+    }
+    item.status = 'sending';
+    item.sentAt = Date.now();
+    saveQueue(getQueue().map(function(x){ return x.id === item.id ? item : x; }));
+
+    var rp = JSON.parse(JSON.stringify(item.params));
+    rp.action = item.action;
+    rp.t = TOKEN;
+    rp.originalTs = item.ts;
+    rp.clientId = item.id;
+
+    var ctrl = new AbortController();
+    var timeoutId = setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 20000);
+
+    fetch(BASE_URL, {
+      method:'POST', body:JSON.stringify(rp), signal:ctrl.signal
+    }).then(function(r){ return r.json(); }).then(function(res){
+      clearTimeout(timeoutId);
+      if(res.ok){
+        removeFromQueue(item.id);
+        updateQueueBadge();
+        if(typeof loadMyReports === 'function') loadMyReports();
+        if(typeof loadLeaveData === 'function') loadLeaveData();
+      } else {
+        var errMsg = res.error || '';
+        if(isPermanentError(errMsg)){
+          item.status = 'failed';
+          item.lastError = errMsg;
+        } else {
+          item.retries = (item.retries || 0) + 1;
+          item.status = 'pending';
+          item.lastError = errMsg;
+          var wait = BACKOFF_MS[Math.min(item.retries-1, BACKOFF_MS.length-1)] || 80000;
+          item.nextAttemptAt = Date.now() + wait;
+          item.sentAt = 0;
+        }
+        saveQueue(getQueue().map(function(x){ return x.id === item.id ? item : x; }));
+        updateQueueBadge();
+      }
+    }).catch(function(e){
+      clearTimeout(timeoutId);
+      item.retries = (item.retries || 0) + 1;
+      item.status = 'pending';
+      item.lastError = (e.name === 'AbortError') ? 'timeout' : (e.message || 'خطای شبکه');
+      var wait = BACKOFF_MS[Math.min(item.retries-1, BACKOFF_MS.length-1)] || 80000;
+      item.nextAttemptAt = Date.now() + wait;
+      item.sentAt = 0;
+      saveQueue(getQueue().map(function(x){ return x.id === item.id ? item : x; }));
+      updateQueueBadge();
+    });
+  });
+}
+
+// ⭐ NEW (مرحله ۱): processQueue هر ۲ ثانیه + revive در شروع
+setInterval(processQueue, 2000);
+window.addEventListener('online', processQueue);
+setTimeout(function(){
+  _checkStorage();
+  _reviveStuckSending();
+  updateQueueBadge();
+  processQueue();
+}, 1000);
+
+/* ═══════════════════════════════════════════════════════════════
+   STATUS / HOME  (بدون تغییر)
+   ═══════════════════════════════════════════════════════════════ */
+function refresh(){
+  api('myStatus').then(function(res){
+    if(!res.ok){ document.getElementById('loading').textContent = 'خطا: ' + (res.error||'نامعلوم'); return; }
+    onStatus(res.data);
+  }).catch(function(e){
+    document.getElementById('loading').textContent = 'خطای ارتباط: ' + e.message;
+  });
+  loadMyReports();
+  loadLeaveData();
+  loadMissingOutsRequest();
+  loadOpenShifts();
+  if(IS_CHILLER) loadChillers();
+}
+
+function onStatus(res){
+  _userInfo = res.userInfo || {};
+  document.getElementById('loading').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+
+  var role = String((res.userInfo && res.userInfo.role) || '').trim();
+  IS_CHILLER = (role === 'اپراتور چیلر');
+
+  window._projects = res.projects || [];
+  var ps = document.getElementById('projectSelect');
+  ps.innerHTML = '';
+  (res.projects || []).forEach(function(p){
+    var o = document.createElement('option');
+    o.value = p.code; o.textContent = p.name;
+    ps.appendChild(o);
+  });
+
+  window._hasHourlyLeave = res.hasHourlyLeave || false;
+  window._countToday = res.countToday || 0;
+  window._openShift = res.open || null;
+
+  var badge = document.getElementById('statusBadge');
+  var loc = document.getElementById('statusLoc');
+  var timerWrap = document.getElementById('timerWrap');
+  var statusMeta = document.getElementById('statusMeta');
+  var notStarted = document.getElementById('notStartedArea');
+  var started = document.getElementById('startedArea');
+  var copyBtn = document.getElementById('copyDayBtn');
+  var copyHomeBtn = document.getElementById('copyTodayHomeBtn');
+
+  if(res.open){
+    currentOpenId = res.open.id;
+    badge.className = 'badge-status active';
+    var ph = document.getElementById('projectHint'); if(ph) ph.style.display = 'none';
+    badge.textContent = 'در حال کار';
+    loc.textContent = '📍 ' + (res.open.project || '—');
+    timerWrap.style.display = 'flex';
+    statusMeta.style.display = 'block';
+    notStarted.style.display = 'none';
+    started.style.display = 'block';
+    if(copyBtn) copyBtn.style.display = 'none';
+    if(copyHomeBtn) copyHomeBtn.classList.add('hidden');
+
+    document.getElementById('metaIn').textContent = res.open.inTime || '—';
+    document.getElementById('metaOut').textContent = res.open.outTime || '—';
+    document.getElementById('timerSub').textContent = 'از ' + (res.open.inTime || '—');
+
+    updateClockOutButton(res.open);
+    startTimerUpdates(res.open);
+  } else {
+    currentOpenId = null;
+    taskCountThisShift = 0;
+    document.getElementById('todayTaskList').innerHTML = '<div class="empty" style="padding:20px;font-size:12px">هنوز شروع نکردی</div>';
+    badge.className = 'badge-status idle';
+    var ph2 = document.getElementById('projectHint'); if(ph2) ph2.style.display = 'block';
+    badge.textContent = 'شروع نشده';
+    loc.textContent = '📍 —';
+    timerWrap.style.display = 'none';
+    statusMeta.style.display = 'none';
+    started.style.display = 'none';
+    if(copyBtn) copyBtn.style.display = 'block';
+    if(copyHomeBtn) copyHomeBtn.classList.remove('hidden');
+    updateClockInButton();
+  }
+
+  renderTodayTasks(res);
+}
+
+function renderTodayTasks(res){}
+
+var _timerInterval = null;
+function startTimerUpdates(open){
+  if(_timerInterval) clearInterval(_timerInterval);
+  function update(){
+    if(!open || !open.inTime) return;
+    var parts = String(open.inTime).split(':');
+    if(parts.length < 2) return;
+    var inMin = parseInt(parts[0],10)*60 + parseInt(parts[1],10);
+    var now = new Date();
+    var nowMin = now.getHours()*60 + now.getMinutes();
+    var diff = nowMin - inMin;
+    if(diff < 0) diff += 24*60;
+    var h = Math.floor(diff/60);
+    var m = diff % 60;
+    var str = toFa(h) + ':' + toFa(m<10?'0'+m:m);
+    document.getElementById('timerText').textContent = str;
+    var pct = Math.min(1, diff/720);
+    var circ = 2 * Math.PI * 72;
+    document.getElementById('timerFg').setAttribute('stroke-dashoffset', circ * (1 - pct));
+  }
+  update();
+  _timerInterval = setInterval(update, 30000);
+}
+
+function toFa(n){
+  return String(n).replace(/\d/g, function(d){ return '۰۱۲۳۴۵۶۷۸۹'[d]; });
+}
+
+function updateClockInButton(){
+  var notStarted = document.getElementById('notStartedArea');
+  if(!notStarted) return;
+  if(window._countToday >= 2){ notStarted.style.display = 'none'; return; }
+  if(!window._hasHourlyLeave && window._countToday >= 1){ notStarted.style.display = 'none'; return; }
+  notStarted.style.display = 'block';
+}
+
+function updateClockOutButton(open){
+  var btn = document.getElementById('clockOutBtn');
+  if(!btn) return;
+  if(window._hasHourlyLeave){
+    btn.disabled = false;
+    btn.textContent = '🔴 پایان کار';
+    btn.style.opacity = '1';
+    return;
+  }
+  var now = new Date();
+  var todayIso = now.getFullYear() + '/' + ('0'+(now.getMonth()+1)).slice(-2) + '/' + ('0'+now.getDate()).slice(-2);
+  if(open.dateIso && open.dateIso !== todayIso){
+    btn.disabled = false;
+    btn.textContent = '🔴 پایان کار';
+    btn.style.opacity = '1';
+    return;
+  }
+  var parts = String(open.inTime||'').split(':');
+  if(parts.length < 2) return;
+  var inMin = parseInt(parts[0],10)*60 + parseInt(parts[1],10);
+  var nowMin = now.getHours()*60 + now.getMinutes();
+  var diff = nowMin - inMin;
+  if(diff < 450){
+    btn.disabled = true;
+    var remaining = 450 - diff;
+    var h = Math.floor(remaining/60);
+    var m = remaining % 60;
+    btn.textContent = '⏳ ' + toFa(h) + 'س ' + toFa(m<10?'0'+m:m) + 'د دیگه';
+    btn.style.opacity = '.55';
+  } else {
+    btn.disabled = false;
+    btn.textContent = '🔴 پایان کار';
+    btn.style.opacity = '1';
+  }
+}
+
+setInterval(function(){
+  if(window._openShift) updateClockOutButton(window._openShift);
+}, 60000);
+
+/* ═══════════════════════════════════════════════════════════════
+   CLOCK IN / OUT  (بدون تغییر منطقی)
+   ═══════════════════════════════════════════════════════════════ */
+function doClockIn(){
+  if(window._busyClock) return;
+  window._busyClock = true;
+  toast('در حال دریافت موقعیت...', 'info');
+  getLoc(function(lat, lng){
+    if(lat == null || lng == null){
+      window._busyClock = false;
+      askNoGps(function(pc, reason){
+        if(window._busyClock) return;
+        window._busyClock = true;
+        _clockInGo(0, 0, { p: pc, noGps: 1, reason: reason });
+      });
+      return;
+    }
+    _clockInGo(lat, lng);
+  });
+}
+
+function _clockInGo(lat, lng, extra){
+  var p = '';
+
+  document.getElementById('notStartedArea').style.display = 'none';
+  document.getElementById('startedArea').style.display = 'block';
+  var now = new Date();
+  var timeStr = ('0'+now.getHours()).slice(-2) + ':' + ('0'+now.getMinutes()).slice(-2);
+  document.getElementById('statusBadge').className = 'badge-status active';
+  document.getElementById('statusBadge').textContent = 'در حال کار';
+  document.getElementById('timerWrap').style.display = 'flex';
+  document.getElementById('statusMeta').style.display = 'block';
+  document.getElementById('metaIn').textContent = timeStr;
+
+  (function(){
+    apiOptimistic('clockIn', Object.assign({ p:'', lat:lat, lng:lng }, extra || {}), function(){
+      toast('ورود ثبت شد: ' + timeStr, 'ok');
+      window._countToday = (window._countToday || 0) + 1;
+      setTimeout(function(){ window._busyClock = false; refresh(); }, 1500);
+    }, function(err){
+      document.getElementById('notStartedArea').style.display = 'block';
+      document.getElementById('startedArea').style.display = 'none';
+      toast('خطا: ' + err, 'err');
+      window._busyClock = false;
+    });
+  })();
+}
+
+function getLoc(cb){
+  var done = false;
+  window._gpsErr = '';
+  function fin(a, b){ if(done) return; done = true; cb(a, b); }
+  setTimeout(function(){ if(!window._gpsErr) window._gpsErr = 'زمان دریافت موقعیت تمام شد'; fin(null, null); }, 32000);
+  if(!navigator.geolocation){ window._gpsErr = 'این مرورگر GPS ندارد'; fin(null, null); return; }
+  function ok(p){ fin(p.coords.latitude, p.coords.longitude); }
+  function bad(e){
+    if(e && e.code === 1){ window._gpsErr = 'مجوز موقعیت رد شده؛ در تنظیمات مرورگر اجازه دهید'; fin(null, null); return; }
+    window._gpsErr = (e && e.code === 3) ? 'زمان دریافت موقعیت تمام شد' : 'موقعیت در دسترس نیست؛ GPS گوشی را روشن کنید';
+    try {
+      navigator.geolocation.getCurrentPosition(ok, function(e2){
+        if(e2 && e2.code === 1) window._gpsErr = 'مجوز موقعیت رد شده؛ در تنظیمات مرورگر اجازه دهید';
+        fin(null, null);
+      }, { enableHighAccuracy:false, timeout:18000, maximumAge:120000 });
+    } catch(e3){ fin(null, null); }
+  }
+  try {
+    navigator.geolocation.getCurrentPosition(ok, bad, { enableHighAccuracy:true, timeout:12000, maximumAge:0 });
+  } catch(e){ fin(null, null); }
+}
+
+function askNoGps(cb){
+  var sel = document.getElementById('projectSelect');
+  var ov = document.createElement('div');
+  ov.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
+  var bx = document.createElement('div');
+  bx.style.cssText = 'background:#fff;color:#111;border-radius:14px;padding:16px;max-width:360px;width:100%;direction:rtl;font-size:14px;line-height:1.7';
+  var t = document.createElement('div');
+  t.style.cssText = 'font-weight:700;margin-bottom:6px';
+  t.textContent = '📍 موقعیت (GPS) در دسترس نیست';
+  var m = document.createElement('div');
+  m.style.cssText = 'font-size:12px;color:#b45309;margin-bottom:10px';
+  m.textContent = (window._gpsErr || '') + ' — اگر GPS گوشی‌تان خراب است، پروژه و دلیل را بنویسید؛ ورود شما پس از تأیید مدیر نهایی می‌شود.';
+  var s2 = document.createElement('select');
+  s2.style.cssText = 'width:100%;padding:8px;margin-bottom:8px;border:1px solid #ccc;border-radius:8px;font-size:14px';
+  if(sel){ for(var i = 0; i < sel.options.length; i++){ var o = document.createElement('option'); o.value = sel.options[i].value; o.textContent = sel.options[i].text; s2.appendChild(o); } }
+  var r = document.createElement('textarea');
+  r.placeholder = 'دلیل (مثلاً: GPS گوشی کار نمی‌کند)';
+  r.rows = 2;
+  r.style.cssText = 'width:100%;padding:8px;border:1px solid #ccc;border-radius:8px;font-size:14px;box-sizing:border-box';
+  var row = document.createElement('div');
+  row.style.cssText = 'display:flex;gap:8px;margin-top:10px';
+  var b1 = document.createElement('button'); b1.textContent = 'ثبت ورود بدون GPS';
+  b1.style.cssText = 'flex:1;padding:10px;border:0;border-radius:8px;background:#16a34a;color:#fff;font-size:14px';
+  var b2 = document.createElement('button'); b2.textContent = 'انصراف';
+  b2.style.cssText = 'padding:10px 14px;border:0;border-radius:8px;background:#e5e7eb;color:#111;font-size:14px';
+  b2.onclick = function(){ document.body.removeChild(ov); };
+  b1.onclick = function(){
+    var pc = s2.value, why = r.value.trim();
+    if(!pc){ alert('پروژه را انتخاب کنید'); return; }
+    if(why.length < 3){ alert('دلیل را بنویسید'); return; }
+    document.body.removeChild(ov);
+    cb(pc, why);
+  };
+  row.appendChild(b1); row.appendChild(b2);
+  [t, m, s2, r, row].forEach(function(x){ bx.appendChild(x); });
+  ov.appendChild(bx);
+  document.body.appendChild(ov);
+}
+
+var _currentOutTime = '';
+function doClockOut(){
+  if(window._busyClock) return;
+  var now = new Date();
+  _currentOutTime = ('0'+now.getHours()).slice(-2) + ':' + ('0'+now.getMinutes()).slice(-2);
+  document.getElementById('confirmOutCurrentTime').textContent = _currentOutTime;
+  document.getElementById('confirmOutQuickBox').style.display = 'block';
+  document.getElementById('confirmOutCustomBox').classList.remove('show');
+  document.getElementById('confirmOutModal').classList.add('show');
+}
+
+function closeConfirmOutModal(){ document.getElementById('confirmOutModal').classList.remove('show'); }
+function showCustomOutInput(){
+  document.getElementById('confirmOutQuickBox').style.display = 'none';
+  document.getElementById('confirmOutCustomBox').classList.add('show');
+  document.getElementById('confirmOutCustomTime').value = _currentOutTime;
+  setTimeout(function(){ document.getElementById('confirmOutCustomTime').focus(); }, 100);
+}
+function backToConfirmOut(){
+  document.getElementById('confirmOutQuickBox').style.display = 'block';
+  document.getElementById('confirmOutCustomBox').classList.remove('show');
+}
+function doConfirmOutNow(){ submitOut(_currentOutTime, false); }
+function doSubmitCustomOut(){
+  var t = document.getElementById('confirmOutCustomTime').value.trim();
+  if(!/^\d{1,2}:\d{2}$/.test(t)){ toast('ساعت را درست وارد کن', 'err'); return; }
+  var tp = t.split(':');
+  submitOut(('0'+parseInt(tp[0],10)).slice(-2) + ':' + ('0'+parseInt(tp[1],10)).slice(-2), true);
+}
+
+function submitOut(outTime, isChanged){
+  if(window._busyClock) return;
+  window._busyClock = true;
+  document.getElementById('confirmOutModal').classList.remove('show');
+  toast('⏳ در حال ثبت خروج...', 'info');
+
+  // ⭐ NEW: دکمهٔ کپی را تا تأیید سرور غیرفعال کن
+  var copyHomeBtn = document.getElementById('copyTodayHomeBtn');
+  var copyTabBtn = document.getElementById('copyDayBtn');
+  if(copyHomeBtn){ copyHomeBtn.disabled = true; copyHomeBtn.style.opacity = '0.5'; copyHomeBtn.textContent = '⏳ در حال ثبت خروج...'; }
+  if(copyTabBtn){ copyTabBtn.disabled = true; copyTabBtn.style.opacity = '0.5'; }
+
+  getLoc(function(lat, lng){
+    api('clockOut', {
+      lat: lat || 0, lng: lng || 0,
+      customOutTime: outTime, isChanged: isChanged
+    }).then(function(res){
+      window._busyClock = false;
+      if(!res.ok){
+        toast(res.error, 'err');
+        document.getElementById('confirmOutModal').classList.add('show');
+        // ⭐ NEW: بعد از خطای سرور، دکمه‌ها را آزاد کن
+        if(copyHomeBtn){ copyHomeBtn.disabled = false; copyHomeBtn.style.opacity = '1'; copyHomeBtn.textContent = '📋 کپی گزارش امروز'; }
+        if(copyTabBtn){ copyTabBtn.disabled = false; copyTabBtn.style.opacity = '1'; }
+        return;
+      }
+      document.getElementById('startedArea').style.display = 'none';
+      document.getElementById('statusBadge').className = 'badge-status idle';
+      document.getElementById('statusBadge').textContent = 'شروع نشده';
+      document.getElementById('timerWrap').style.display = 'none';
+      document.getElementById('statusMeta').style.display = 'none';
+      currentOpenId = null;
+      taskCountThisShift = 0;
+      if(isChanged) toast('خروج ثبت شد ✅ منتظر بازبینی مدیر', 'ok');
+      else toast('خروج ثبت شد: ' + outTime, 'ok');
+      // ⭐ NEW: بعد از موفقیت، دکمه‌ها را آزاد کن
+      if(copyHomeBtn){ copyHomeBtn.disabled = false; copyHomeBtn.style.opacity = '1'; copyHomeBtn.textContent = '📋 کپی گزارش امروز'; }
+      if(copyTabBtn){ copyTabBtn.disabled = false; copyTabBtn.style.opacity = '1'; }
+      setTimeout(refresh, 800);
+    }).catch(function(e){
+      window._busyClock = false;
+      toast('خطا: ' + e.message, 'err');
+      document.getElementById('confirmOutModal').classList.add('show');
+      // ⭐ NEW: بعد از خطای شبکه، دکمه‌ها را آزاد کن
+      if(copyHomeBtn){ copyHomeBtn.disabled = false; copyHomeBtn.style.opacity = '1'; copyHomeBtn.textContent = '📋 کپی گزارش امروز'; }
+      if(copyTabBtn){ copyTabBtn.disabled = false; copyTabBtn.style.opacity = '1'; }
+    });
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   REPORTS  (بدون تغییر)
+   ═══════════════════════════════════════════════════════════════ */
+function doSubmitReport(){
+  if(IS_CHILLER){
+    toast('اپراتور چیلر از بخش چیلر استفاده کن', 'err');
+    return;
+  }
+  var a = document.getElementById('activityInput').value.trim();
+  var d = document.getElementById('durationInput').value;
+  var m = document.getElementById('materialsInput').value;
+  var i = document.getElementById('issuesInput').value;
+  if(!a){ toast('شرح فعالیت را بنویسید', 'err'); return; }
+
+  document.getElementById('activityInput').value = '';
+  document.getElementById('durationInput').value = '';
+  document.getElementById('materialsInput').value = '';
+  document.getElementById('issuesInput').value = '';
+
+  taskCountThisShift++;
+  toast('✅ تسک ثبت شد', 'ok');
+  loadMyReports();
+
+  apiOptimistic('submitReport', { aid:currentOpenId, act:a, dur:d, mat:m, iss:i }, function(){
+    loadMyReports();
+  }, function(err){
+    toast('خطا در ثبت: ' + err, 'err');
+  });
+}
+
+function loadMyReports(){
+  if(IS_CHILLER){ loadMyChillerReports(); return; }
+  api('myReports').then(function(res){
+    if(!res.ok){
+      document.getElementById('myTodayList').innerHTML = '<div class="empty">خطا در دریافت</div>';
+      document.getElementById('myPastList').innerHTML = '<div class="empty">خطا در دریافت</div>';
+      return;
+    }
+    var data = res.data || {};
+    var today = data.today || [];
+    var past = data.past || [];
+
+    var homeList = document.getElementById('todayTaskList');
+    var countEl = document.getElementById('todayTaskCount');
+    if(homeList){
+      if(today.length === 0){
+        homeList.innerHTML = '<div class="empty" style="padding:20px;font-size:12px">هنوز گزارشی ثبت نکردی</div>';
+      } else {
+        homeList.innerHTML = today.slice(0, 3).map(function(r){
+          var cls = r.status === 'تایید‌شده' ? 'bdg-ok' : (r.status === 'رد‌شده' ? 'bdg-er' : 'bdg-wa');
+          var statusLabel = r.status === 'تایید‌شده' ? 'تأیید' : (r.status === 'رد‌شده' ? 'رد' : 'در انتظار');
+          return '<div class="list-item">' +
+            '<div class="list-item-body">' +
+              '<div class="list-item-title">' + esc(r.activity) + '</div>' +
+              '<div class="list-item-meta">' + (r.duration || '-') + ' دقیقه</div>' +
+            '</div>' +
+            '<span class="bdg ' + cls + '">' + statusLabel + '</span>' +
+          '</div>';
+        }).join('');
+        if(today.length > 3){
+          homeList.innerHTML += '<div class="list-item" style="justify-content:center;color:var(--tx-m)">+' + toFa(today.length - 3) + ' مورد دیگر</div>';
+        }
+      }
+      if(countEl) countEl.textContent = toFa(today.length) + ' مورد';
+    }
+
+    var tel = document.getElementById('myTodayList');
+    tel.innerHTML = '';
+
+    var q = getQueue();
+    var todayTs = new Date(); todayTs.setHours(0,0,0,0);
+    var queued = q.filter(function(it){
+      if(it.action !== 'submitReport') return false;
+      if(it.status === 'failed' || it.status === 'sending') return true;
+      var itDate = new Date(it.ts); itDate.setHours(0,0,0,0);
+      return itDate.getTime() === todayTs.getTime();
+    });
+
+    queued.forEach(function(it){
+      var isFailed = it.status === 'failed';
+      var isSending = it.status === 'sending';
+      var statusHtml = isFailed ? '<span class="bdg bdg-er">❌ ناموفق</span>' :
+                       isSending ? '<span class="bdg bdg-wa">📤 ارسال...</span>' :
+                       '<span class="bdg bdg-wa">⏳ در صف</span>';
+      var retryBtn = isFailed ? '<button class="btn btn-sm btn-pri" style="min-height:32px;padding:4px 10px;width:auto;margin-right:6px" onclick="retryQueueItem(\'' + it.id + '\')">🔄</button>' : '';
+      tel.innerHTML += '<div class="list-item">' +
+        '<div class="list-item-body"><div class="list-item-title">' + esc(it.params.act || '') + (it.params.dur ? ' — ' + it.params.dur + ' دقیقه' : '') + '</div></div>' +
+        '<div style="display:flex;align-items:center;gap:6px">' + statusHtml + retryBtn + '</div>' +
+      '</div>';
+    });
+
+    if(today.length === 0 && queued.length === 0){
+      tel.innerHTML = '<div class="empty" style="padding:20px;font-size:12px">امروز گزارشی ثبت نکردی</div>';
+    } else {
+      today.forEach(function(r){
+        var cls = r.status === 'تایید‌شده' ? 'bdg-ok' : (r.status === 'رد‌شده' ? 'bdg-er' : 'bdg-wa');
+        var label = r.status === 'تایید‌شده' ? 'تأیید' : (r.status === 'رد‌شده' ? 'رد' : 'در انتظار');
+        var editBtn = r.status === 'رد‌شده' ? '<button class="btn btn-sm btn-sec" style="min-height:32px;padding:4px 10px;width:auto;margin-right:6px" onclick="openEditReport(\'' + r.id + '\')">✏️</button>' : '';
+        tel.innerHTML += '<div class="list-item">' +
+          '<div class="list-item-body"><div class="list-item-title">' + esc(r.activity) + '</div>' +
+          '<div class="list-item-meta">' + (r.duration ? r.duration + ' دقیقه' : '') + '</div></div>' +
+          '<div style="display:flex;align-items:center;gap:6px"><span class="bdg ' + cls + '">' + label + '</span>' + editBtn + '</div>' +
+        '</div>';
+      });
+    }
+
+    var pel = document.getElementById('myPastList');
+    if(past.length === 0){
+      pel.innerHTML = '<div class="empty" style="padding:20px;font-size:12px">گزارشی در روزهای قبل نداری</div>';
+    } else {
+      pel.innerHTML = '';
+      past.forEach(function(day){
+        var count = day.items.length;
+        var info = '<div class="list-item-body"><div class="list-item-title">📅 ' + esc(day.dateJalali) + '</div>' +
+                   '<div class="list-item-meta">' + toFa(count) + ' تسک</div></div>';
+        var btns = '<div style="display:flex;gap:4px">' +
+          '<button class="btn btn-sm btn-sec" style="min-height:32px;padding:4px 10px;width:auto" onclick="doCopyPastDay(\'' + day.dateIso + '\',\'' + day.dateJalali + '\',\'' + encodeURIComponent(JSON.stringify(day.items)) + '\')">📋</button>' +
+          '<button class="btn btn-sm btn-pri" style="min-height:32px;padding:4px 10px;width:auto" onclick="openPastDayDetail(\'' + encodeURIComponent(JSON.stringify(day.items)) + '\',\'' + day.dateJalali + '\')">👁</button>' +
+        '</div>';
+        pel.innerHTML += '<div class="list-item">' + info + btns + '</div>';
+      });
+    }
+  }).catch(function(){
+    document.getElementById('myTodayList').innerHTML = '<div class="empty">خطای ارتباط</div>';
+    document.getElementById('myPastList').innerHTML = '<div class="empty">خطای ارتباط</div>';
+  });
+}
+
+function retryQueueItem(id){
+  var newQ = getQueue().map(function(it){
+    if(it.id === id){ it.status = 'pending'; it.retries = 0; it.lastError = ''; it.nextAttemptAt = 0; }
+    return it;
+  });
+  saveQueue(newQ);
+  updateQueueBadge();
+  toast('🔄 ارسال مجدد', 'ok');
+  setTimeout(function(){ processQueue(); loadMyReports(); }, 500);
+}
+
+function switchMyTab(tab, el){
+  document.querySelectorAll('.seg-btn').forEach(function(b){ b.classList.remove('active'); });
+  el.classList.add('active');
+  document.getElementById('myTodayWrap').style.display = tab === 'today' ? 'block' : 'none';
+  document.getElementById('myPastWrap').style.display = tab === 'past' ? 'block' : 'none';
+  if(tab === 'past' && IS_CHILLER) loadMyChillerPastReports();
+}
+
+function doCopyPastDay(dateIso, dateJalali, itemsEnc){
+  var items = JSON.parse(decodeURIComponent(itemsEnc));
+  function build(t){
+    var txt = '📋 گزارش کار روزانه\n';
+    if(_userInfo.name) txt += '👤 ' + _userInfo.name + '\n';
+    txt += '📅 تاریخ: ' + dateJalali + '\n';
+    if(t && t.inTime) txt += '⏰ ورود: ' + t.inTime + ' — خروج: ' + (t.outTime || 'ثبت نشده') + '\n';
+    else txt += '⏰ ورود: ثبت نشده\n';
+    if(t && t.projectName) txt += '🏗 ' + t.projectName + '\n';
+    txt += '\n📝 فعالیت‌ها:\n';
+    var materials = [], issues = [];
+    items.forEach(function(a, i){
+      txt += (i+1) + '. ' + (a.activity || '') + (a.duration ? ' — ' + a.duration + ' دقیقه' : '') + '\n';
+      if(a.materials) materials.push(a.materials);
+      if(a.issues) issues.push(a.issues);
+    });
+    if(materials.length){ txt += '\n🔧 متریال:\n'; materials.forEach(function(m){ txt += '• ' + m + '\n'; }); }
+    if(issues.length){ txt += '\n⚠️ مشکلات:\n'; issues.forEach(function(x){ txt += '• ' + x + '\n'; }); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ toast('کپی شد ✅', 'ok'); })
+        .catch(function(){ fbCopyText(txt); });
+    } else fbCopyText(txt);
+  }
+  api('dayTimesSelf', { dateIso: dateIso }).then(function(res){
+    build(res.ok ? res.data : null);
+  }).catch(function(){ build(null); });
+}
+
+function openPastDayDetail(itemsEnc, dateJalali){
+  var items = JSON.parse(decodeURIComponent(itemsEnc));
+  var msg = '📅 ' + dateJalali + '\n\n';
+  items.forEach(function(a, i){
+    msg += (i+1) + '. ' + (a.activity || '');
+    if(a.duration) msg += ' — ' + a.duration + ' دقیقه';
+    msg += '\n';
+    if(a.materials) msg += '   🔧 ' + a.materials + '\n';
+    if(a.issues) msg += '   ⚠️ ' + a.issues + '\n';
+    msg += '   وضعیت: ' + a.status + '\n\n';
+  });
+  alert(msg);
+}
+
+function doCopyDayReport(){
+  var btn = document.getElementById('copyDayBtn');
+  if(btn){ btn.disabled = true; btn.textContent = 'کپی...'; }
+  api('dayReportsSelf', {}).then(function(res){
+    if(btn){ btn.disabled = false; btn.textContent = '📋 کپی امروز'; }
+    if(!res.ok){ toast('خطا: ' + res.error, 'err'); return; }
+    var data = res.data || {};
+    var acts = data.activities || [];
+    if(acts.length === 0){ toast('امروز گزارشی نداری', 'err'); return; }
+    var txt = '📋 گزارش کار روزانه\n';
+    if(_userInfo.name) txt += '👤 ' + _userInfo.name + '\n';
+    if(data.inDateJalali || data.dateJalali) txt += '📅 ' + (data.dateJalali || data.inDateJalali) + '\n';
+    if(data.inTime) txt += '⏰ ورود: ' + data.inTime;
+    if(data.outTime) txt += ' — خروج: ' + data.outTime;
+    txt += '\n';
+    if(data.projectName) txt += '🏗 ' + data.projectName + '\n';
+    txt += '\n📝 فعالیت‌ها:\n';
+    var materials = [], issues = [];
+    acts.forEach(function(a, i){
+      txt += (i+1) + '. ' + (a.activity || '') + (a.duration ? ' — ' + a.duration + ' دقیقه' : '') + '\n';
+      if(a.materials) materials.push(a.materials);
+      if(a.issues) issues.push(a.issues);
+    });
+    if(materials.length){ txt += '\n🔧 متریال:\n'; materials.forEach(function(m){ txt += '• ' + m + '\n'; }); }
+    if(issues.length){ txt += '\n⚠️ مشکلات:\n'; issues.forEach(function(x){ txt += '• ' + x + '\n'; }); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ toast('کپی شد ✅', 'ok'); })
+        .catch(function(){ fbCopyText(txt); });
+    } else fbCopyText(txt);
+  }).catch(function(e){
+    if(btn){ btn.disabled = false; btn.textContent = '📋 کپی امروز'; }
+    toast('خطا: ' + e.message, 'err');
+  });
+}
+
+function fbCopyText(text){
+  var ta = document.createElement('textarea');
+  ta.value = text; document.body.appendChild(ta); ta.select();
+  document.execCommand('copy'); document.body.removeChild(ta);
+  toast('کپی شد ✅', 'ok');
+}
+
+var editingReportId = null;
+function openEditReport(reportId){
+  api('reportDetail', { reportId:reportId }).then(function(res){
+    if(!res.ok){ toast('خطا: ' + res.error, 'err'); return; }
+    editingReportId = reportId;
+    document.getElementById('editActivityInput').value = res.data.activity || '';
+    document.getElementById('editDurationInput').value = res.data.duration || '';
+    document.getElementById('editMaterialsInput').value = res.data.materials || '';
+    document.getElementById('editIssuesInput').value = res.data.issues || '';
+    document.getElementById('editReportCard').classList.remove('hidden');
+    document.getElementById('editReportCard').scrollIntoView({ behavior:'smooth' });
+  }).catch(function(e){ toast('خطا: ' + e.message, 'err'); });
+}
+
+function closeEditReport(){
+  document.getElementById('editReportCard').classList.add('hidden');
+  editingReportId = null;
+}
+
+function doResubmitReport(){
+  var a = document.getElementById('editActivityInput').value;
+  var d = document.getElementById('editDurationInput').value;
+  var m = document.getElementById('editMaterialsInput').value;
+  var i = document.getElementById('editIssuesInput').value;
+  if(!a){ toast('شرح الزامی', 'err'); return; }
+  var btn = document.getElementById('resubmitBtn');
+  btn.disabled = true; btn.textContent = 'در حال ارسال...';
+  api('updateReport', { reportId:editingReportId, act:a, dur:d, mat:m, iss:i }).then(function(res){
+    btn.disabled = false; btn.textContent = '💾 ارسال مجدد';
+    if(!res.ok){ toast('خطا: ' + res.error, 'err'); return; }
+    toast('گزارش اصلاح و ارسال شد', 'ok');
+    closeEditReport();
+    loadMyReports();
+  }).catch(function(e){
+    btn.disabled = false; btn.textContent = '💾 ارسال مجدد';
+    toast('خطا: ' + e.message, 'err');
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   CHILLER  (بدون تغییر)
+   ═══════════════════════════════════════════════════════════════ */
+function loadChillers(){
+  if(!IS_CHILLER) return;
+  api('getChillers', {}).then(function(res){
+    if(!res.ok){ toast('خطا در چیلرها: ' + res.error, 'err'); return; }
+    _chillersList = res.data || [];
+    var buildings = [];
+    _chillersList.forEach(function(c){ if(buildings.indexOf(c.building) < 0) buildings.push(c.building); });
+    var bs = document.getElementById('chBuilding');
+    bs.innerHTML = '';
+    buildings.forEach(function(b){
+      var o = document.createElement('option'); o.value = b; o.textContent = b;
+      bs.appendChild(o);
+    });
+    onChBuildingChange();
+  }).catch(function(e){ toast('خطا: ' + e.message, 'err'); });
+}
+
+function onChBuildingChange(){
+  var b = document.getElementById('chBuilding').value;
+  var cs = document.getElementById('chChiller');
+  cs.innerHTML = '';
+  _chillersList.filter(function(c){ return c.building === b; }).forEach(function(c){
+    var o = document.createElement('option'); o.value = c.code; o.textContent = c.name;
+    cs.appendChild(o);
+  });
+  onChChillerChange();
+}
+
+function onChChillerChange(){
+  var code = document.getElementById('chChiller').value;
+  var hour = document.getElementById('chHour').value;
+  if(IS_CHILLER && code) loadMyChillerReports();
+
+  var f1 = document.getElementById('absForm');
+  var f2 = document.getElementById('compForm');
+  var ntGrp = document.getElementById('chNotesGroup');
+  var sb = document.getElementById('chSubmitBtn');
+
+  if(code) loadAvailableHours(code);
+
+  if(!code || !hour){
+    f1.classList.add('hidden');
+    f2.classList.add('hidden');
+    ntGrp.style.display = 'none';
+    sb.style.display = 'none';
+    return;
+  }
+  var ch = _chillersList.filter(function(c){ return c.code === code; })[0];
+  if(!ch) return;
+
+  f1.classList.add('hidden');
+  f2.classList.add('hidden');
+  if(ch.type === 'جذبی') f1.classList.remove('hidden');
+  else { f2.classList.remove('hidden'); buildCompressorsForm(ch.compressors || 0); }
+  ntGrp.style.display = 'block';
+  sb.style.display = 'block';
+}
+
+function loadAvailableHours(code){
+  var allHours = [8, 10, 12, 14, 16, 18, 20];
+  var labels = {8:'۸ صبح',10:'۱۰ صبح',12:'۱۲ ظهر',14:'۱۴ عصر',16:'۱۶ عصر',18:'۱۸ عصر',20:'۲۰ شب'};
+  var sel = document.getElementById('chHour');
+  var currentVal = sel.value;
+  api('getFilledHours', { chillerCode: code }).then(function(res){
+    var filled = res.ok ? (res.data || []) : [];
+    var available = allHours.filter(function(h){ return filled.indexOf(String(h)) < 0; });
+    var html = '<option value="">-- انتخاب ساعت --</option>';
+    if(available.length === 0){ html = '<option value="">همه ساعت‌ها ثبت شده</option>'; }
+    else available.forEach(function(h){ html += '<option value="' + h + '">' + labels[h] + '</option>'; });
+    sel.innerHTML = html;
+    if(currentVal && available.indexOf(parseInt(currentVal,10)) >= 0) sel.value = currentVal;
+  }).catch(function(){
+    var html = '<option value="">-- انتخاب ساعت --</option>';
+    allHours.forEach(function(h){ html += '<option value="' + h + '">' + labels[h] + '</option>'; });
+    sel.innerHTML = html;
+  });
+}
+
+function buildCompressorsForm(n){
+  var area = document.getElementById('compressorsArea');
+  area.innerHTML = '';
+  for(var i=1; i<=n; i++){
+    var box = document.createElement('div');
+    box.style.cssText = 'background:var(--card-h);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px';
+    box.innerHTML =
+      '<div style="font-size:13px;font-weight:600;color:var(--er);margin-bottom:10px;text-align:center">کمپرسور ' + i + '</div>' +
+      '<div class="form-row">' +
+        '<input class="form-input co-' + i + '-oil" placeholder="روغن">' +
+        '<input class="form-input co-' + i + '-suction" placeholder="مکش">' +
+      '</div>' +
+      '<div class="form-row" style="margin-top:6px">' +
+        '<input class="form-input co-' + i + '-discharge" placeholder="دهش">' +
+        '<input class="form-input co-' + i + '-amp" placeholder="آمپر">' +
+      '</div>' +
+      '<div class="form-row" style="margin-top:6px">' +
+        '<select class="form-input co-' + i + '-oilLevel"><option value="">— سطح روغن —</option><option value="مناسب">مناسب</option><option value="کم">کم</option><option value="زیاد">زیاد</option></select>' +
+        '<select class="form-input co-' + i + '-humidity"><option value="">— رطوبت —</option><option value="مناسب">مناسب</option><option value="نامناسب">نامناسب</option></select>' +
+      '</div>';
+    area.appendChild(box);
+  }
+}
+
+function v(id){ var e = document.getElementById(id); return e ? e.value.trim() : ''; }
+
+function openChillerForm(){ openModal('chillerFormModal'); }
+
+function clearChillerForm(){
+  ['ab_therm','ab_airtemp','ab_hardness','ab_chw_in','ab_chw_out','ab_tw_in','ab_tw_out','ab_hg','ab_lg','ab_cond','ab_coil','ab_valve','ab_lith','ab_flame_temp','ab_pressure','co_evap_in','co_evap_out','co_cond_in','co_cond_out','chNotes'].forEach(function(id){
+    var e = document.getElementById(id);
+    if(e) e.value = '';
+  });
+  ['ab_sol','ab_dist','ab_flame','ab_perf'].forEach(function(id){
+    var e = document.getElementById(id);
+    if(e) e.value = '';
+  });
+  for(var i=1; i<=4; i++){
+    ['.co-'+i+'-oil','.co-'+i+'-suction','.co-'+i+'-discharge','.co-'+i+'-amp','.co-'+i+'-oilLevel','.co-'+i+'-humidity'].forEach(function(s){
+      var e = document.querySelector(s);
+      if(e) e.value = '';
+    });
+  }
+  document.getElementById('chHour').value = '';
+  document.getElementById('absForm').classList.add('hidden');
+  document.getElementById('compForm').classList.add('hidden');
+  document.getElementById('chNotesGroup').style.display = 'none';
+  document.getElementById('chSubmitBtn').style.display = 'none';
+}
+
+function doSubmitChiller(){
+  var code = document.getElementById('chChiller').value;
+  var ch = _chillersList.filter(function(c){ return c.code === code; })[0];
+  if(!ch){ toast('چیلر انتخاب نشده', 'err'); return; }
+  var hour = document.getElementById('chHour').value;
+  var notes = v('chNotes');
+  var data = { chillerCode: code, hour: hour, notes: notes, type: ch.type };
+
+  if(ch.type === 'جذبی'){
+    data.abs = {
+      therm: v('ab_therm'), airtemp: v('ab_airtemp'), hardness: v('ab_hardness'),
+      chwIn: v('ab_chw_in'), chwOut: v('ab_chw_out'),
+      twIn: v('ab_tw_in'), twOut: v('ab_tw_out'),
+      hg: v('ab_hg'), lg: v('ab_lg'),
+      sol: v('ab_sol'), dist: v('ab_dist'),
+      cond: v('ab_cond'), coil: v('ab_coil'), valve: v('ab_valve'),
+      lith: v('ab_lith'), flameTemp: v('ab_flame_temp'),
+      flame: v('ab_flame'), perf: v('ab_perf'), pressure: v('ab_pressure')
+    };
+  } else {
+    data.comp = {
+      evapIn: v('co_evap_in'), evapOut: v('co_evap_out'),
+      condIn: v('co_cond_in'), condOut: v('co_cond_out'),
+      compressors: []
+    };
+    for(var i=1; i<=ch.compressors; i++){
+      data.comp.compressors.push({
+        oil: (document.querySelector('.co-'+i+'-oil')||{}).value || '',
+        suction: (document.querySelector('.co-'+i+'-suction')||{}).value || '',
+        discharge: (document.querySelector('.co-'+i+'-discharge')||{}).value || '',
+        amp: (document.querySelector('.co-'+i+'-amp')||{}).value || '',
+        oilLevel: (document.querySelector('.co-'+i+'-oilLevel')||{}).value || '',
+        humidity: (document.querySelector('.co-'+i+'-humidity')||{}).value || ''
+      });
+    }
+  }
+
+  clearChillerForm();
+  closeModal('chillerFormModal');
+  toast('✅ بازدید چیلر ثبت شد', 'ok');
+
+  apiOptimistic('submitChillerLog', data, function(){
+    if(hour) loadAvailableHours(code);
+  }, function(err){
+    toast('خطا: ' + err, 'err');
+  });
+}
+
+function loadMyChillerReports(){
+  var sel = document.getElementById('chChiller');
+  var chCode = sel ? sel.value : '';
+  if(!chCode){
+    document.getElementById('myTodayList').innerHTML = '<div class="empty">اول چیلر انتخاب کن</div>';
+    return;
+  }
+  api('getChillerLogsForOperator', { chillerCode: chCode }).then(function(res){
+    if(!res.ok){ document.getElementById('myTodayList').innerHTML = '<div class="empty">خطا</div>'; return; }
+    var logs = res.data || [];
+    var tel = document.getElementById('myTodayList');
+    if(logs.length === 0){ tel.innerHTML = '<div class="empty">امروز برای این چیلر بازدیدی نداری</div>'; }
+    else {
+      tel.innerHTML = '';
+      logs.sort(function(a,b){ return parseInt(a.hour)-parseInt(b.hour); }).forEach(function(log){
+        tel.innerHTML += '<div class="list-item"><div class="list-item-body">' +
+          '<div class="list-item-title">⏰ ساعت ' + esc(log.hour) + '</div>' +
+          '<div class="list-item-meta">' + esc(log.operator) + (log.notes ? ' — ' + esc(log.notes) : '') + '</div>' +
+        '</div></div>';
+      });
+    }
+  });
+}
+
+function loadMyChillerPastReports(){
+  var sel = document.getElementById('chChiller');
+  var chCode = sel ? sel.value : '';
+  if(!chCode){ document.getElementById('myPastList').innerHTML = '<div class="empty">اول چیلر انتخاب کن</div>'; return; }
+  api('getMyChillerPastLogs', { chillerCode: chCode }).then(function(res){
+    if(!res.ok){ document.getElementById('myPastList').innerHTML = '<div class="empty">خطا</div>'; return; }
+    var days = res.data || [];
+    var pel = document.getElementById('myPastList');
+    if(days.length === 0){ pel.innerHTML = '<div class="empty">گزارشی در روزهای قبل نداری</div>'; return; }
+    pel.innerHTML = '';
+    days.forEach(function(day){
+      var info = '<div class="list-item-body"><div class="list-item-title">📅 ' + esc(day.dateJalali) + '</div>' +
+                 '<div class="list-item-meta">' + toFa(day.items.length) + ' بازدید</div></div>';
+      pel.innerHTML += '<div class="list-item">' + info + '</div>';
+    });
+  });
+}
+
+function loadAvailableHoursForMissed(code){
+  var allHours = [8, 10, 12, 14, 16, 18, 20];
+  var labels = {8:'۸ صبح', 10:'۱۰ صبح', 12:'۱۲ ظهر', 14:'۱۴ عصر', 16:'۱۶ عصر', 18:'۱۸ عصر', 20:'۲۰ شب'};
+  var sel = document.getElementById('mcHour');
+  if (!sel) return;
+
+  var day = document.getElementById('mcDay').value;
+  var month = document.getElementById('mcMonth').value;
+  var year = document.getElementById('mcYear').value;
+  var dateJalali = '';
+  if (day && month && year) {
+    dateJalali = year + '/' + ('0'+month).slice(-2) + '/' + ('0'+day).slice(-2);
+  }
+
+  var apiParams = { chillerCode: code };
+  if (dateJalali) apiParams.dateJalali = dateJalali;
+
+  api('getFilledHours', apiParams).then(function(res){
+    var filled = res.ok ? (res.data || []) : [];
+    var available = allHours.filter(function(h){ return filled.indexOf(String(h)) < 0; });
+
+    var html = '<option value="">-- انتخاب ساعت --</option>';
+    if (available.length === 0) {
+      html = '<option value="">همه ساعت‌ها ثبت شده‌اند</option>';
+    } else {
+      available.forEach(function(h){
+        html += '<option value="' + h + '">' + labels[h] + '</option>';
+      });
+    }
+    sel.innerHTML = html;
+  }).catch(function(){
+    var html = '<option value="">-- انتخاب ساعت --</option>';
+    allHours.forEach(function(h){
+      html += '<option value="' + h + '">' + labels[h] + '</option>';
+    });
+    sel.innerHTML = html;
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   MISSED REPORTS  (بدون تغییر)
+   ═══════════════════════════════════════════════════════════════ */
+function openMissedRoute(){
+  api('missedAllowed', {}).then(function(r){
+    if(!r || !r.ok || !r.data || !r.data.allowed){ toast('ثبت گزارش جامانده برای شما فعال نیست؛ از مدیر بخواهید', 'err'); return; }
+    if(IS_CHILLER) openMissedChillerForm();
+    else openMissedForm();
+  }).catch(function(){ toast('خطا در ارتباط', 'err'); });
+}
+
+function openMissedForm(){
+  var t = new Date();
+  var jT = toJalaliClient(t);
+  var parts = jT.split('/');
+  var jy = parseInt(parts[0],10), jm = parseInt(parts[1],10), jd = parseInt(parts[2],10);
+  var yD = jd - 1, yM = jm, yY = jy;
+  if(yD < 1){ yM--; if(yM < 1){ yM = 12; yY--; } yD = 30; }
+  document.getElementById('miDay').value = yD;
+  document.getElementById('miMonth').value = yM;
+  document.getElementById('miYear').value = yY;
+  document.getElementById('miIn').value = '';
+  document.getElementById('miOut').value = '';
+  document.getElementById('miTasks').innerHTML = '';
+  var ps = document.getElementById('miProject');
+  ps.innerHTML = '';
+  (window._projects||[]).forEach(function(p){
+    var o = document.createElement('option'); o.value = p.code; o.textContent = p.name;
+    ps.appendChild(o);
+  });
+  addMiTask();
+  openModal('missedModal');
+}
+
+function addMiTask(){
+  var wrap = document.getElementById('miTasks');
+  var idx = wrap.children.length + 1;
+  var div = document.createElement('div');
+  div.className = 'mi-task';
+  div.style.cssText = 'background:var(--card-h);border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:10px';
+  div.innerHTML =
+    '<div style="font-size:12px;color:var(--tx-m);margin-bottom:8px">تسک ' + idx + '</div>' +
+    '<textarea class="form-input mi-act" rows="2" placeholder="شرح فعالیت" oninput="autoResizeField(this)"></textarea>' +
+    '<input class="form-input mi-dur" type="number" placeholder="مدت (دقیقه)" style="margin-top:8px">' +
+    '<textarea class="form-input mi-mat" rows="1" placeholder="متریال (اختیاری)" style="margin-top:8px" oninput="autoResizeField(this)"></textarea>' +
+    '<textarea class="form-input mi-iss" rows="2" placeholder="مشکلات (اختیاری)" style="margin-top:8px" oninput="autoResizeField(this)"></textarea>' +
+    '<button class="btn btn-er btn-sm" style="margin-top:8px" onclick="this.parentNode.remove()">حذف</button>';
+  wrap.appendChild(div);
+}
+
+function doSubmitMissed(){
+  var day = document.getElementById('miDay').value;
+  var month = document.getElementById('miMonth').value;
+  var year = document.getElementById('miYear').value;
+  var inT = document.getElementById('miIn').value;
+  var outT = document.getElementById('miOut').value;
+  var proj = document.getElementById('miProject').value;
+  if(!day || !month || !year){ toast('تاریخ را کامل وارد کن', 'err'); return; }
+  if(!inT){ toast('ساعت ورود الزامی', 'err'); return; }
+  if(!proj){ toast('پروژه انتخاب نشده', 'err'); return; }
+
+  var tasks = [];
+  document.querySelectorAll('.mi-task').forEach(function(el){
+    var act = el.querySelector('.mi-act').value.trim();
+    if(!act) return;
+    tasks.push({
+      act: act,
+      dur: el.querySelector('.mi-dur').value,
+      mat: el.querySelector('.mi-mat').value,
+      iss: el.querySelector('.mi-iss').value
+    });
+  });
+  if(tasks.length === 0){ toast('حداقل یک تسک وارد کن', 'err'); return; }
+
+  var dateStr = year + '/' + ('0'+month).slice(-2) + '/' + ('0'+day).slice(-2);
+  closeModal('missedModal');
+  toast('در حال ثبت...', 'info');
+
+  apiOptimistic('submitMissed', {
+    dateIso: dateStr, inTime: inT, outTime: outT,
+    projectCode: proj, tasks: tasks
+  }, function(){
+    toast('گزارش جامانده ثبت شد ✅', 'ok');
+    loadMyReports();
+  }, function(err){
+    toast('خطا: ' + err, 'err');
+  });
+}
+
+function openMissedChillerForm(){
+  var t = new Date();
+  var jT = toJalaliClient(t);
+  var parts = jT.split('/');
+  var jy = parseInt(parts[0],10), jm = parseInt(parts[1],10), jd = parseInt(parts[2],10);
+  var yD = jd - 1, yM = jm, yY = jy;
+  if(yD < 1){ yM--; if(yM < 1){ yM = 12; yY--; } yD = 30; }
+  document.getElementById('mcDay').value = yD;
+  document.getElementById('mcMonth').value = yM;
+  document.getElementById('mcYear').value = yY;
+  document.getElementById('mcHour').value = '';
+  document.getElementById('mcNotes').value = '';
+  document.getElementById('mcAbsForm').classList.add('hidden');
+  document.getElementById('mcCompForm').classList.add('hidden');
+  var bs = document.getElementById('mcBuilding');
+  bs.innerHTML = '';
+  var buildings = [];
+  _chillersList.forEach(function(c){ if(buildings.indexOf(c.building) < 0) buildings.push(c.building); });
+  buildings.forEach(function(b){
+    var o = document.createElement('option'); o.value = b; o.textContent = b;
+    bs.appendChild(o);
+  });
+  onMcBuildingChange();
+  openModal('missedChillerModal');
+}
+
+function onMcBuildingChange(){
+  var b = document.getElementById('mcBuilding').value;
+  var cs = document.getElementById('mcChiller');
+  cs.innerHTML = '';
+  _chillersList.filter(function(c){ return c.building === b; }).forEach(function(c){
+    var o = document.createElement('option'); o.value = c.code; o.textContent = c.name;
+    cs.appendChild(o);
+  });
+  onMcChillerChange();
+}
+
+function onMcChillerChange(){
+  var code = document.getElementById('mcChiller').value;
+  var ch = _chillersList.filter(function(c){ return c.code === code; })[0];
+  if(!ch) return;
+  document.getElementById('mcAbsForm').classList.add('hidden');
+  document.getElementById('mcCompForm').classList.add('hidden');
+  if(ch.type === 'جذبی') document.getElementById('mcAbsForm').classList.remove('hidden');
+  else { document.getElementById('mcCompForm').classList.remove('hidden'); buildMcCompressorsForm(ch.compressors || 0); }
+}
+
+function buildMcCompressorsForm(n){
+  var area = document.getElementById('mcCompressorsArea');
+  area.innerHTML = '';
+  for(var i=1; i<=n; i++){
+    var box = document.createElement('div');
+    box.style.cssText = 'background:var(--card-h);border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:8px';
+    box.innerHTML = '<div style="font-size:12px;font-weight:600;color:var(--er);text-align:center;margin-bottom:8px">کمپرسور ' + i + '</div>' +
+      '<div class="form-row"><input class="form-input mc-co-' + i + '-oil" placeholder="روغن"><input class="form-input mc-co-' + i + '-suction" placeholder="مکش"></div>' +
+      '<div class="form-row" style="margin-top:6px"><input class="form-input mc-co-' + i + '-discharge" placeholder="دهش"><input class="form-input mc-co-' + i + '-amp" placeholder="آمپر"></div>' +
+      '<div class="form-row" style="margin-top:6px"><select class="form-input mc-co-' + i + '-oilLevel"><option value="">— روغن —</option><option value="مناسب">مناسب</option><option value="کم">کم</option><option value="زیاد">زیاد</option></select><select class="form-input mc-co-' + i + '-humidity"><option value="">— رطوبت —</option><option value="مناسب">مناسب</option><option value="نامناسب">نامناسب</option></select></div>';
+    area.appendChild(box);
+  }
+}
+
+function doSubmitMissedChiller(){
+  var day = document.getElementById('mcDay').value;
+  var month = document.getElementById('mcMonth').value;
+  var year = document.getElementById('mcYear').value;
+  var chCode = document.getElementById('mcChiller').value;
+  var hour = document.getElementById('mcHour').value;
+  var notes = document.getElementById('mcNotes').value.trim();
+
+  if(!day || !month || !year){ toast('تاریخ رو کامل وارد کن', 'err'); return; }
+  var jToday = toJalaliClient(new Date());
+  var jparts = jToday.split("/");
+  var ty = parseInt(jparts[0],10);
+  var tm = parseInt(jparts[1],10);
+  var td = parseInt(jparts[2],10);
+  var ey = parseInt(year,10);
+  var em = parseInt(month,10);
+  var ed = parseInt(day,10);
+  if(ey > ty || (ey === ty && em > tm) || (ey === ty && em === tm && ed >= td)){
+    toast('فقط برای روزهای گذشته می‌تونید گزارش ثبت کنید', 'err');
+    return;
+  }
+  if(!chCode){ toast('چیلر انتخاب نشده', 'err'); return; }
+  if(!hour){ toast('ساعت بازدید انتخاب نشده', 'err'); return; }
+
+  var ch = _chillersList.filter(function(c){ return c.code === chCode; })[0];
+  if(!ch) return;
+
+  var dateStr = year + '/' + ('0'+month).slice(-2) + '/' + ('0'+day).slice(-2);
+
+  var data = {
+    chillerCode: chCode,
+    hour: hour,
+    notes: notes,
+    type: ch.type,
+    dateJalali: dateStr
+  };
+
+  function v(id){ var e = document.getElementById(id); return e ? e.value.trim() : ''; }
+
+  if(ch.type === 'جذبی'){
+    data.abs = {
+      therm: v('mc_ab_therm'), airtemp: v('mc_ab_airtemp'), hardness: v('mc_ab_hardness'),
+      chwIn: v('mc_ab_chw_in'), chwOut: v('mc_ab_chw_out'),
+      twIn: v('mc_ab_tw_in'), twOut: v('mc_ab_tw_out'),
+      hg: v('mc_ab_hg'), lg: v('mc_ab_lg'), sol: v('mc_ab_sol'), dist: v('mc_ab_dist'),
+      cond: v('mc_ab_cond'), coil: v('mc_ab_coil'), valve: v('mc_ab_valve'),
+      lith: v('mc_ab_lith'), flameTemp: v('mc_ab_flame_temp'),
+      flame: v('mc_ab_flame'), perf: v('mc_ab_perf'), pressure: v('mc_ab_pressure')
+    };
+  } else {
+    data.comp = {
+      evapIn: v('mc_co_evap_in'), evapOut: v('mc_co_evap_out'),
+      condIn: v('mc_co_cond_in'), condOut: v('mc_co_cond_out'), compressors: []
+    };
+    for(var i=1; i<=ch.compressors; i++){
+      data.comp.compressors.push({
+        oil: (document.querySelector('.mc-co-'+i+'-oil')||{}).value || '',
+        suction: (document.querySelector('.mc-co-'+i+'-suction')||{}).value || '',
+        discharge: (document.querySelector('.mc-co-'+i+'-discharge')||{}).value || '',
+        amp: (document.querySelector('.mc-co-'+i+'-amp')||{}).value || '',
+        oilLevel: (document.querySelector('.mc-co-'+i+'-oilLevel')||{}).value || '',
+        humidity: (document.querySelector('.mc-co-'+i+'-humidity')||{}).value || ''
+      });
+    }
+  }
+
+  if(ch.type === 'جذبی'){
+    ['mc_ab_therm','mc_ab_airtemp','mc_ab_hardness','mc_ab_chw_in','mc_ab_chw_out',
+     'mc_ab_tw_in','mc_ab_tw_out','mc_ab_hg','mc_ab_lg','mc_ab_cond','mc_ab_coil',
+     'mc_ab_valve','mc_ab_lith','mc_ab_flame_temp','mc_ab_pressure'].forEach(function(id){
+      var e = document.getElementById(id);
+      if(e) e.value = '';
+    });
+    ['mc_ab_sol','mc_ab_dist','mc_ab_flame','mc_ab_perf'].forEach(function(id){
+      var e = document.getElementById(id);
+      if(e) e.value = '';
+    });
+  } else {
+    ['mc_co_evap_in','mc_co_evap_out','mc_co_cond_in','mc_co_cond_out'].forEach(function(id){
+      var e = document.getElementById(id);
+      if(e) e.value = '';
+    });
+    for(var i=1; i<=4; i++){
+      ['.mc-co-'+i+'-oil','.mc-co-'+i+'-suction','.mc-co-'+i+'-discharge','.mc-co-'+i+'-amp',
+       '.mc-co-'+i+'-oilLevel','.mc-co-'+i+'-humidity'].forEach(function(sel){
+        var e = document.querySelector(sel);
+        if(e) e.value = '';
+      });
+    }
+  }
+
+  document.getElementById('mcNotes').value = '';
+  document.getElementById('mcHour').value = '';
+  document.getElementById('mcAbsForm').classList.add('hidden');
+  document.getElementById('mcCompForm').classList.add('hidden');
+
+  toast('✅ ساعت ' + hour + ' ثبت شد — ساعت بعدی را انتخاب کنید', 'ok');
+
+  setTimeout(function(){
+    if(typeof loadAvailableHoursForMissed === 'function') loadAvailableHoursForMissed(chCode);
+    if(typeof loadMyChillerPastReports === 'function') loadMyChillerPastReports();
+    if(typeof loadMyChillerReports === 'function') loadMyChillerReports();
+  }, 300);
+
+  apiOptimistic('submitMissedChillerLog', data, function(res){
+    setTimeout(function(){
+      if(typeof loadAvailableHoursForMissed === 'function') loadAvailableHoursForMissed(chCode);
+      if(typeof loadMyChillerPastReports === 'function') loadMyChillerPastReports();
+      if(typeof loadMyChillerReports === 'function') loadMyChillerReports();
+    }, 500);
+  }, function(err){
+    toast('خطا: ' + err, 'err');
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   LEAVE  (بدون تغییر)
+   ═══════════════════════════════════════════════════════════════ */
+function openLeaveForm(){
+  document.getElementById('lvDay').value = '';
+  document.getElementById('lvMonth').value = '';
+  document.getElementById('lvYear').value = '';
+  document.getElementById('lvFrom').value = '';
+  document.getElementById('lvTo').value = '';
+  document.getElementById('lvReason').value = '';
+  document.getElementById('lvType').value = 'ساعتی';
+  document.getElementById('lvNumDays').value = '1';
+  onLvTypeChange();
+  openModal('leaveModal');
+}
+
+function onLvTypeChange(){
+  var t = document.getElementById('lvType').value;
+  document.getElementById('lvHourlyBox').style.display = t === 'ساعتی' ? 'block' : 'none';
+  document.getElementById('lvDailyBox').style.display = t === 'روزانه' ? 'block' : 'none';
+}
+
+function doSubmitLeave(){
+  var day = document.getElementById('lvDay').value;
+  var month = document.getElementById('lvMonth').value;
+  var year = document.getElementById('lvYear').value;
+  var type = document.getElementById('lvType').value;
+  var reason = document.getElementById('lvReason').value.trim();
+  if(!day || !month || !year){ toast('تاریخ را کامل وارد کن', 'err'); return; }
+  if(!reason){ toast('دلیل الزامی', 'err'); return; }
+
+  var dateStr = year + '/' + ('0'+month).slice(-2) + '/' + ('0'+day).slice(-2);
+  var data = { dateJalali:dateStr, type:type, reason:reason };
+  if(type === 'ساعتی'){
+    data.fromHour = document.getElementById('lvFrom').value;
+    data.toHour = document.getElementById('lvTo').value;
+    if(!data.fromHour || !data.toHour){ toast('ساعت شروع و پایان الزامی', 'err'); return; }
+  } else {
+    data.numDays = document.getElementById('lvNumDays').value;
+  }
+
+  closeModal('leaveModal');
+  toast('در حال ثبت...', 'info');
+
+  apiOptimistic('submitLeave', data, function(){
+    toast('✅ درخواست مرخصی ثبت شد', 'ok');
+    loadLeaveData();
+  }, function(err){
+    toast('خطا: ' + err, 'err');
+  });
+}
+
+function loadLeaveData(){
+  api('getMyLeaves', {}).then(function(res){
+    if(!res.ok){ document.getElementById('myLeavesList').innerHTML = '<div class="empty">خطا</div>'; return; }
+    var d = res.data || {};
+    var all = (d.pending||[]).concat(d.approved||[]).concat(d.rejected||[]);
+    var el = document.getElementById('myLeavesList');
+    if(all.length === 0){ el.innerHTML = '<div class="empty">هنوز درخواستی نداری</div>'; return; }
+    el.innerHTML = '';
+    all.forEach(function(item){
+      var color = item.status === 'تایید‌شده' ? 'bdg-ok' : (item.status === 'رد‌شده' ? 'bdg-er' : 'bdg-wa');
+      var label = item.status === 'تایید‌شده' ? 'تأیید' : (item.status === 'رد‌شده' ? 'رد' : 'در انتظار');
+      var detail = item.type === 'ساعتی' ? 'از ' + item.fromHour + ' تا ' + item.toHour : item.days + ' روز';
+      el.innerHTML += '<div class="list-item"><div class="list-item-body">' +
+        '<div class="list-item-title">📅 ' + esc(item.dateJalali) + '</div>' +
+        '<div class="list-item-meta">' + esc(item.type) + ' — ' + esc(detail) + ' · ' + esc(item.reason || '-') + '</div>' +
+      '</div><span class="bdg ' + color + '">' + label + '</span></div>';
+    });
+  }).catch(function(){});
+
+  api('getLeaveBalanceInfo', {}).then(function(res){
+    if(!res.ok) return;
+    var b = res.data || {};
+    var rem = (b.remaining || 0);
+    var max = (b.maxPerMonth || 15.98);
+    var pct = Math.min(100, Math.round((rem / max) * 100));
+    document.getElementById('balanceNum').innerHTML = toFa(Math.floor(rem)) + ':' + toFa(Math.round((rem % 1) * 60)) + ' <small>ساعت</small>';
+    document.getElementById('balanceBar').style.width = pct + '%';
+    document.getElementById('balanceDetail').textContent = 'از ' + toFa(max) + ' ساعت · استفاده: ' + toFa(Math.round(b.usedHours || 0)) + ' ساعت';
+    document.getElementById('balanceStatus').textContent = pct >= 50 ? 'موجودی خوب' : pct >= 20 ? 'موجودی کم' : 'موجودی بحرانی';
+  }).catch(function(){});
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   MISSING OUTS (بدون تغییر)
+   ═══════════════════════════════════════════════════════════════ */
+
+function loadOpenShifts(){
+  api('getOpenShifts', {}).then(function(res){
+    var card = document.getElementById('openShiftCard');
+    var body = document.getElementById('openShiftBody');
+    if(!card || !body) return;
+    if(!res.ok || !res.data || !res.data.shifts || res.data.shifts.length === 0){
+      card.classList.add('hidden');
+      return;
+    }
+    card.classList.remove('hidden');
+    var html = '';
+    res.data.shifts.forEach(function(s){
+      html += '<div style="background:var(--card-h);border:1px solid rgba(245,158,11,.3);border-radius:12px;padding:12px;margin-bottom:8px">';
+      html += '<div style="font-weight:600;color:var(--wa);margin-bottom:4px">📅 ' + esc(s.dateJalali) + ' — ورود: ' + esc(s.inTime) + '</div>';
+      html += '<div style="font-size:11px;color:var(--tx-m);margin-bottom:8px">ساعت خروج واقعی را وارد کن (اگر شب بود، کمتر از ورود)</div>';
+      html += '<div style="display:flex;gap:8px">';
+      html += '<input type="time" id="osTime_' + esc(s.id) + '" class="form-input" style="flex:1;direction:ltr;text-align:center;font-size:16px" step="60">';
+      html += '<button class="btn btn-ok os-submit-btn" style="width:auto;min-height:44px;padding:0 16px" data-attid="' + esc(s.id) + '">✅ ثبت</button>';
+      html += '</div></div>';
+    });
+    body.innerHTML = html;
+    body.querySelectorAll('.os-submit-btn').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var attId = this.dataset.attid;
+        var input = document.getElementById('osTime_' + attId);
+        if(!input || !input.value){ toast('ساعت خروج را وارد کن', 'err'); return; }
+        var self = this;
+        self.disabled = true; self.textContent = '...';
+        api('closeOpenShift', { attendanceId: attId, outTime: input.value }).then(function(res){
+          if(!res.ok){ toast('خطا: ' + (res.error || 'نامشخص'), 'err'); self.disabled = false; self.textContent = '✅ ثبت'; return; }
+          toast('✅ خروج ثبت شد — منتظر تأیید مدیر', 'ok');
+          loadOpenShifts();
+          if(typeof refresh === 'function') refresh();
+        }).catch(function(e){
+          toast('خطا: ' + e.message, 'err');
+          self.disabled = false; self.textContent = '✅ ثبت';
+        });
+      });
+    });
+  }).catch(function(){});
+}
+
+function loadMissingOutsRequest(){
+  api('getChangedClockOuts', {}).then(function(res){
+    if(!res.ok){ document.getElementById('missingOutCard').classList.add('hidden'); return; }
+    loadMissingOuts(res.data || []);
+  }).catch(function(){});
+}
+
+function loadMissingOuts(list){
+  var card = document.getElementById('missingOutCard');
+  var body = document.getElementById('missingOutBody');
+  if(!card || !body) return;
+  list = list || [];
+  if(list.length === 0){ card.classList.add('hidden'); return; }
+  card.classList.remove('hidden');
+  body.innerHTML = '';
+  list.forEach(function(item){
+    body.innerHTML += '<div style="background:var(--card-h);border:1px solid rgba(251,191,36,.3);border-radius:12px;padding:12px">' +
+      '<div style="font-weight:600;color:var(--wa);margin-bottom:6px">' + esc(item.name) + '</div>' +
+      '<div style="font-size:11.5px;color:var(--tx-m);line-height:1.8">📅 ' + esc(item.dateJalali) + '<br>' +
+      '🏗 ' + esc(item.project||'-') + '<br>' +
+      '⏰ ورود: ' + esc(item.inTime) + ' — خروج: <b style="color:var(--er)">' + esc(item.outTime) + '</b></div>' +
+    '</div>';
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   UTILS  (بدون تغییر)
+   ═══════════════════════════════════════════════════════════════ */
+function toJalaliClient(date){
+  var gy = date.getFullYear(), gm = date.getMonth()+1, gd = date.getDate();
+  var g_d_m = [0,31,59,90,120,151,181,212,243,273,304,334];
+  var jy = (gy <= 1600) ? 0 : 979;
+  gy -= (gy <= 1600) ? 621 : 1600;
+  var gy2 = (gm > 2) ? (gy + 1) : gy;
+  var days = (365*gy) + Math.floor((gy2+3)/4) - Math.floor((gy2+99)/100) + Math.floor((gy2+399)/400) - 80 + gd + g_d_m[gm-1];
+  jy += 33 * Math.floor(days/12053); days %= 12053;
+  jy += 4 * Math.floor(days/1461); days %= 1461;
+  if(days > 365){ jy += Math.floor((days-1)/365); days = (days-1) % 365; }
+  var jm = (days < 186) ? 1 + Math.floor(days/31) : 7 + Math.floor((days-186)/30);
+  var jd = 1 + ((days < 186) ? (days % 31) : ((days-186) % 30));
+  return jy + '/' + (jm<10?'0'+jm:jm) + '/' + (jd<10?'0'+jd:jd);
+}
+
+function doLogout(){
+  try { localStorage.clear(); sessionStorage.clear(); } catch(e){}
+  try { document.cookie = 'horno_t=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;'; } catch(e){}
+  window.location.replace('/logout');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   INIT
+   ═══════════════════════════════════════════════════════════════ */
+refresh();
+
+</script>
+<style id="mat-style">
+:is(#matMgrBox,#matDetailModal,#matFormModal,#matDateModal) .btn-ok{background:var(--ok,#10b981);border-color:var(--ok,#10b981);color:#fff}
+:is(#matMgrBox,#matDetailModal,#matFormModal,#matDateModal) .btn-sec{background:var(--card);border:1px solid var(--bd-l,#334155);color:inherit}
+:is(#matMgrBox,#matDetailModal,#matFormModal,#matDateModal) .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+:is(#matMgrBox,#matDetailModal,#matFormModal,#matDateModal) .modal-title{font-size:16px;font-weight:700}
+:is(#matMgrBox,#matDetailModal,#matFormModal,#matDateModal) .modal-close{width:34px;height:34px;border-radius:10px;border:1px solid var(--bd-l,#334155);background:transparent;color:inherit;cursor:pointer}
+#toast{z-index:100000 !important}
+</style>
+<script id="mat-script">
+(function(){
+  var KIND_FA={receipt:'رسید',weigh:'قبض باسکول',invoice:'فاکتور',other:'سایر'};
+  var ACT_FA={create:'ثبت درخواست',note:'پاراف',qty:'تغییر مقدار',item:'تغییر نوع مصالح',w_ok:'تایید ناظر',w_return:'برگشت توسط ناظر',m_approve:'تایید مدیر',m_return:'برگشت توسط مدیر',m_reject:'رد توسط مدیر',resubmit:'اصلاح و ارسال مجدد',assign:'ارجاع به خریدار',buy:'ثبت خرید',m_back:'برگشت به خریدار',m_confirm:'تایید خرید توسط مدیر',w_confirm:'تایید ناظر',file:'پیوست مدرک',receive:'تایید دریافت',account:'ثبت در حسابداری'};
+  var ST_COLOR={new:'#3b82f6',returned:'#f59e0b',approved:'#06b6d4',purchased:'#8b5cf6',mgr_ok:'#8b5cf6',w_ok:'#06b6d4',delivered:'#10b981',accounted:'#10b981',rejected:'#ef4444'};
+  var QTY_ACTS={matEdit:1,matWatcherReview:1,matMgrDecide:1};
+  var _filter='open', _busy=false, _cur=null, _projects=null;
+
+  function E(id){ return document.getElementById(id); }
+  function errMsg(r){ return (r&&(r.error||r.message||r.msg))||'خطا'; }
+  function call(action,params){
+    return api(action,params||{}).then(function(r){ if(!r||!r.ok) throw new Error(errMsg(r)); return r.data; });
+  }
+  function jd(s){ if(!s) return ''; try{ return toFa(toJalaliClient(new Date(s+'T00:00:00'))); }catch(e){ return s; } }
+  function jdt(s){ s=String(s||''); var p=s.split(' '); return jd(p[0])+(p[1]?' – '+toFa(p[1]):''); }
+  function fmtQ(n){ return Number(n).toLocaleString('fa-IR'); }
+  function badge(r){
+    var c=ST_COLOR[r.status]||'#64748b';
+    return '<span style="display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700;color:'+c+';background:'+c+'22">'+esc(r.statusFa)+'</span>';
+  }
+  function row(l,v){
+    return '<div style="display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--bd);font-size:12.5px"><span style="color:var(--tx-m)">'+l+'</span><span style="text-align:left">'+v+'</span></div>';
+  }
+  function ensureModals(){
+    if(E('matDetailModal')) return;
+    var d=document.createElement('div');
+    d.innerHTML=
+      '<div class="modal-overlay" id="matFormModal"><div class="modal"><div class="modal-head"><div class="modal-title" id="matFormTitle">🧱 درخواست مصالح</div><button class="modal-close" onclick="matClose(\'matFormModal\')">✕</button></div><div id="matFormBody" style="max-height:75vh;overflow-y:auto"></div></div></div>'+
+      '<div class="modal-overlay" id="matDetailModal"><div class="modal"><div class="modal-head"><div class="modal-title">🧱 جزئیات درخواست</div><button class="modal-close" onclick="matClose(\'matDetailModal\')">✕</button></div><div id="matDetailBody" style="max-height:75vh;overflow-y:auto"></div></div></div>';
+    while(d.firstChild) document.body.appendChild(d.firstChild);
+  }
+  function show(id){ ensureModals(); var el=E(id); document.body.appendChild(el); el.classList.add('show'); document.body.classList.add('modal-open'); }
+  window.matClose=function(id){ var m=E(id); if(m) m.classList.remove('show'); if(!document.querySelector('.modal-overlay.show')) document.body.classList.remove('modal-open'); };
+
+  /* ---------- لیست ---------- */
+  window.loadMat=function(){
+    var box=E('matMgrBox'); if(!box) return;
+    if(!box.getAttribute('data-built')){
+      box.setAttribute('data-built','1');
+      box.innerHTML=
+        '<button class="btn btn-ok" style="margin-bottom:10px" onclick="matOpenForm()">➕ درخواست جدید مصالح</button>'+
+        '<div class="segmented" id="matFilter" style="margin-bottom:10px">'+
+          '<button class="seg-btn active" onclick="matSetFilter(\'open\',this)">جاری</button>'+
+          '<button class="seg-btn" onclick="matSetFilter(\'mine\',this)">اقدام من</button>'+
+          '<button class="seg-btn" onclick="matSetFilter(\'done\',this)">تمام‌شده</button>'+
+        '</div><div id="matList"></div>';
+    }
+    loadList();
+  };
+  window.matSetFilter=function(f,el){
+    _filter=f;
+    document.querySelectorAll('#matFilter .seg-btn').forEach(function(b){ b.classList.remove('active'); });
+    if(el) el.classList.add('active');
+    loadList();
+  };
+  function loadList(){
+    var L=E('matList'); if(!L) return;
+    L.innerHTML='<div style="text-align:center;color:var(--tx-m);padding:20px;font-size:13px">در حال بارگذاری...</div>';
+    var p={};
+    if(_filter==='mine') p.inbox=true; else p.status=_filter;
+    call('matList',p).then(function(d){
+      if(!d.rows.length){ L.innerHTML='<div style="text-align:center;color:var(--tx-m);padding:24px;font-size:13px">درخواستی نیست</div>'; return; }
+      L.innerHTML=d.rows.map(function(r){
+        var mine=(r.todo&&r.todo.length)?'<span style="color:#f59e0b;font-weight:700"> • اقدام شما</span>':'';
+        return '<div class="card" style="padding:12px;margin-bottom:10px;cursor:pointer" onclick="matOpen(\''+esc(r.reqId)+'\')">'+
+          '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div style="font-weight:700;font-size:14px">'+esc(r.item)+(r.urgency==='فوری'?' 🔥':'')+'</div>'+badge(r)+'</div>'+
+          '<div style="font-size:12.5px;margin-top:6px">'+fmtQ(r.qty)+' '+esc(r.unit)+' • '+esc(r.projectName)+'</div>'+
+          '<div style="font-size:11.5px;color:var(--tx-m);margin-top:4px">نیاز: '+jd(r.needDate)+' • '+esc(r.requesterName)+mine+'</div></div>';
+      }).join('');
+    }).catch(function(e){ L.innerHTML='<div style="text-align:center;color:#ef4444;padding:20px;font-size:13px">'+esc(e.message||'خطا')+'</div>'; });
+  }
+  window.matBadge=function(){
+    call('matList',{inbox:true}).then(function(d){
+      var el=E('matHomeSub'); if(el) el.textContent=d.count?(toFa(d.count)+' اقدام در انتظار'):'درخواست و پیگیری';
+    }).catch(function(){});
+  };
+
+  /* ---------- فرم ثبت / اصلاح ---------- */
+  function _dg(s){ return String(s||'').replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d);}).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);}); }
+  function _j2g(jy,jm,jd){
+    jy+=1595;
+    var days=-355668+(365*jy)+Math.floor(jy/33)*8+Math.floor(((jy%33)+3)/4)+jd+((jm<7)?(jm-1)*31:((jm-7)*30)+186);
+    var gy=400*Math.floor(days/146097); days%=146097;
+    if(days>36524){ days--; gy+=100*Math.floor(days/36524); days%=36524; if(days>=365) days++; }
+    gy+=4*Math.floor(days/1461); days%=1461;
+    if(days>365){ gy+=Math.floor((days-1)/365); days=(days-1)%365; }
+    var gd=days+1;
+    var sal=[0,31,((gy%4==0&&gy%100!=0)||(gy%400==0))?29:28,31,30,31,30,31,31,30,31,30,31];
+    var gm; for(gm=0;gm<13&&gd>sal[gm];gm++) gd-=sal[gm];
+    return [gy,gm,gd];
+  }
+  function matJ2ISO(s){
+    var m=_dg(s).trim().match(/^(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})$/);
+    if(!m) return '';
+    var jy=+m[1],jm=+m[2],jd=+m[3];
+    if(jy<1300||jy>1500||jm<1||jm>12||jd<1||jd>31) return '';
+    var g=_j2g(jy,jm,jd);
+    var iso=g[0]+'-'+(g[1]<10?'0':'')+g[1]+'-'+(g[2]<10?'0':'')+g[2];
+    var back=toJalaliClient(new Date(g[0],g[1]-1,g[2]));
+    var want=jy+'/'+(jm<10?'0':'')+jm+'/'+(jd<10?'0':'')+jd;
+    return back===want?iso:'';
+  }
+  function matISO2J(iso){ if(!iso) return ''; var p=String(iso).split('-'); if(p.length!==3) return ''; return toJalaliClient(new Date(+p[0],+p[1]-1,+p[2])); }
+  var MN=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+  var _pk={y:0,m:0};
+  function _pad(n){ return (n<10?'0':'')+n; }
+  function _dim(y,m){ if(m<=6) return 31; if(m<=11) return 30; return matJ2ISO(y+'/12/30')?30:29; }
+  function ensureDateModal(){
+    if(E('matDateModal')) return;
+    var d=document.createElement('div');
+    d.innerHTML='<div class="modal-overlay" id="matDateModal"><div class="modal"><div class="modal-head"><div class="modal-title">📅 انتخاب تاریخ</div><button class="modal-close" onclick="matClose(\'matDateModal\')">✕</button></div><div id="matDateBody"></div></div></div>';
+    document.body.appendChild(d.firstChild);
+  }
+  function drawCal(){
+    var y=_pk.y, m=_pk.m;
+    var g=_j2g(y,m,1);
+    var first=(new Date(g[0],g[1]-1,g[2]).getDay()+1)%7;
+    var n=_dim(y,m);
+    var td=toJalaliClient(new Date());
+    var sel=E('mfDate')?_dg(E('mfDate').value).trim():'';
+    var bs='width:auto;flex:none;padding:6px 14px;font-size:12px';
+    var h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><button type="button" class="btn btn-sec" style="'+bs+'" onclick="matCalNav(-1)">ماه قبل</button><b>'+MN[m-1]+' '+toFa(y)+'</b><button type="button" class="btn btn-sec" style="'+bs+'" onclick="matCalNav(1)">ماه بعد</button></div>';
+    var c='';
+    ['ش','ی','د','س','چ','پ','ج'].forEach(function(w){ c+='<div style="text-align:center;font-size:11px;color:var(--tx-m);padding:4px 0">'+w+'</div>'; });
+    for(var i=0;i<first;i++) c+='<div></div>';
+    for(var d=1; d<=n; d++){
+      var key=y+'/'+_pad(m)+'/'+_pad(d);
+      var st='padding:9px 0;border-radius:10px;border:1px solid var(--bd);background:var(--card);font-size:13px;color:inherit';
+      if(key===td) st+=';border-color:var(--pri)';
+      if(key===sel) st+=';background:var(--pri);color:#fff';
+      c+='<button type="button" style="'+st+'" onclick="matCalPick('+d+')">'+toFa(d)+'</button>';
+    }
+    h+='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;direction:rtl">'+c+'</div>';
+    h+='<div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="btn btn-sec" onclick="matQuickDate(0)">امروز</button><button type="button" class="btn btn-sec" onclick="matQuickDate(1)">فردا</button></div>';
+    E('matDateBody').innerHTML=h;
+  }
+  window.matPickDate=function(){
+    var e=E('mfDate'); var v=_dg(e?e.value:'').trim();
+    var parts=(matJ2ISO(v)?v:toJalaliClient(new Date())).split('/');
+    _pk.y=+parts[0]; _pk.m=+parts[1];
+    ensureDateModal(); drawCal(); show('matDateModal');
+  };
+  window.matCalNav=function(dir){
+    _pk.m+=dir;
+    if(_pk.m>12){ _pk.m=1; _pk.y++; }
+    if(_pk.m<1){ _pk.m=12; _pk.y--; }
+    drawCal();
+  };
+  window.matCalPick=function(d){
+    var e=E('mfDate'); if(e) e.value=toFa(_pk.y+'/'+_pad(_pk.m)+'/'+_pad(d));
+    matClose('matDateModal');
+  };
+  window.matQuickDate=function(n){
+    var d=new Date(); d.setDate(d.getDate()+n);
+    var e=E('mfDate'); if(e) e.value=toFa(toJalaliClient(d));
+    matClose('matDateModal');
+  };
+  window.matOpenForm=function(editId){
+    ensureModals();
+    var r=editId&&_cur?_cur.req:null;
+    E('matFormTitle').textContent=r?'✏️ اصلاح و ارسال دوباره':'🧱 درخواست جدید مصالح';
+    function inp(l,html){ return '<div style="font-size:12px;color:var(--tx-m);margin:8px 0 3px">'+l+'</div>'+html; }
+    var S='style="width:100%"';
+    var h='';
+    if(!r) h+=inp('پروژه','<select id="mfProj" class="form-input" '+S+'><option value="">در حال بارگذاری...</option></select>');
+    h+=inp('نوع مصالح','<input id="mfItem" class="form-input" '+S+' maxlength="200" placeholder="مثلاً سیمان پاکتی" value="'+(r?esc(r.item):'')+'">');
+    h+='<div style="display:flex;gap:8px"><div style="flex:1">'+inp('مقدار','<input id="mfQty" class="form-input" '+S+' type="number" inputmode="decimal" step="any" value="'+(r?r.qty:'')+'">')+'</div>'+
+       '<div style="flex:1">'+inp('واحد','<input id="mfUnit" class="form-input" '+S+' list="matUnits" placeholder="تن، عدد، کیسه..." value="'+(r?esc(r.unit):'')+'"><datalist id="matUnits"><option>تن</option><option>کیلوگرم</option><option>عدد</option><option>کیسه</option><option>پاکت</option><option>متر</option><option>متر مربع</option><option>متر مکعب</option><option>لیتر</option><option>بسته</option></datalist>')+'</div></div>';
+    h+=inp('تاریخ نیاز (شمسی)','<input id="mfDate" class="form-input" '+S+' readonly placeholder="برای انتخاب تاریخ بزنید" onclick="matPickDate()" value="'+(r?toFa(matISO2J(r.needDate)):'')+'">');
+    h+=inp('فوریت','<select id="mfUrg" class="form-input" '+S+'><option value="عادی"'+(r&&r.urgency==='عادی'?' selected':'')+'>عادی</option><option value="فوری"'+(r&&r.urgency==='فوری'?' selected':'')+'>فوری</option></select>');
+    h+=inp('شرح نیاز','<textarea id="mfDesc" class="form-input" '+S+' rows="3" maxlength="2000" placeholder="جهت دیوارکشی ضلع ...">'+(r?esc(r.description):'')+'</textarea>');
+    if(r) h+=inp('توضیح اصلاح (اختیاری)','<textarea id="mfNote" class="form-input" '+S+' rows="2" maxlength="500"></textarea>');
+    h+='<button class="btn btn-ok" style="margin-top:12px" onclick="matSubmitForm('+(r?'\''+esc(r.reqId)+'\'':'')+')">'+(r?'🔁 ارسال دوباره':'📨 ارسال درخواست')+'</button>';
+    E('matFormBody').innerHTML=h;
+    show('matFormModal');
+    if(!r){
+      var fill=function(list){
+        var sel=E('mfProj'); if(!sel) return;
+        sel.innerHTML='<option value="">انتخاب پروژه...</option>'+list.map(function(p){ return '<option value="'+esc(p.code)+'">'+esc(p.name)+'</option>'; }).join('');
+        if(list.length===1) sel.value=list[0].code;
+      };
+      if(_projects) fill(_projects); else call('matProjects').then(function(l){ _projects=l; fill(l); }).catch(function(e){ toast(e.message,'err'); });
+    }
+  };
+  window.matSubmitForm=function(editId){
+    if(_busy) return;
+    var p={item:E('mfItem').value.trim(),qty:E('mfQty').value,unit:E('mfUnit').value.trim(),needDate:matJ2ISO(E('mfDate').value),urgency:E('mfUrg').value,description:E('mfDesc').value.trim()};
+    if(editId){ p.reqId=editId; var n=E('mfNote'); if(n) p.note=n.value.trim(); }
+    else { p.projectCode=E('mfProj').value; if(!p.projectCode){ toast('پروژه را انتخاب کنید','err'); return; } }
+    if(!p.item||!p.qty||!p.unit||!p.needDate||!p.description){ toast('همه‌ی فیلدها را پر کنید','err'); return; }
+    _busy=true;
+    call(editId?'matResubmit':'matCreate',p).then(function(){
+      _busy=false; toast(editId?'دوباره ارسال شد':'درخواست ثبت شد','ok');
+      matClose('matFormModal'); if(editId) matClose('matDetailModal');
+      loadList(); matBadge();
+    }).catch(function(e){ _busy=false; toast(e.message||'خطا','err'); });
+  };
+
+  /* ---------- جزئیات و اقدام‌ها ---------- */
+  window.matOpen=function(id){
+    call('matGet',{reqId:id}).then(function(d){ ensureModals(); renderDetail(d); show('matDetailModal'); })
+      .catch(function(e){ toast(e.message||'خطا','err'); });
+  };
+  function btn(cls,label,fn,color){
+    return '<button class="btn '+cls+'" style="margin-top:6px'+(color?';color:'+color:'')+'" onclick="'+fn+'">'+label+'</button>';
+  }
+  function renderDetail(d){
+    _cur=d;
+    var r=d.req, A=d.actions||[];
+    function has(a){ return A.indexOf(a)>=0; }
+    var h='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><b style="font-size:15px">'+esc(r.item)+(r.urgency==='فوری'?' 🔥':'')+'</b>'+badge(r)+'</div>';
+    h+=row('پروژه',esc(r.projectName))+(has('edit_qty')?row('نوع مصالح','<input id="mdItem" class="form-input" maxlength="200" value="'+esc(r.item)+'" style="width:65%">')+row('مقدار','<span style="display:inline-flex;gap:6px;align-items:center;width:65%;justify-content:flex-end"><input id="mdQty" class="form-input" type="number" inputmode="decimal" step="any" value="'+r.qty+'" style="width:60%"><span>'+esc(r.unit)+'</span></span>'):row('مقدار',fmtQ(r.qty)+' '+esc(r.unit)))+row('تاریخ نیاز',jd(r.needDate))+row('ثبت‌کننده',esc(r.requesterName))+row('زمان ثبت',esc(jdt(r.createdAt)));
+    if(r.buyerName) h+=row('خریدار',esc(r.buyerName));
+    h+='<div style="font-size:12.5px;margin:8px 0;white-space:pre-wrap">'+esc(r.description)+'</div>';
+
+    h+='<div style="font-weight:700;font-size:13px;margin:10px 0 4px">📎 مدارک ('+toFa(d.files.length)+')</div>';
+    if(!d.files.length) h+='<div style="font-size:12px;color:var(--tx-m)">هنوز مدرکی ثبت نشده</div>';
+    d.files.forEach(function(f){
+      h+='<div style="margin-bottom:6px"><button class="btn btn-sec" style="width:auto;flex:none;padding:5px 12px;font-size:12px" onclick="matShowFile(\''+f.fileId+'\')">🖼️ '+(KIND_FA[f.kind]||'مدرک')+' – '+esc(f.by)+'</button><div id="mfi_'+f.fileId+'"></div></div>';
+    });
+
+    h+='<div style="font-weight:700;font-size:13px;margin:12px 0 4px">🕘 تاریخچه</div>';
+    d.log.forEach(function(l){
+      var t=ACT_FA[l.action]||l.action, extra='';
+      if(l.action==='qty') extra=' ('+fmtQ(l.oldQty)+' ← '+fmtQ(l.newQty)+')';
+      var note=l.action==='file'?(KIND_FA[l.note]||''):l.note;
+      h+='<div style="font-size:12px;padding:6px 0;border-bottom:1px dashed var(--bd)"><b>'+esc(t)+extra+'</b> • '+esc(l.actor)+' <span style="color:var(--tx-m)">'+esc(jdt(l.at))+'</span>'+(note?'<div style="color:var(--tx-m);white-space:pre-wrap;margin-top:2px">'+esc(note)+'</div>':'')+'</div>';
+    });
+
+    var ctl='';
+    if(A.length){
+      ctl+='<div style="font-weight:700;font-size:13px;margin:14px 0 4px">⚡ اقدام</div>';
+      if(has('comment')||has('w_review')||has('m_decide')||has('buy')||has('m_confirm')||has('w_confirm')||has('receive')||has('account')||has('assign')||has('edit_qty'))
+        ctl+='<div id="mdErr" style="display:none;color:#ef4444;font-size:12.5px;margin-bottom:6px"></div><textarea id="mdNote" class="form-input" rows="2" maxlength="1000" placeholder="پاراف / توضیح (برای تایید و رد الزامی است)..." style="width:100%;margin-bottom:6px"></textarea>';
+      if(has('m_decide')||has('assign'))
+        ctl+='<div style="font-size:12px;color:var(--tx-m);margin:4px 0 3px">خریدار</div><select id="mdBuyer" class="form-input" style="width:100%;margin-bottom:6px"><option value="">مدیر / مدیرعامل (خرید پیش‌فرض)</option></select>';
+      if(has('upload'))
+        ctl+='<div style="font-size:12px;color:var(--tx-m);margin:8px 0 3px">افزودن مدرک (عکس)</div><div style="display:flex;gap:6px"><select id="mdKind" class="form-input" style="flex:1"><option value="receipt">رسید</option><option value="weigh">قبض باسکول</option><option value="invoice">فاکتور</option><option value="other">سایر</option></select><input type="file" accept="image/*" onchange="matUploadPick(this)" style="flex:2;font-size:12px"></div>';
+      if(has('w_review')){ ctl+=btn('btn-ok','✅ تایید و ارسال برای مدیر',"matAct('matWatcherReview',{decision:'ok'})"); ctl+=btn('btn-sec','⛔ رد درخواست (برگشت به سرپرست)',"matAct('matWatcherReview',{decision:'return'})"); }
+      if(has('m_decide')){ ctl+=btn('btn-ok','✅ تایید و ارجاع برای خرید',"matAct('matMgrDecide',{decision:'approve'})"); ctl+=btn('btn-sec','⛔ رد درخواست (برگشت به سرپرست)',"matAct('matMgrDecide',{decision:'reject'})",'#ef4444'); }
+      if(has('edit_qty')&&!has('w_review')&&!has('m_decide')) ctl+=btn('btn-sec','✏️ ثبت مقدار جدید',"matAct('matEdit')");
+      if(has('resubmit')) ctl+=btn('btn-ok','✏️ اصلاح و ارسال دوباره',"matOpenForm('"+r.reqId+"')");
+      if(has('assign')) ctl+=btn('btn-sec','👤 ارجاع به خریدار انتخاب‌شده',"matAct('matAssign')");
+      if(has('buy')) ctl+=btn('btn-ok','🛒 ثبت خرید (پاراف خریدار)',"matAct('matBuy')");
+      if(has('m_confirm')){ ctl+=btn('btn-ok','✅ تایید خرید',"matAct('matMgrConfirm',{decision:'ok'})"); ctl+=btn('btn-sec','↩️ برگشت به خریدار',"matAct('matMgrConfirm',{decision:'back'})"); }
+      if(has('w_confirm')) ctl+=btn('btn-ok','✅ تایید ناظر',"matAct('matWatcherConfirm')");
+      if(has('receive')) ctl+=btn('btn-ok','📦 تایید دریافت (مدرک الزامی است)',"matAct('matReceive')");
+      if(has('account')) ctl+=btn('btn-ok','🧾 ثبت شد در حسابداری',"matAct('matAccount')");
+      if(has('comment')) ctl+=btn('btn-sec','💬 فقط ثبت پاراف',"matAct('matComment')");
+    }
+    E('matDetailBody').innerHTML=h+ctl;
+    if(E('mdBuyer')){
+      call('matBuyers').then(function(list){
+        var sel=E('mdBuyer'); if(!sel) return;
+        list.forEach(function(b){ var o=document.createElement('option'); o.value=b.code; o.textContent=b.name; sel.appendChild(o); });
+      }).catch(function(){});
+    }
+  }
+  window.matAct=function(action,extra){
+    if(_busy||!_cur) return;
+    var p={reqId:_cur.req.reqId};
+    var n=E('mdNote'); if(n) p.note=n.value.trim();
+    var rule=null, dec=extra&&extra.decision;
+    if(action==='matMgrDecide') rule=[3, dec==='approve'?'برای ارجاع به خرید حتماً باید پاراف بنویسید':'برای رد کردن حتماً باید پاراف (دلیل رد) بنویسید'];
+    else if(action==='matWatcherReview'&&dec==='return') rule=[3,'برای رد کردن حتماً باید دلیل رد را بنویسید'];
+    else if(action==='matBuy') rule=[5,'برای ثبت خرید حتماً پاراف خریدار را بنویسید (حداقل ۵ حرف)'];
+    else if(action==='matMgrConfirm'&&dec==='back') rule=[3,'برای برگشت به خریدار حتماً توضیح بنویسید'];
+    if(rule&&(!p.note||p.note.length<rule[0])){
+      var eb=E('mdErr'); if(eb){ eb.textContent='⚠️ '+rule[1]; eb.style.display=''; }
+      if(n){ n.style.borderColor='#ef4444'; n.focus(); }
+      toast(rule[1],'err'); return;
+    }
+    if(QTY_ACTS[action]){ var q=E('mdQty'); if(q&&q.value!=='') p.qty=q.value; var it=E('mdItem'); if(it&&it.value.trim()) p.item=it.value.trim(); }
+    if(action==='matMgrDecide'||action==='matAssign'){ var b=E('mdBuyer'); if(b) p.buyerCode=b.value; }
+    for(var k in (extra||{})) p[k]=extra[k];
+    if(extra&&extra.decision==='reject'&&!confirm('درخواست رد و به سرپرست برگردانده شود؟')) return;
+    _busy=true;
+    call(action,p).then(function(){
+      _busy=false; toast('انجام شد','ok');
+      var keep=(action==='matComment'||action==='matEdit'||(action==='matMgrDecide'&&extra&&extra.decision==='approve'&&!p.buyerCode)); if(keep) matOpen(p.reqId); else matClose('matDetailModal'); loadList(); matBadge();
+    }).catch(function(e){ _busy=false; toast(e.message||'خطا','err'); });
+  };
+  window.matShowFile=function(id){
+    var box=E('mfi_'+id); if(!box) return;
+    if(box.innerHTML){ box.innerHTML=''; return; }
+    box.innerHTML='<div style="font-size:12px;color:var(--tx-m)">در حال بارگذاری...</div>';
+    call('matFile',{fileId:id}).then(function(d){
+      box.innerHTML='<img src="'+d.dataUrl+'" style="max-width:100%;border-radius:8px;margin-top:6px">';
+    }).catch(function(e){ box.innerHTML=''; toast(e.message||'خطا','err'); });
+  };
+  function compress(file,cb){
+    var url=URL.createObjectURL(file), img=new Image();
+    img.onload=function(){
+      function make(max,q){
+        var r=Math.min(1,max/Math.max(img.width,img.height));
+        var c=document.createElement('canvas');
+        c.width=Math.round(img.width*r); c.height=Math.round(img.height*r);
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        return c.toDataURL('image/jpeg',q);
+      }
+      var out=make(1600,0.8);
+      if(out.length>5000000) out=make(1200,0.6);
+      URL.revokeObjectURL(url);
+      if(out.length>5300000) cb(null,'عکس خیلی بزرگ است'); else cb(out);
+    };
+    img.onerror=function(){ URL.revokeObjectURL(url); cb(null,'عکس خوانده نشد'); };
+    img.src=url;
+  }
+  window.matUploadPick=function(inp){
+    var f=inp.files&&inp.files[0]; if(!f||!_cur) return;
+    if(_busy){ toast('لطفاً صبر کنید','info'); return; }
+    _busy=true; toast('در حال ارسال مدرک...','info');
+    compress(f,function(img,e){
+      if(!img){ _busy=false; toast(e,'err'); inp.value=''; return; }
+      call('matUpload',{reqId:_cur.req.reqId,kind:E('mdKind').value,img:img}).then(function(){
+        _busy=false; toast('مدرک ثبت شد','ok'); matOpen(_cur.req.reqId);
+      }).catch(function(e2){ _busy=false; toast(e2.message||'خطا','err'); });
+    });
+  };
+
+})();
+
+(function(){
+  window.openMatPage=function(){ switchTab('material'); window.loadMat(); };
+  window.matBadge=function(){
+    api('matList',{inbox:true}).then(function(r){
+      if(!r||!r.ok) return;
+      var el=document.getElementById('matQuickSub');
+      if(el) el.textContent=r.data.count?(toFa(r.data.count)+' اقدام در انتظار'):'درخواست‌های ارجاع‌شده';
+    }).catch(function(){});
+  };
+  api('matWho',{}).then(function(r){
+    if(r&&r.ok&&r.data&&r.data.canProc){
+      var b=document.getElementById('matQuickBtn'); if(b) b.style.display='';
+      window.matBadge();
+    }
+  }).catch(function(){});
+})();
+
+</script>
+
+<style id="petty-style">
+#page-petty .form-group{margin-bottom:10px}
+#page-petty .form-label{display:block;font-size:12px;color:var(--tx-m);margin-bottom:4px}
+#page-petty .form-input{width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:transparent;color:inherit;font:inherit;box-sizing:border-box}
+#page-petty .btn-pri{background:var(--pri,#6366f1);color:#fff;border:0;border-radius:10px;padding:10px;font:inherit;cursor:pointer}
+#page-petty .bdg{font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(127,127,127,.15)}
+</style>
+<script id="petty-script">
+var _pcSms = null, _pcImg = null, _pcBusy = false, _pcProjects = null;
+function _pcEsc(s){ return String(s == null ? '' : s).replace(/[<>&"']/g, function(c){ return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function _pcMoney(n){ n = Number(n) || 0; return (n < 0 ? '−' : '') + Math.abs(n).toLocaleString('fa-IR'); }
+function _pcDigits(s){
+  return String(s || '').replace(/[۰-۹]/g, function(d){ return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); })
+    .replace(/[٠-٩]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); });
+}
+function _pcToday(){
+  try {
+    var o = {};
+    new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn', { year:'numeric', month:'2-digit', day:'2-digit' })
+      .formatToParts(new Date()).forEach(function(p){ o[p.type] = p.value; });
+    return /^\d{4}$/.test(o.year) ? o.year + '/' + o.month + '/' + o.day : '';
+  } catch(e){ return ''; }
+}
+function openPettyPage(){ switchTab('petty'); loadPetty(); }
+function pcToggleSms(){
+  var b = document.getElementById('pcSmsBox');
+  document.getElementById('pcForm').style.display = 'none';
+  b.style.display = b.style.display === 'none' ? '' : 'none';
+}
+var _pcEditId = null, _pcRows = [], _pcRegDate = null;
+function pcCloseForm(){ _pcEditId = null; document.getElementById('pcForm').style.display = 'none'; var _b = document.getElementById('pcSaveBtn'); if(_b) _b.textContent = 'ثبت در تنخواه'; }
+function pcSetReg(v){ _pcRegDate = _pcDigits(v).trim(); loadPetty(); }
+function pcRegToday(){ _pcRegDate = _pcToday(); var e = document.getElementById('pcRegDate'); if(e) e.value = _pcRegDate; loadPetty(); }
+function pcRegAll(){ _pcRegDate = ''; var e = document.getElementById('pcRegDate'); if(e) e.value = ''; loadPetty(); }
+function pcEdit(id){
+  var r = null;
+  for(var i = 0; i < _pcRows.length; i++){ if(Number(_pcRows[i].id) === Number(id)){ r = _pcRows[i]; break; } }
+  if(!r || !r.canEdit) return;
+  pcOpenForm(false);
+  _pcEditId = Number(id);
+  document.getElementById('pcDate').value = r.date || '';
+  document.getElementById('pcAmount').value = Math.abs(r.amount);
+  document.getElementById('pcDesc').value = r.description || '';
+  var pv = r.projectCode || '';
+  (function setP(n){
+    var ps = document.getElementById('pcProject');
+    if(ps && (ps.options.length > 1 || n <= 0)){ ps.value = pv; }
+    else setTimeout(function(){ setP(n - 1); }, 200);
+  })(10);
+  var nt = document.getElementById('pcNote');
+  nt.textContent = 'در حال ویرایش ردیف؛ برای تغییر عکس رسید، عکس جدید انتخاب کنید';
+  nt.style.display = '';
+  document.getElementById('pcSaveBtn').textContent = 'ذخیره ویرایش';
+  try { document.getElementById('pcForm').scrollIntoView({behavior: 'smooth'}); } catch(e){}
+}
+function _pcFillProjects(){
+  var ps = document.getElementById('pcProject');
+  function fill(){
+    ps.innerHTML = '<option value="">بدون پروژه</option>' + (_pcProjects || []).map(function(p){
+      return '<option value="' + _pcEsc(p.code) + '">' + _pcEsc(p.name) + '</option>';
+    }).join('');
+  }
+  if(_pcProjects){ fill(); return; }
+  api('pettyProjects', {}).then(function(res){
+    _pcProjects = (res && res.ok && res.data && res.data.list) || [];
+    fill();
+  }).catch(function(){ _pcProjects = []; fill(); });
+}
+function pcOpenForm(fromSms){
+  _pcEditId = null;
+  var _sb = document.getElementById('pcSaveBtn'); if(_sb) _sb.textContent = 'ثبت در تنخواه';
+  document.getElementById('pcSmsBox').style.display = 'none';
+  document.getElementById('pcForm').style.display = '';
+  _pcFillProjects();
+  if(!fromSms){
+    _pcSms = null;
+    document.getElementById('pcDate').value = _pcToday();
+    document.getElementById('pcAmount').value = '';
+    document.getElementById('pcType').value = 'withdraw';
+    document.getElementById('pcDesc').value = '';
+    document.getElementById('pcNote').style.display = 'none';
+  }
+  _pcImg = null;
+  document.getElementById('pcFile').value = '';
+  document.getElementById('pcImgInfo').textContent = '';
+}
+function pcParseSms(){
+  var text = document.getElementById('pcSmsText').value.trim();
+  if(!text){ toast('متن پیامک را بچسبانید', 'err'); return; }
+  api('pettyParseSms', { text: text }).then(function(res){
+    if(!res.ok){ toast('خطا: ' + (res.error || 'نامشخص'), 'err'); return; }
+    var d = res.data || {};
+    if(!d.ok){ toast('پیامک خوانده نشد: ' + (d.problems || []).join('، '), 'err'); return; }
+    if (d.type === 'deposit') { toast('این پیامک واریز است؛ واریز را حسابداری ثبت می‌کند', 'err'); return; }
+    pcOpenForm(true);
+    _pcSms = { raw: text, balance: d.balance };
+    document.getElementById('pcDate').value = d.jalali || '';
+    document.getElementById('pcAmount').value = d.amount || '';
+    document.getElementById('pcType').value = 'withdraw';
+    var note = document.getElementById('pcNote');
+    note.textContent = d.yearGuessed ? 'سال در پیامک نبود و حدس زده شد؛ تاریخ را بررسی کنید. شرح و پروژه را خودتان بنویسید.' : 'از پیامک خوانده شد. شرح و پروژه را خودتان بنویسید.';
+    note.style.display = '';
+    document.getElementById('pcSmsText').value = '';
+  }).catch(function(e){ toast('خطا: ' + e.message, 'err'); });
+}
+function pcPickImage(inp){
+  var f = inp.files && inp.files[0];
+  if(!f){ _pcImg = null; document.getElementById('pcImgInfo').textContent = ''; return; }
+  var info = document.getElementById('pcImgInfo');
+  info.textContent = 'در حال آماده‌سازی عکس...';
+  var url = URL.createObjectURL(f), img = new Image();
+  img.onload = function(){
+    function make(max, q){
+      var r = Math.min(1, max / Math.max(img.width, img.height));
+      var c = document.createElement('canvas');
+      c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', q);
+    }
+    var out = make(1600, 0.8);
+    if(out.length > 5000000) out = make(1200, 0.6);
+    URL.revokeObjectURL(url);
+    if(out.length > 5300000){ _pcImg = null; info.textContent = 'عکس خیلی بزرگ است'; toast('عکس خیلی بزرگ است', 'err'); return; }
+    _pcImg = out;
+    info.textContent = 'عکس آماده شد (' + Math.round(out.length * 0.75 / 1024) + ' کیلوبایت)';
+  };
+  img.onerror = function(){ URL.revokeObjectURL(url); _pcImg = null; info.textContent = 'عکس خوانده نشد'; };
+  img.src = url;
+}
+function pcSave(){
+  if(_pcBusy) return;
+  var date = _pcDigits(document.getElementById('pcDate').value).trim();
+  var amount = parseInt(_pcDigits(document.getElementById('pcAmount').value).replace(/[^\d]/g, ''), 10);
+  if(!/^\d{4}\/\d{1,2}\/\d{1,2}$/.test(date)){ toast('تاریخ را مثل 1405/08/26 بنویسید', 'err'); return; }
+  if(!amount || amount <= 0){ toast('مبلغ را وارد کنید', 'err'); return; }
+  var type = document.getElementById('pcType').value;
+  var desc = document.getElementById('pcDesc').value.trim();
+  if(type === 'withdraw' && desc.length < 2){ toast('شرح را بنویسید', 'err'); return; }
+  var payload = {
+    date: date, amount: amount, type: type, description: desc,
+    projectCode: document.getElementById('pcProject').value,
+    receipt: _pcImg || '',
+    source: _pcSms ? 'sms' : 'manual',
+    rawSms: _pcSms ? _pcSms.raw : '',
+    balanceAfter: _pcSms && _pcSms.balance != null ? _pcSms.balance : ''
+  };
+  _pcBusy = true;
+  var btn = document.getElementById('pcSaveBtn'); btn.textContent = '⏳ در حال ثبت...';
+  api(_pcEditId ? 'pettyEdit' : 'pettyAdd', _pcEditId ? Object.assign({id: _pcEditId}, payload) : payload).then(function(res){
+    _pcBusy = false; btn.textContent = 'ثبت در تنخواه';
+    if(!res.ok){ toast('خطا: ' + (res.error || 'نامشخص'), 'err'); return; }
+    toast('✅ در تنخواه ثبت شد', 'ok');
+    _pcSms = null; _pcImg = null; _pcEditId = null;
+    pcCloseForm();
+    loadPetty();
+  }).catch(function(e){ _pcBusy = false; btn.textContent = 'ثبت در تنخواه'; toast('خطا: ' + e.message, 'err'); });
+}
+function loadPetty(){
+  var box = document.getElementById('pcList');
+  if(!box) return;
+  if(_pcRegDate === null){ _pcRegDate = _pcToday(); var _re = document.getElementById('pcRegDate'); if(_re) _re.value = _pcRegDate; }
+  box.innerHTML = '<div class="empty" style="padding:20px;font-size:12px">در حال بارگذاری...</div>';
+  api('pettyList', { order: 'desc', regDate: _pcRegDate || '' }).then(function(res){
+    if(!res.ok){ box.innerHTML = '<div class="empty" style="padding:20px;font-size:12px;color:#ef4444">' + _pcEsc(res.error || 'خطا') + '</div>'; return; }
+    var d = res.data || { rows: [] };
+    _pcRows = d.rows || [];
+    document.getElementById('pcBalance').textContent = 'موجودی ' + _pcMoney(d.balance) + ' ریال';
+    document.getElementById('pcSummary').textContent = 'واریز ' + _pcMoney(d.deposit) + ' · برداشت ' + _pcMoney(d.withdraw) + ' (کل ردیف‌های زیر)';
+    if(!d.rows.length){ box.innerHTML = '<div class="empty" style="padding:20px;font-size:12px">هنوز ردیفی ثبت نشده</div>'; return; }
+    box.innerHTML = d.rows.map(function(r){
+      var plus = r.amount >= 0;
+      return '<div style="display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--bd)' + (r.canEdit ? ';cursor:pointer" onclick="pcEdit(' + Number(r.id) + ')">' : '">')
+        + '<div style="min-width:0"><div style="font-size:13px">' + _pcEsc(r.description || (plus ? 'واریز' : 'برداشت'))
+        + (r.hasReceipt ? ' <span style="cursor:pointer" onclick="event.stopPropagation();pcShowReceipt(' + Number(r.id) + ')">🖼</span>' : '') + '</div>'
+        + '<div style="font-size:11px;color:var(--tx-m)">' + _pcEsc(r.date) + (r.time ? ' ' + _pcEsc(r.time) : '') + (r.projectName ? ' · ' + _pcEsc(r.projectName) : '') + (r.createdDate ? ' · ثبت ' + _pcEsc(r.createdDate) + ' ' + _pcEsc(r.createdTime || '') : '') + '</div>'
+        + (r.canDelete ? '<span style="cursor:pointer;color:#ef4444;font-size:11px" onclick="event.stopPropagation();pcDelete(' + Number(r.id) + ')">حذف</span>' : '') + '</div>'
+        + '<div style="font-size:13px;font-weight:600;white-space:nowrap;color:' + (plus ? '#10b981' : '#ef4444') + '">' + (plus ? '+' : '') + _pcMoney(r.amount) + '</div></div>';
+    }).join('');
+  }).catch(function(e){ box.innerHTML = '<div class="empty" style="padding:20px;font-size:12px;color:#ef4444">خطای ارتباط: ' + _pcEsc(e.message) + '</div>'; });
+}
+function pcShowReceipt(id){
+  api('pettyReceipt', { id: id }).then(function(res){
+    if(!res.ok){ toast('خطا: ' + (res.error || 'نامشخص'), 'err'); return; }
+    var ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.85);z-index:99999;display:flex;align-items:center;justify-content:center;padding:12px';
+    var im = document.createElement('img');
+    im.src = res.data.dataUrl;
+    im.style.cssText = 'max-width:100%;max-height:100%;border-radius:8px';
+    ov.appendChild(im);
+    ov.onclick = function(){ document.body.removeChild(ov); };
+    document.body.appendChild(ov);
+  });
+}
+function pcDelete(id){
+  if(!confirm('این ردیف تنخواه حذف شود؟')) return;
+  api('pettyDelete', { id: id }).then(function(res){
+    if(!res.ok){ toast('خطا: ' + (res.error || 'نامشخص'), 'err'); return; }
+    toast('حذف شد', 'ok');
+    loadPetty();
+  });
+}
+(function(){
+  try {
+    api('pettyWho', {}).then(function(r){
+      if(r && r.ok && r.data && r.data.can){
+        var b = document.getElementById('pettyQuickBtn'); if(b) b.style.display = '';
+      }
+    }).catch(function(){});
+  } catch(e){}
+})();
+</script>
+
+</body>
+</html>

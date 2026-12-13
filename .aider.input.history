@@ -1,0 +1,510 @@
+
+# 2026-11-11 08:10:58.767973
++y
+
+# 2026-11-11 08:12:10.267630
++n
+
+# 2026-11-11 08:15:27.226176
++/run ls -a
+
+# 2026-11-11 08:23:43.465120
++n
+
+# 2026-11-11 08:23:46.189445
++/run cat .gitignore
+
+# 2026-11-11 08:23:49.160786
++n
+
+# 2026-11-11 08:23:59.218157
++/run du -sh node_modules uploads logs src public views scripts
+
+# 2026-11-11 08:24:02.554451
++n
+
+# 2026-11-11 08:24:23.728254
++/run cat .gitignore
+
+# 2026-11-11 08:24:27.275101
++n
+
+# 2026-11-11 08:25:57.463399
++/run printf 'node_modules/\nlogs/\nuploads/\n=\n*.bak-*\n' >> .gitignore && git status --short | head -40
+
+# 2026-11-11 08:25:59.662897
++n
+
+# 2026-11-11 08:26:42.723727
++/run grep -rIlE "(api[_-]?key|secret|password|passwd|token)[\"']?\s*[:=]" --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=logs --exclude-dir=uploads --exclude=package-lock.json --exclude=".aider*" --exclude="*.bak-*" . | head -20
+
+# 2026-11-11 08:26:45.552520
++n
+
+# 2026-11-11 08:28:37.749049
++/run grep -rIliE "(api[_-]?key|secret|password|passwd|token)[\"']?\s*[:=]\s*[\"'][A-Za-z0-9_./+=-]{12,}[\"']" src scripts server.js ecosystem.config.js; grep -rIlE "sk-[A-Za-z0-9_-]{16,}" src scripts server.js ecosystem.config.js
+
+# 2026-11-11 08:28:40.688769
++n
+
+# 2026-11-11 08:31:54.312999
++/run git config user.name "Horno" && git config user.email "horno@localhost" && git add -A && git commit -q -m "initial snapshot" && git log --oneline | head -3
+
+# 2026-11-11 08:31:56.729614
++n
+
+# 2026-11-11 08:33:08.493404
++/ask ساختار پروژه رو در چند خط توضیح بده: هر پوشه چه کاری می‌کنه و ورودی اصلی کجاست؟
+
+# 2026-11-11 08:33:29.154355
++n
+
+# 2026-11-11 08:35:33.853040
++exit 
+
+# 2026-11-11 08:37:12.431154
++n
+
+# 2026-11-11 08:37:22.483169
++/exit
+
+# 2026-11-11 08:38:34.244490
++/ask ساختار پروژه رو در چند خط توضیح بده: هر پوشه چه کاری می‌کنه و ورودی اصلی کجاست؟
+
+# 2026-11-11 08:40:26.867458
++n
+
+# 2026-11-11 08:41:17.604421
++/ask ساختار پروژه رو در چند خط توضیح بده: هر پوشه چه کاری می‌کنه و ورودی اصلی کجاست؟
+
+# 2026-11-11 08:43:46.934107
++/add server.js
+
+# 2026-11-11 08:44:00.064439
++به بالای فایل server.js یک کامنت فارسی دو خطی اضافه کن که توضیح بده این فایل نقطه ورود برنامه است. هیچ چیز دیگه‌ای رو تغییر نده.
+
+# 2026-11-11 08:44:19.757733
++/run git diff HEAD~1 --stat
+
+# 2026-11-11 08:47:07.002838
++n
+
+# 2026-11-11 08:47:11.243619
++/run head -5 server.js; node --check server.js && echo SYNTAX_OK
+
+# 2026-11-11 08:47:16.163204
++n
+
+# 2026-11-11 13:07:37.965720
++exit 
+
+# 2026-11-11 13:08:33.805140
++/exit
+
+# 2026-11-11 13:10:58.924361
++/add src/jalali.js
+
+# 2026-11-11 13:11:17.314239
++/ask این فایل چه توابعی داره؟ فقط اسم‌ها رو بنویس.
+
+# 2026-11-11 13:11:42.643598
++/ask کدوم تابع تاریخ میلادی رو به شمسی تبدیل می‌کنه؟ یک جمله جواب بده.
+
+# 2026-11-11 13:45:14.107791
++/exit
+
+# 2026-11-11 13:57:15.332258
++فایل‌های لازم رو اول /add کن:
+
+# 2026-11-11 13:57:30.422475
++- views/pages/Worker.html
+
+# 2026-11-11 13:57:37.256663
++نیاز:
+
+# 2026-11-11 13:57:44.864396
++باگ: کارگر ۱۰۹۳ توی Worker.html پروژه «شرکت نفت اردکان» (P005) رو انتخاب می‌کنه و ورود می‌زنه. رکورد در DB درست ثبت می‌شه (project_code = P005). ولی بعد از ورود، نوار بالای صفحه اسم «دانشگاه آزاد» رو نشون می‌ده.
+
+# 2026-11-11 13:58:08.308421
++رفتار درست:
+
+# 2026-11-11 13:58:21.410099
++بعد از clockIn موفق، نوار بالا باید اسم همون پروژه‌ای رو نشون بده که در رکورد attendance ثبت شده (project_code = P005 → «شرکت نفت اردکان»).
+
+# 2026-11-11 13:58:43.994565
++محدودیت‌ها:
+
+# 2026-11-11 13:58:58.199470
++- فقط کد نمایش پروژه در Worker.html رو اصلاح کن.
+
+# 2026-11-11 13:59:24.404431
++- منطق clockIn در backend و منطق ثبت DB رو تغییر نده — DB درسته.
+
+# 2026-11-11 14:00:09.067214
++- ساختار HTML و CSS رو حفظ کن.
+
+# 2026-11-11 14:00:09.093995
++- هیچ فایل دیگه‌ای رو تغییر نده.
+
+# 2026-11-11 14:00:09.108880
++- فایل .env رو /add نکن.
+
+# 2026-11-11 14:00:09.133386
++- فقط بلوک‌های SEARCH/REPLACE رو برگردون.
+
+# 2026-11-11 14:00:09.149201
++/run git diff views/pages/Worker.html
+
+# 2026-11-11 14:00:09.149250
++/run git diff views/pages/Worker.html
+
+# 2026-11-11 14:00:09.316039
++شرط موفقیت:
+
+# 2026-11-11 14:00:09.356836
++بعد از ورود کارگر ۱۰۹۳ با انتخاب P005، نوار بالا «شرکت نفت اردکان» نشون داده بشه، نه «دانشگاه آزاد».
+
+# 2026-11-11 14:01:38.334275
++/exit
+
+# 2026-11-11 14:01:42.175506
++n
+
+# 2026-11-11 14:01:48.664909
++/exit
+
+# 2026-11-11 14:08:07.464031
++/add views/pages/Worker.html
+
+# 2026-11-11 14:08:21.390167
++فقط فایل views/pages/Worker.html رو تغییر بده. کارگر ۱۰۹۳ توی Worker.html پروژه «شرکت نفت اردکان» با کد P005 رو انتخاب می‌کنه و ورود می‌زنه. رکورد در DB درست ثبت می‌شه (project_code = P005) ولی بعد از ورود نوار بالای صفحه اسم «دانشگاه آزاد» رو نشون می‌ده. باید نوار بالا اسم همون پروژه‌ای رو نشون بده که در رکورد attendance ثبت شده، نه پروژه‌ی دیگه. منطق clockIn و ثبت DB رو تغییر نده. ساختار HTML و CSS رو حفظ کن. هیچ فایل دیگه‌ای رو تغییر نده. فایل .env رو add نکن. فقط بلوک SEARCH/REPLACE برگردون. شرط موفقیت: بعد از ورود کارگر ۱۰۹۳ با انتخاب P005، نوار بالا «شرکت نفت اردکان» رو نشون بده، نه «دانشگاه آزاد».
+
+# 2026-11-11 14:14:06.800971
++cd /var/www/horno && git diff HEAD~1 HEAD
+
+# 2026-11-11 14:15:08.228567
++y
+
+# 2026-11-11 14:15:08.233901
++/run git -C /var/www/horno diff HEAD~1 HEAD -- views/pages/Worker.html
+
+# 2026-11-11 14:15:08.233951
++/run git -C /var/www/horno diff HEAD~1 HEAD -- views/pages/Worker.html
+
+# 2026-11-11 14:42:17.512644
++/clear
+
+# 2026-11-11 14:59:37.424686
++grep -rn "7\s*\*\s*60\s*\*\s*60\|28800\|25200\|7 ساعت\|هفت ساعت" /var/www/horno/src/ 2>/dev/null | grep -v node_modules
+
+# 2026-11-11 14:59:54.883615
++n
+
+# 2026-11-11 15:00:34.095423
++/exit
+
+# 2026-11-11 15:22:19.090864
++/add src/actions/attendance.js
+
+# 2026-11-11 15:22:30.738093
++/add views/pages/Worker.html
+
+# 2026-11-11 15:22:39.761456
++/add views/pages/Personnel.html
+
+# 2026-11-11 15:24:37.977921
++/exit
+
+# 2026-11-11 15:24:55.570673
++/add src/actions/attendance.js
+
+# 2026-11-11 15:25:02.830974
++/add views/pages/Worker.html
+
+# 2026-11-11 15:26:00.689733
++فایل‌های لازم: src/actions/attendance.js و views/pages/Worker.html و views/pages/Personnel.html. نیاز: کارگر و نیرو الان نمی‌تونن وسط روز از یه پروژه خروج بزنن و پروژه‌ی دیگه ورود بزنه، چون یه قانون «حداقل ۷ ساعت» جلوشون رو می‌گیره. این قانون باید کاملاً حذف بشه. رفتار مورد نظر: پرسنل بی‌نهایت بار در روز می‌تونه ورود/خروج بزنه. اگه خروج زد و دیگه ورود نزد، همون بازه به عنوان کارکرد ثبت می‌شه. اگه خروج زد و دوباره ورود زد، بازه‌ی جدید باز می‌شه و در محاسبه‌ی حقوق با بازه‌ی قبلی جمع می‌شه. هیچ محدودیت زمانی روی خروج نباشه. محدودیت‌ها: منطق ثبت در DB رو تغییر نده. منطق payroll رو تغییر نده. ساختار HTML و CSS رو حفظ کن. فقط قانون ۷ ساعت رو از مسیر clockIn و clockOut حذف کن. فایل .env رو add نکن. فقط بلوک SEARCH/REPLACE برگردون. شرط موفقیت: کارگر ۱۰۹۳ می‌تونه ورود P005 بزنه، بعد از ۱ ساعت خروج بزنه، بعد ورود P001 بزنه و هیچ خطای «۷ ساعت نشده» نگیره.
+
+# 2026-11-11 15:26:16.912144
++y
+
+# 2026-11-11 15:28:26.258587
++n
+
+# 2026-11-11 15:29:07.687802
++/exit
+
+# 2026-11-11 21:56:08.916915
++بخش ۱ چی می‌خوایم: سه action جدید برای ثبت تردد دستی توسط سرپرست و تأیید مدیر. بخش ۲ چی داریم: جدول attendance ستون‌های id, attendance_id, personnel_code, project_code, date_iso, in_time, out_time, in_lat, in_lng, out_lat, out_lng, status, needs_review, location_source, record_status, approved_by, approved_at دارد. personnel.supervisor = کد پرسنلی سرپرست. نقش‌ها در users.role: مدیر، مدیرعامل، سرپرست، نیرو، کارگر، ناظر، اپراتور چیلر. projects.project_code و projects.name. توابع موجود: q, one, exec از db.js، auth.userByToken. اگه برای پیاده‌سازی به فایل دیگه‌ای نیاز داری، از کاربر بخواه /add کنه و فقط بخش لازم رو ببین. اگه چیزی واضح نیست، بپرس. بخش ۳ فقط تغییرات بده: فقط SEARCH/REPLACE برگردون، کل کد رو بازنویسی نکن، .env رو /add نکن، ساختار attendance رو حفظ کن، از توابع موجود استفاده کن.
+
+# 2026-11-11 21:56:25.397676
++سه action مورد نیاز:
+
+# 2026-11-11 21:57:05.839425
++۱. supervisorManualAttendance — ورودی: t, personnelCode, dateIso, inTime, outTime, projectCode. چک: کاربر سرپرست یا مدیر یا مدیرعامل باشد. اگه سرپرست: چک کنه personnel.supervisor برای personnelCode برابر user.personnelCode باشد. INSERT در attendance با attendance_id='M'+Date.now(), in_lat=0, in_lng=0, out_lat=0, out_lng=0, status='نیازمند بررسی', needs_review='بله', location_source='manual_supervisor', record_status='pending'. خروجی: {ok:true, attendance_id}.
+
+# 2026-11-11 21:57:26.133571
++۲. listPendingManualAttendance — ورودی: t. چک: کاربر مدیر یا مدیرعامل باشد. SELECT همه رکوردهای attendance با location_source='manual_supervisor' و record_status='pending' با JOIN به personnel (name), projects (name), و supervisor name. خروجی: {ok:true, items:[{id, attendance_id, personnel_code, name, date_iso, in_time, out_time, project_code, project_name, supervisor_name}]}.
+
+# 2026-11-11 21:58:18.586263
++۳. approveManualAttendance — ورودی: t, attendanceId, decision ('approved'|'rejected'). چک: کاربر مدیر یا مدیرعامل باشد. UPDATE رکورد: needs_review='خیر', record_status=decision, status=(decision==='approved'?'تایید‌شده':'رد‌شده'), approved_by=user.personnelCode, approved_at=NOW() WHERE id=attendanceId AND location_source='manual_supervisor'. اگه affectedRows===0: throw 'رکورد پیدا نشد یا قبلاً بررسی شده'. خروجی: {ok:true}.
+
+# 2026-11-11 21:58:30.226596
++این سه action باید در dispatch map پروژه ثبت شوند تا از فرانت قابل صدا زدن باشند. شرط موفقیت: سرپرست 1001 برای 1080 (تیمش) رکورد بسازه، برای 1078 (تیمش نیست) خطا بده، مدیر 1012 لیست pending رو ببینه و تأیید/رد کنه.
+
+# 2026-11-11 22:02:10.962338
++y
+
+# 2026-11-11 22:02:10.970312
++/run node --check src/actions/supervisor.js
+
+# 2026-11-11 22:02:10.970377
++/run node --check src/actions/supervisor.js
+
+# 2026-11-11 22:02:11.279549
++/run node --check src/helpers.js
+
+# 2026-11-11 22:02:11.279618
++/run node --check src/helpers.js
+
+# 2026-11-11 22:02:11.565712
++/run node --check src/actions/index.js
+
+# 2026-11-11 22:02:11.565784
++/run node --check src/actions/index.js
+
+# 2026-11-11 23:04:30.926080
++نیاز: ثبت تردد دستی گذشته توسط سرپرست و مدیر با تأیید مدیر.
+
+# 2026-11-11 23:05:39.160171
++دسترسی: سرپرست فقط برای پرسنل تیم خودش (personnel.supervisor = user.personnel_code)، مدیر و مدیرعامل برای همه.
+
+# 2026-11-11 23:05:39.180264
++/run node --check src/actions/dashboard.js
+
+# 2026-11-11 23:05:39.180315
++/run node --check src/actions/dashboard.js
+
+# 2026-11-11 23:05:39.516669
++فرم: کارگر یا پرسنل، تاریخ گذشته (بدون محدودیت پایین)، ساعت ورود، ساعت خروج، پروژه (اجباری).
+
+# 2026-11-11 23:06:17.878707
++/run node --check src/actions/supervisor.js
+
+# 2026-11-11 23:06:17.878782
++/run node --check src/actions/supervisor.js
+
+# 2026-11-11 23:06:18.161676
++/run node --check src/helpers.js
+
+# 2026-11-11 23:06:18.161742
++/run node --check src/helpers.js
+
+# 2026-11-11 23:14:42.092086
++/drop src/actions/dashboard.js⁰
+
+# 2026-11-11 23:14:56.174394
++/drop src/actions/supervisor.js
+
+# 2026-11-11 23:15:05.135182
++/drop src/auth.js
+
+# 2026-11-11 23:16:49.474693
++/drop src/actions/dashboard.js
+
+# 2026-11-11 23:17:05.474409
++/drop src/helpers.js
+
+# 2026-11-11 23:17:50.671083
++فقط src/actions/attendance.js و src/actions/index.js رو تغییر بده. فایل دیگه‌ای /add نکن.
+
+# 2026-11-11 23:18:40.072783
++سه تابع به انتهای src/actions/attendance.js اضافه کن (قبل از module.exports) و به module.exports اضافه کن:
+
+# 2026-11-11 23:19:50.082291
++تابع supervisorManualAttendance(p): user=auth.userByToken(p.t); اگه نبود throw 'لینک نامعتبر'; role=user.role; اگه role نه سرپرست نه مدیر نه مدیرعامل throw 'دسترسی ندارید'; اگه role==='سرپرست' چک کن SELECT supervisor FROM personnel WHERE personnel_code=p.personnelCode برابر user.personnelCode باشه وگرنه throw 'این پرسنل توی تیم شما نیست'; attendance_id='M'+Date.now(); INSERT INTO attendance (attendance_id, personnel_code, project_code, date_iso, in_time, out_time, in_lat, in_lng, out_lat, out_lng, status, needs_review, location_source, record_status) VALUES (?,?,?,?,?,?,0,0,0,0,'نیازمند بررسی','بله','manual_supervisor','pending'); برگردان {ok:true, attendance_id}.
+
+# 2026-11-11 23:20:25.245223
++تابع listPendingManualAttendance(p): user=auth.userByToken(p.t); اگه نبود throw 'لینک نامعتبر'; اگه role نه مدیر نه مدیرعامل throw 'دسترسی ندارید'; SELECT a.id, a.attendance_id, a.personnel_code, p.name as name, a.date_iso, a.in_time, a.out_time, a.project_code, pr.name as project_name, sup.name as supervisor_name FROM attendance a LEFT JOIN personnel p ON p.personnel_code=a.personnel_code LEFT JOIN projects pr ON pr.project_code=a.project_code LEFT JOIN personnel sup ON sup.personnel_code=(SELECT supervisor FROM personnel WHERE personnel_code=a.personnel_code) WHERE a.location_source='manual_supervisor' AND a.record_status='pending' ORDER BY a.id DESC; برگردان {ok:true, items}.
+
+# 2026-11-11 23:20:25.295542
++/run node --check src/actions/supervisor.js
+
+# 2026-11-11 23:20:25.295596
++/run node --check src/actions/supervisor.js
+
+# 2026-11-11 23:20:25.781878
++تابع approveManualAttendance(p): user=auth.userByToken(p.t); اگه نبود throw 'لینک نامعتبر'; اگه role نه مدیر نه مدیرعامل throw 'دسترسی ندارید'; اگه p.decision نه 'approved' نه 'rejected' throw 'تصمیم نامعتبر'; newStatus = p.decision==='approved'?'تایید‌شده':'رد‌شده'; UPDATE attendance SET needs_review='خیر', record_status=?, status=?, approved_by=?, approved_at=NOW() WHERE id=? AND location_source='manual_supervisor'; اگه affectedRows===0 throw 'رکورد پیدا نشد یا قبلاً بررسی شده'; برگردان {ok:true}.
+
+# 2026-11-11 23:20:44.845739
++/run node --check src/actions/attendance.js
+
+# 2026-11-11 23:20:44.845889
++/run node --check src/actions/attendance.js
+
+# 2026-11-11 23:20:45.138734
++/run node --check src/actions/index.js
+
+# 2026-11-11 23:20:45.138797
++/run node --check src/actions/index.js
+
+# 2026-11-11 23:20:45.471109
++در src/actions/index.js این سه خط به dispatch map اضافه کن:
+
+# 2026-11-11 23:20:58.410354
++supervisorManualAttendance: attendanceActions.supervisorManualAttendance,
+
+# 2026-11-11 23:21:09.953148
++listPendingManualAttendance: attendanceActions.listPendingManualAttendance,
+
+# 2026-11-11 23:21:09.979307
++approveManualAttendance: attendanceActions.approveManualAttendance,
+
+# 2026-11-11 23:21:09.994404
++/run node --check src/actions/index.js
+
+# 2026-11-11 23:21:09.994452
++/run node --check src/actions/index.js
+
+# 2026-11-11 23:22:48.441095
++محدودیت: فقط این دو فایل. فایل دیگه رو /add نکن. .env رو /add نکن. فقط SEARCH/REPLACE برگردون. ساختار attendance رو حفظ کن.
+
+# 2026-11-11 23:24:22.152050
++n
+
+# 2026-11-11 23:27:09.847331
++/exit
+
+# 2026-11-12 00:01:16.542260
++/add src/actions/attendance.js
+
+# 2026-11-12 00:01:16.595718
++/add views/pages/Supervisor.html
+
+# 2026-11-12 00:01:16.632706
++/add views/pages/Management.html
+
+# 2026-11-12 00:01:16.737439
++بخش ۱ — نیاز کلی: ثبت تردد دستی گروهی گذشته توسط سرپرست و مدیر، با تأیید مدیر. هر سطر فرم = یک رکورد تردد. یک کارگر می‌تواند در یک روز چند رکورد (پروژه‌های مختلف) داشته باشد.
+
+# 2026-11-12 00:03:45.421715
++بخش ۲ — بک‌اند (src/actions/attendance.js): تابع supervisorManualAttendance را طوری تغییر بده که پارامتر p.notes هم بگیرد (اگر undefined بود null) و در INSERT ستون notes را هم ذخیره کند. همچنین قبل از INSERT، اگر role='سرپرست' بود چک کن p.dateIso بزرگتر یا مساوی (امروز منهای ۳ ماه) باشد وگرنه throw 'سرپرست فقط تا ۳ ماه گذشته می‌تواند ثبت کند'. برای role='مدیر' یا 'مدیرعامل' بدون محدودیت تاریخ.
+
+# 2026-11-12 00:03:45.452610
++/run node --check src/actions/attendance.js
+
+# 2026-11-12 00:03:45.452659
++/run node --check src/actions/attendance.js
+
+# 2026-11-12 00:03:45.963383
++بخش ۳ — Supervisor.html: کارت جدید در تب «کارتابل» با عنوان «📋 ثبت تردد گروهی». شرط نمایش: فقط اگر getSupervisorTeam حداقل ۱ نفر برگرداند. داخل کارت: تاریخ مشترک با ۳ input کنار هم (روز، ماه، سال)؛ لیست سطرها با پیش‌فرض ۱ سطر که هر سطر شامل dropdown کارگر (از تیم) + input time ورود + input time خروج + dropdown پروژه + input notes + دکمه 🗑 حذف است؛ چیدمان flex-wrap تا فیلدها از صفحه بیرون نزنند؛ دکمه «➕ افزودن سطر»؛ دکمه‌های «✅ تأیید» و «❌ انصراف». اعتبارسنجی قبل از ارسال: اگر تاریخ ناقص بود toast خطا و ارسال نکن؛ برای هر سطر اگر کارگر یا ورود یا خروج یا پروژه خالی بود toast خطا با شماره سطر و ارسال نکن؛ فقط اگر همه سطرها کامل بودند ارسال. رفتار تأیید: برای هر سطر api supervisorManualAttendance با {personnelCode, dateIso, inTime, outTime, projectCode, notes} صدا بزن؛ اگر همه موفق toast «✅ N رکورد ثبت شد» و فرم خالی شود؛ اگر بعضی خطا toast «⚠️ X موفق، Y ناموفق: [خطاها]».
+
+# 2026-11-12 00:03:46.015975
++/run grep -n "userInfo" views/pages/Management.html
+
+# 2026-11-12 00:03:46.016024
++/run grep -n "userInfo" views/pages/Management.html
+
+# 2026-11-12 00:03:46.301692
++بخش ۴ — Management.html: آیتم جدید در نوار کناری بخش «داده‌ها» بعد از «بارگذاری دستگاه» با اسم «📋 تردد جامانده» و badge تعداد pending. صفحه «تردد جامانده» شامل: دکمه «➕ ثبت تردد گروهی» بالای صفحه که فرم گروهی مشابه Supervisor باز می‌کند ولی dropdown کارگر از همه پرسنل است و بالای dropdown یک فیلتر [همه | کارگر | نیرو] بر اساس users.role دارد؛ جدول pending responsive با ستون‌های سرپرست، کارگر، تاریخ، ورود، خروج، پروژه، توضیحات و دکمه‌های ✅❌؛ تأیید/رد با api approveManualAttendance با {id, decision}؛ بعد از تأیید یا رد جدول رفرش شود. فرم گروهی مدیر بدون محدودیت تاریخ و با همان اعتبارسنجی سطرها.
+
+# 2026-11-12 00:03:46.453834
++بخش ۵ — محدودیت‌ها: فقط همین سه فایل را تغییر بده. فایل دیگری /add نکن. .env را /add نکن. فقط SEARCH/REPLACE برگردان، کل کد را بازنویسی نکن. ساختار موجود attendance و سایر توابع را حفظ کن. از توابع موجود q, one, exec, auth.userByToken استفاده کن. اگه برای پیاده‌سازی به فایل دیگری نیاز داری از کاربر بخواه /add کند و فقط بخش لازم را ببین. اگه چیزی واضح نیست بپرس.
+
+# 2026-11-12 00:03:59.714128
++شرط موفقیت: سرپرست ۱۰۷۸ می‌تواند برای ۱۰۹۳ رکورد بسازد ولی برای ۱۰۸۰ خطا بگیرد. مدیر ۱۰۱۲ می‌تواند لیست pending را ببیند و تأیید/رد کند. سطر ناقص باعث خطا و عدم ارسال می‌شود. فیلدهای فرم از صفحه بیرون نمی‌زنند.
+
+# 2026-11-12 00:04:50.622403
++n
+
+# 2026-11-12 00:09:21.263759
++/exit
+
+# 2026-11-12 00:11:39.342258
++/add src/actions/attendance.js
+
+# 2026-11-12 00:11:39.508468
++فقط یه تغییر: تابع supervisorManualAttendance رو طوری عوض کن که پارامتر p.notes هم بگیره (اگه undefined بود null) و توی INSERT ستون notes رو هم ذخیره کن. همچنین قبل از INSERT، اگه role='سرپرست' بود چک کن p.dateIso بزرگتر یا مساوی (امروز منهای ۳ ماه) باشه وگرنه throw 'سرپرست فقط تا ۳ ماه گذشته می‌تواند ثبت کند'. برای role='مدیر' یا 'مدیرعامل' بدون محدودیت.
+
+# 2026-11-12 00:12:03.623270
++/run mysql -u root -p -e "ALTER TABLE attendance ADD COLUMN notes TEXT NULL AFTER needs_review;"
+
+# 2026-11-12 00:12:03.623345
++/run mysql -u root -p -e "ALTER TABLE attendance ADD COLUMN notes TEXT NULL AFTER needs_review;"
+
+# 2026-11-12 00:12:57.460113
++فقط SEARCH/REPLACE. فقط این فایل. فایل دیگه‌ای /add نکن.
+
+# 2026-11-12 00:13:00.064967
++n
+
+# 2026-11-12 00:13:39.927274
++/exit
+
+# 2026-11-12 00:20:45.060413
++/add views/pages/Supervisor.html
+
+# 2026-11-12 00:20:45.133508
++نیاز: کارت جدید توی تب «کارتابل» با عنوان «📋 ثبت تردد گروهی». شرط نمایش: فقط اگه getSupervisorTeam حداقل ۱ نفر برگردونه.
+
+# 2026-11-12 00:21:10.591792
++فرم گروهی داخل کارت: تاریخ مشترک با ۳ input کنار هم (روز، ماه، سال)؛ لیست سطرها (پیش‌فرض ۱ سطر) هر سطر شامل dropdown کارگر (از تیم) + input time ورود + input time خروج + dropdown پروژه + input notes + دکمه 🗑 حذف؛ چیدمان flex-wrap؛ دکمه «➕ افزودن سطر»؛ دکمه‌های «✅ تأیید» و «❌ انصراف».
+
+# 2026-11-12 00:21:43.873255
++اعتبارسنجی: اگه تاریخ ناقص بود یا هر سطر کارگر/ورود/خروج/پروژه خالی داشت، toast خطا با شماره سطر و ارسال نکن.
+
+# 2026-11-12 00:22:13.021800
++بعد از تأیید: api('supervisorManualAttendance', {rows: [{personnelCode, dateIso, inTime, outTime, projectCode, notes}]}) صدا بزن (بک‌اند گروهی کار می‌کنه). اگه res.data.count > 0 → toast «✅ N رکورد ثبت شد». اگه res.data.failed.length > 0 → toast «⚠️ X موفق، Y ناموفق».
+
+# 2026-11-12 00:22:35.472226
++فقط SEARCH/REPLACE. فقط این فایل.
+
+# 2026-11-12 00:24:12.706687
++/exit
+
+# 2026-11-12 00:26:04.969276
++/add views/pages/Supervisor.html
+
+# 2026-11-12 00:26:05.063917
++نیاز: تکمیل کارت «ثبت تردد گروهی» که قبلاً ساخته شده. الان فقط کارت و تابع updateManualAttCard هست، ولی تابع openManualAttendanceModal و modal و فرم گروهی نیست. این‌ها را اضافه کن.
+
+# 2026-11-12 00:26:24.320751
++HTML modal (قبل از </body>): یه div با کلاس modal-overlay و id "manualAttendanceModal" شامل: عنوان «⏱ ثبت تردد دستی گروهی»؛ سه input عددی کنار هم با idهای mtDay، mtMonth، mtYear؛ یه container با id "mtRows"؛ دکمه «➕ افزودن سطر» با onclick="addManualAttRow()"؛ دکمه «✅ تأیید» با onclick="doSubmitManualAttendance()"؛ دکمه «❌ انصراف» با onclick="closeModal('manualAttendanceModal')".
+
+# 2026-11-12 00:26:48.292413
++/run grep -n "manualAtt" views/pages/Supervisor.html
+
+# 2026-11-12 00:26:48.292475
++/run grep -n "manualAtt" views/pages/Supervisor.html
+
+# 2026-11-12 00:26:48.490627
++تابع openManualAttendanceModal(): modal را باز کن، mtRows را خالی کن، یه سطر پیش‌فرض اضافه کن با addManualAttRow.
+
+# 2026-11-12 00:27:43.033111
++n
+
+# 2026-11-12 00:29:00.533736
++/exit
+
+# 2026-11-12 00:29:06.193432
++y
+
+# 2026-11-12 00:29:06.197472
++/run git log --oneline -5
+
+# 2026-11-12 00:29:06.197518
++/run git log --oneline -5
+
+# 2026-11-12 00:29:16.073930
++n
+
+# 2026-11-12 00:29:35.050763
++/exit
+
+# 2026-11-12 10:17:01.326165
++/add views/pages/Supervisor.html
+
+# 2026-11-12 10:17:06.554399
++نیاز: رفع باگ در فرم «ثبت تردد گروهی» در Supervisor.html. وقتی کاربر کارگر را از dropdown انتخاب می‌کند و بقیه فیلدها را پر می‌کند و تأیید می‌زند، خطای «سطر 1: انتخاب پرسنل الزامی است» می‌دهد، با اینکه کارگر انتخاب شده. یعنی مقدار select .mt-person خالی خوانده می‌شود. علت احتمالی: تابع updateManualAttCard وقتی team.length=0 باشد، _mtTeam را ست نمی‌کند (فقط وقتی n>0)، و در openManualAttendanceModal شرط if(_mtTeam) برای [] هم true است، پس addManualRow با _mtTeam=[] ساخته می‌شود و select بدون option می‌ماند. رفع: در updateManualAttCard همیشه _mtTeam = team || [] قرار بده (نه فقط وقتی n>0)؛ در openManualAttendanceModal شرط if(_mtTeam) را به if(_mtTeam && _mtTeam.length) تغییر بده تا اگر _mtTeam=[] بود دوباره getSupervisorTeam صدا زده شود؛ در submitManualRows برای هر ردیف مقدار person.value را با trim بخوان و اگر خالی بود به عنوان خطا ثبت کن؛ در _mtRowHtml حتماً هر option یک value داشته باشد. فقط SEARCH/REPLACE. فقط این فایل. فایل دیگه‌ای /add نکن.
+
+# 2026-11-12 10:18:30.018605
++/exit

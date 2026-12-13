@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="/fonts/vazirmatn.css" rel="stylesheet">
+<style>
+  :root {
+    --bg:#04060a; --card:#0c1220; --card-2:#111a2e; --border:#1b263b; --border-2:#2a3a54;
+    --primary:#3b82f6; --cyan:#06b6d4; --purple:#8b5cf6; --success:#10b981; --warning:#f59e0b; --danger:#ef4444;
+    --text:#f8fafc; --text-m:#94a3b8; --text-d:#475569; --glow-p:rgba(139,92,246,0.4);
+  }
+  * { box-sizing:border-box; margin:0; padding:0; font-family:'Vazirmatn',sans-serif; }
+  html, body { height:100%; }
+  body { background:var(--bg); color:var(--text);
+    background-image: radial-gradient(circle at 80% 10%, rgba(59,130,246,0.05) 0%, transparent 40%),
+                      radial-gradient(circle at 20% 90%, rgba(139,92,246,0.05) 0%, transparent 40%);
+    display:flex; flex-direction:column; overflow:hidden; }
+
+  /* Top Tabs */
+  .top-tabs { display:flex; align-items:center; gap:12px; padding:16px 24px;
+    border-bottom:1px solid var(--border); background:rgba(4,6,10,0.9); backdrop-filter:blur(12px);
+    flex-shrink:0; z-index:10; }
+  .brand-mini { display:flex; align-items:center; gap:10px; margin-left:auto; margin-right:0; }
+  .orb-mini { width:32px; height:32px; border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, #a78bfa, var(--purple), var(--primary));
+    box-shadow:0 0 16px var(--glow-p); }
+  .brand-title { font-size:14px; font-weight:700; letter-spacing:.5px; }
+  .brand-sub { font-size:10px; color:var(--text-m); }
+  .tab-btn { height:36px; padding:0 18px; border-radius:10px; border:1px solid var(--border-2);
+    background:var(--card); color:var(--text-m); font-family:inherit; font-size:13px; font-weight:500;
+    cursor:pointer; transition:0.2s; display:flex; align-items:center; gap:6px; }
+  .tab-btn:hover { border-color:var(--primary); color:var(--text); }
+  .tab-btn.active { background:linear-gradient(135deg, var(--primary), var(--purple)); color:white; border:none; }
+  .tab-btn svg { width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:2; }
+
+  /* Page container */
+  .page { flex:1; overflow:hidden; display:none; flex-direction:column; }
+  .page.active { display:flex; }
+
+  /* ═══ Dashboard Page ═══ */
+  .dash-wrap { flex:1; overflow-y:auto; padding:24px; }
+  .dash-inner { max-width:1280px; margin:0 auto; }
+  .header { display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; flex-wrap:wrap; gap:16px; }
+  .header-left { display:flex; align-items:center; gap:16px; }
+  .orb { width:56px; height:56px; border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, #a78bfa, var(--purple), var(--primary));
+    box-shadow:0 0 28px var(--glow-p); animation:pulse 3s ease-in-out infinite; flex-shrink:0; }
+  @keyframes pulse { 0%,100%{transform:scale(1);box-shadow:0 0 28px var(--glow-p);} 50%{transform:scale(1.05);box-shadow:0 0 40px rgba(139,92,246,0.7);} }
+  .header h1 { font-size:22px; font-weight:700; margin-bottom:4px; }
+  .header p { font-size:13px; color:var(--text-m); }
+  .header-actions { display:flex; gap:8px; align-items:center; }
+  .btn { height:38px; padding:0 18px; border-radius:10px; border:1px solid var(--border-2);
+    background:var(--card); color:var(--text); font-size:13px; font-weight:500; cursor:pointer;
+    display:inline-flex; align-items:center; gap:8px; transition:0.2s; font-family:inherit; }
+  .btn:hover { background:var(--card-2); border-color:var(--primary); }
+  .btn-pri { background:linear-gradient(135deg,var(--primary),var(--purple)); border:none; color:white; box-shadow:0 4px 16px rgba(59,130,246,0.3); }
+  .btn-pri:hover { box-shadow:0 6px 20px rgba(59,130,246,0.5); }
+  .btn:disabled { opacity:0.5; cursor:not-allowed; }
+  .btn svg { width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:2; }
+  .period { height:38px; padding:0 12px; border-radius:10px; border:1px solid var(--border-2); background:var(--card); color:var(--text); font-family:inherit; font-size:13px; cursor:pointer; }
+
+  .hero { display:flex; gap:20px; background:linear-gradient(135deg,#0e131f 0%,#131a2a 100%);
+    border:1px solid var(--border-2); border-radius:20px; padding:24px 28px; margin-bottom:20px; position:relative; overflow:hidden; }
+  .hero::before { content:''; position:absolute; top:-60px; left:-60px; width:240px; height:240px;
+    background:radial-gradient(circle, rgba(139,92,246,0.18), transparent 60%); pointer-events:none; }
+  .health-ring { position:relative; width:120px; height:120px; flex-shrink:0; }
+  .health-ring svg { transform:rotate(-90deg); }
+  .health-value { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .health-value .num { font-size:28px; font-weight:700; }
+  .health-value .lbl { font-size:10px; color:var(--text-m); margin-top:2px; }
+  .hero-content { flex:1; z-index:2; }
+  .hero-greeting { font-size:14px; color:#c4b5fd; margin-bottom:8px; font-weight:600; }
+  .hero-summary { font-size:15px; color:var(--text); line-height:1.8; }
+  .hero-meta { margin-top:14px; font-size:11px; color:var(--text-d); display:flex; gap:16px; flex-wrap:wrap; }
+
+  .cards-grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:16px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:16px;
+    padding:20px; position:relative; overflow:hidden; transition:0.2s; }
+  .card:hover { border-color:var(--border-2); }
+  .card.priority-high { border-color:rgba(239,68,68,0.3); }
+  .card.priority-medium { border-color:rgba(245,158,11,0.25); }
+  .card-head { display:flex; align-items:flex-start; gap:12px; margin-bottom:12px; }
+  .card-icon { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .card-icon svg { width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2; }
+  .card-icon.alert { background:rgba(239,68,68,0.15); color:var(--danger); }
+  .card-icon.insight { background:rgba(139,92,246,0.15); color:var(--purple); }
+  .card-icon.prediction { background:rgba(59,130,246,0.15); color:var(--primary); }
+  .card-icon.correlation { background:rgba(6,182,212,0.15); color:var(--cyan); }
+  .card-icon.anomaly { background:rgba(245,158,11,0.15); color:var(--warning); }
+  .card-icon.comparison { background:rgba(16,185,129,0.15); color:var(--success); }
+  .card-icon.ranking { background:rgba(59,130,246,0.15); color:var(--primary); }
+  .card-icon.trend { background:rgba(139,92,246,0.15); color:var(--purple); }
+  .card-icon.opportunity { background:rgba(16,185,129,0.15); color:var(--success); }
+  .card-icon.question { background:rgba(245,158,11,0.15); color:var(--warning); }
+  .card-title { font-size:14px; font-weight:600; line-height:1.4; flex:1; }
+  .card-badges { display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; }
+  .badge { font-size:10px; padding:2px 8px; border-radius:10px; font-weight:600; }
+  .badge.type { background:rgba(139,92,246,0.12); color:#c4b5fd; }
+  .badge.high { background:rgba(239,68,68,0.15); color:var(--danger); }
+  .badge.medium { background:rgba(245,158,11,0.15); color:var(--warning); }
+  .badge.low { background:rgba(59,130,246,0.15); color:var(--primary); }
+  .card-content { font-size:13px; line-height:1.8; color:var(--text); margin-bottom:12px; }
+  .card-why { padding:10px 12px; background:rgba(139,92,246,0.04); border-right:2px solid var(--purple);
+    border-radius:6px; font-size:11.5px; color:var(--text-m); line-height:1.7; margin-bottom:12px; }
+  .card-why strong { color:#c4b5fd; font-weight:600; }
+  .card-action { padding:10px 12px; background:rgba(16,185,129,0.06); border:1px dashed rgba(16,185,129,0.3);
+    border-radius:8px; font-size:12px; color:var(--text); margin-bottom:12px; }
+  .card-action strong { color:var(--success); font-weight:600; display:block; margin-bottom:4px; font-size:11px; }
+  .card-footer { display:flex; align-items:center; justify-content:space-between;
+    padding-top:12px; border-top:1px solid var(--border); font-size:10.5px; color:var(--text-d); }
+  .card-sources { display:flex; gap:6px; flex-wrap:wrap; }
+  .source-tag { padding:2px 8px; background:var(--card-2); border-radius:10px; }
+  .confidence { display:flex; align-items:center; gap:4px; }
+  .conf-dot { width:6px; height:6px; border-radius:50%; }
+  .conf-high .conf-dot { background:var(--success); }
+  .conf-medium .conf-dot { background:var(--warning); }
+  .conf-low .conf-dot { background:var(--danger); }
+
+  /* ═══ Chat Page ═══ */
+  .chat-layout { flex:1; display:flex; overflow:hidden; }
+  .chat-main { flex:1; display:flex; flex-direction:column; overflow:hidden; max-width:900px; margin:0 auto; width:100%; }
+  .chat-scroll { flex:1; overflow-y:auto; padding:24px; }
+  .chat-scroll::-webkit-scrollbar { width:6px; }
+  .chat-scroll::-webkit-scrollbar-thumb { background:var(--border-2); border-radius:6px; }
+  .chat-msg { margin-bottom:20px; display:flex; gap:12px; }
+  .chat-msg.user { flex-direction:row-reverse; }
+  .chat-avatar { width:36px; height:36px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; }
+  .chat-avatar.user { background:linear-gradient(135deg,var(--primary),var(--cyan)); color:white; }
+  .chat-avatar.ai { background:radial-gradient(circle at 30% 30%, #a78bfa, var(--purple), var(--primary)); box-shadow:0 0 12px var(--glow-p); color:white; }
+  .chat-avatar.ai svg { width:18px; height:18px; stroke:white; fill:none; }
+  .chat-body { max-width:80%; min-width:0; }
+  .chat-msg.user .chat-body { display:flex; flex-direction:column; align-items:flex-end; }
+  .chat-bubble { padding:12px 16px; border-radius:14px; font-size:14px; line-height:1.8; word-break:break-word; white-space:pre-wrap; }
+  .chat-msg.user .chat-bubble { background:linear-gradient(135deg,var(--primary),#2563eb); color:white; border-bottom-right-radius:4px; }
+  .chat-msg.ai .chat-bubble { background:var(--card); border:1px solid var(--border); color:var(--text); border-bottom-left-radius:4px; }
+  .chat-time { font-size:10px; color:var(--text-d); margin-top:6px; padding:0 4px; }
+
+  .chat-cards { margin-top:12px; display:flex; flex-direction:column; gap:12px; }
+  .chat-cards .card { padding:16px; }
+  .chat-cards .card-title { font-size:13px; }
+  .chat-cards .card-content { font-size:12px; }
+  .chat-cards .card-why { font-size:11px; }
+  .chat-cards .card-action { font-size:11px; }
+
+  .chat-input-wrap { padding:16px 24px; border-top:1px solid var(--border); background:rgba(4,6,10,0.9); backdrop-filter:blur(12px); flex-shrink:0; }
+  .chat-input-inner { max-width:900px; margin:0 auto; display:flex; gap:10px; align-items:flex-end; }
+  .chat-input-inner textarea { flex:1; resize:none; min-height:44px; max-height:120px; padding:12px 16px;
+    background:var(--card); border:1px solid var(--border-2); border-radius:12px; color:var(--text);
+    font-family:inherit; font-size:14px; line-height:1.6; outline:none; }
+  .chat-input-inner textarea:focus { border-color:var(--primary); }
+  .chat-input-inner textarea::placeholder { color:var(--text-d); }
+  .chat-send { width:44px; height:44px; border-radius:12px; border:none;
+    background:linear-gradient(135deg,var(--primary),var(--purple)); color:white;
+    cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0;
+    box-shadow:0 4px 16px rgba(59,130,246,0.3); transition:0.2s; }
+  .chat-send:hover { box-shadow:0 6px 20px rgba(59,130,246,0.5); }
+  .chat-send:disabled { opacity:0.5; cursor:not-allowed; }
+  .chat-send svg { width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:2; }
+
+  .chat-suggestions { max-width:900px; margin:0 auto 12px; display:flex; gap:8px; flex-wrap:wrap; }
+  .suggestion-chip { padding:6px 14px; background:rgba(139,92,246,0.1); border:1px solid rgba(139,92,246,0.3);
+    color:#c4b5fd; border-radius:20px; font-size:12px; cursor:pointer; transition:0.2s; font-family:inherit; }
+  .suggestion-chip:hover { background:rgba(139,92,246,0.2); }
+
+  .typing { display:flex; gap:4px; padding:4px 0; }
+  .typing span { width:6px; height:6px; border-radius:50%; background:var(--text-m); animation:typing 1.4s infinite; }
+  .typing span:nth-child(2) { animation-delay:0.2s; }
+  .typing span:nth-child(3) { animation-delay:0.4s; }
+  @keyframes typing { 0%,60%,100%{opacity:0.3;transform:scale(0.8);} 30%{opacity:1;transform:scale(1);} }
+
+  .empty-chat { text-align:center; padding:60px 20px; color:var(--text-m); }
+  .empty-chat svg { width:64px; height:64px; stroke:var(--purple); fill:none; opacity:0.5; margin-bottom:20px; }
+  .empty-chat h3 { font-size:18px; margin-bottom:8px; color:var(--text); }
+  .empty-chat p { font-size:13px; line-height:1.8; max-width:400px; margin:0 auto; }
+
+  .skel { background:linear-gradient(90deg,var(--card) 0%,var(--card-2) 50%,var(--card) 100%);
+    background-size:200% 100%; animation:shimmer 1.4s infinite; border-radius:8px; }
+  @keyframes shimmer { 0%{background-position:200% 0;} 100%{background-position:-200% 0;} }
+  .skel-block { height:180px; border-radius:16px; }
+
+  @media (max-width:900px) {
+    .cards-grid { grid-template-columns:1fr; }
+    .hero { flex-direction:column; align-items:center; text-align:center; }
+    .chat-body { max-width:90%; }
+  }
+</style>
+</head>
+<body>
+
+<svg style="display:none;">
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7M21 3v6h-6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+  <symbol id="i-lightbulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></symbol>
+  <symbol id="i-trending" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+  <symbol id="i-bar" viewBox="0 0 24 24"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6 9H4a2 2 0 0 1-2-2V5h4"/><path d="M18 9h2a2 2 0 0 0 2-2V5h-4"/><path d="M6 5h12v6a6 6 0 0 1-12 0V5z"/><path d="M12 15v6"/><path d="M8 21h8"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+  <symbol id="i-warning" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></symbol>
+  <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9.5 2A2.5 2.5 0 0 0 7 4.5c0 .3.05.6.15.88A3.5 3.5 0 0 0 4 8.5c0 1.2.6 2.3 1.5 3A3.5 3.5 0 0 0 6 17.5a2.5 2.5 0 0 0 2.5 2.5c.7 0 1.3-.3 1.8-.7.4.5 1 .7 1.7.7s1.3-.2 1.7-.7c.5.4 1.1.7 1.8.7a2.5 2.5 0 0 0 2.5-2.5 3.5 3.5 0 0 0 .5-6 3.5 3.5 0 0 0-1.5-3c.1-.28.15-.58.15-.88A2.5 2.5 0 0 0 14.5 2c-.5 0-1 .15-1.5.4A2.5 2.5 0 0 0 9.5 2z"/><path d="M12 18v-4"/><path d="M12 14l-3-2"/><path d="M12 14l3-2"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></symbol>
+  <symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></symbol>
+</svg>
+
+<div class="top-tabs">
+  <div class="brand-mini">
+    <div class="brand-title">هورنو · مدیر هوشمند</div>
+  </div>
+  <button class="tab-btn active" id="tabDash" onclick="switchTab('dash')">
+    <svg><use href="#i-dashboard"/></svg> داشبورد
+  </button>
+  <button class="tab-btn" id="tabChat" onclick="switchTab('chat')">
+    <svg><use href="#i-chat"/></svg> گفتگو
+  </button>
+</div>
+
+<!-- ═══ Dashboard Page ═══ -->
+<div id="page-dash" class="page active">
+  <div class="dash-wrap">
+    <div class="dash-inner">
+      <div class="header">
+        <div class="header-left">
+          <div class="orb"></div>
+          <div>
+            <h1>تحلیل خودکار</h1>
+            <p>AI کارت‌ها را بر اساس تمام داده‌ها می‌سازد</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <select class="period" id="period">
+            <option value="1">امروز</option>
+            <option value="7" selected>۷ روز</option>
+            <option value="14">۱۴ روز</option>
+            <option value="30">۳۰ روز</option>
+            <option value="90">۹۰ روز</option>
+          </select>
+          <button class="btn btn-pri" id="refreshBtn" onclick="loadDashboard(true)">
+            <svg><use href="#i-refresh"/></svg> تحلیل مجدد
+          </button>
+        </div>
+      </div>
+      <div id="dashRoot"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Chat Page ═══ -->
+<div id="page-chat" class="page">
+  <div class="chat-layout">
+    <div class="chat-main">
+      <div class="chat-scroll" id="chatScroll">
+        <div class="empty-chat" id="chatEmpty">
+          <svg><use href="#i-brain"/></svg>
+          <h3>گفتگو با مدیر هوشمند</h3>
+          <p>هر سوالی درباره سازمان دارید بپرسید. AI کارت‌های بصری هم می‌سازد.</p>
+        </div>
+      </div>
+      <div class="chat-input-wrap">
+        <div class="chat-suggestions" id="chatSuggestions">
+          <button class="suggestion-chip" onclick="quickAsk('وضعیت کلی امروز چطور است؟')">وضعیت امروز</button>
+          <button class="suggestion-chip" onclick="quickAsk('کدام پرسنل بیشترین اضافه‌کاری را داشته؟')">اضافه‌کاری</button>
+          <button class="suggestion-chip" onclick="quickAsk('چه گزارش‌هایی معطل مانده‌اند؟')">گزارش‌های معوق</button>
+          <button class="suggestion-chip" onclick="quickAsk('چه الگوی نگران‌کننده‌ای می‌بینی؟')">الگوهای پنهان</button>
+        </div>
+        <div class="chat-input-inner">
+          <textarea id="chatInput" placeholder="سوال خود را بنویسید... (Enter برای ارسال، Shift+Enter برای خط جدید)" rows="1" onkeydown="chatKeyDown(event)" oninput="autoResize(this)"></textarea>
+          <button class="chat-send" id="chatSendBtn" onclick="sendMessage()">
+            <svg><use href="#i-send"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var TOKEN = <?= JSON.stringify(token) ?>;
+var BASE_URL = "<?= webAppUrl ?>";
+
+var CARD_ICONS = {
+  alert: "i-alert", insight: "i-lightbulb", prediction: "i-trending",
+  correlation: "i-link", anomaly: "i-target", comparison: "i-bar",
+  ranking: "i-trophy", trend: "i-trending", opportunity: "i-check", question: "i-help"
+};
+var CARD_LABELS = {
+  alert: "هشدار", insight: "بینش", prediction: "پیش‌بینی", correlation: "همبستگی",
+  anomaly: "ناهنجاری", comparison: "مقایسه", ranking: "رتبه‌بندی", trend: "روند",
+  opportunity: "فرصت", question: "سؤال"
+};
+
+var chatHistory = [];
+var chatBusy = false;
+
+function api(action, params) {
+  params = params || {};
+  params.action = action;
+  params.t = TOKEN;
+  return fetch(BASE_URL, { method:"POST", body:JSON.stringify(params), cache:"no-store" }).then(function(r){return r.json();});
+}
+function esc(s){return String(s==null?"":s).replace(/[<>&"']/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c];});}
+
+function switchTab(t) {
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('active'); });
+  document.getElementById('page-' + t).classList.add('active');
+  document.getElementById('tab' + (t === 'dash' ? 'Dash' : 'Chat')).classList.add('active');
+  if (t === 'chat') {
+    setTimeout(function() {
+      var el = document.getElementById('chatScroll');
+      el.scrollTop = el.scrollHeight;
+    }, 100);
+  }
+}
+
+/* ═════════════ DASHBOARD ═════════════ */
+function renderDashLoading() {
+  var cards = "";
+  for (var i = 0; i < 6; i++) cards += '<div class="skel skel-block"></div>';
+  return '<div class="hero skel" style="height:180px"></div><div class="cards-grid">' + cards + '</div>';
+}
+function renderDashError(msg) {
+  return '<div class="card" style="padding:60px;text-align:center">' +
+    '<svg style="width:48px;height:48px;stroke:var(--danger);fill:none;margin-bottom:16px;opacity:0.6"><use href="#i-warning"/></svg>' +
+    '<h3 style="margin-bottom:12px">بارگذاری نشد</h3>' +
+    '<p style="color:var(--text-m);font-size:13px;line-height:1.8;margin-bottom:20px">' + esc(msg) + '</p>' +
+    '<button class="btn btn-pri" onclick="loadDashboard(true)"><svg><use href="#i-refresh"/></svg> تلاش دوباره</button></div>';
+}
+function renderHealthRing(score) {
+  var color = score >= 75 ? "var(--success)" : score >= 50 ? "var(--warning)" : "var(--danger)";
+  var circ = 2 * Math.PI * 48;
+  var off = circ - (score / 100) * circ;
+  return '<div class="health-ring">' +
+    '<svg width="120" height="120" viewBox="0 0 120 120">' +
+      '<circle cx="60" cy="60" r="48" fill="none" stroke="var(--border)" stroke-width="8"/>' +
+      '<circle cx="60" cy="60" r="48" fill="none" stroke="' + color + '" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + circ + '" stroke-dashoffset="' + off + '"/>' +
+    '</svg>' +
+    '<div class="health-value"><div class="num" style="color:' + color + '">' + score + '</div><div class="lbl">سلامت کل</div></div></div>';
+}
+function renderCardHtml(card) {
+  var iconId = CARD_ICONS[card.type] || "i-spark";
+  var typeLabel = CARD_LABELS[card.type] || "تحلیل";
+  var confClass = card.confidence >= 80 ? "conf-high" : card.confidence >= 60 ? "conf-medium" : "conf-low";
+  var sourcesHtml = card.sources && card.sources.length ?
+    '<div class="card-sources">' + card.sources.map(function(s){ return '<span class="source-tag">' + esc(s) + '</span>'; }).join('') + '</div>' : '<span></span>';
+  var actionHtml = card.action ? '<div class="card-action"><strong>💡 پیشنهاد</strong>' + esc(card.action) + '</div>' : '';
+  var whyHtml = card.why ? '<div class="card-why"><strong>چرا مهم است:</strong> ' + esc(card.why) + '</div>' : '';
+  return '<div class="card priority-' + card.priority + '">' +
+    '<div class="card-head">' +
+      '<div class="card-icon ' + card.type + '"><svg><use href="#' + iconId + '"/></svg></div>' +
+      '<div style="flex:1"><div class="card-title">' + esc(card.title) + '</div>' +
+        '<div class="card-badges"><span class="badge type">' + typeLabel + '</span>' +
+          '<span class="badge ' + card.priority + '">' + (card.priority === 'high' ? 'اولویت بالا' : card.priority === 'medium' ? 'اولویت متوسط' : 'اطلاعی') + '</span>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="card-content">' + esc(card.content) + '</div>' + whyHtml + actionHtml +
+    '<div class="card-footer">' + sourcesHtml +
+      '<div class="confidence ' + confClass + '"><span class="conf-dot"></span><span>اطمینان ' + card.confidence + '٪</span></div>' +
+    '</div></div>';
+}
+function renderDash(res) {
+  var d = res;
+  var cardCount = (d.cards || []).length;
+  var highCount = (d.cards || []).filter(function(c){ return c.priority === 'high'; }).length;
+  var cardsHtml = cardCount > 0 ? d.cards.map(renderCardHtml).join('') :
+    '<div class="card" style="grid-column:span 2;text-align:center;padding:60px">' +
+      '<svg style="width:48px;height:48px;stroke:var(--text-d);fill:none;margin-bottom:16px"><use href="#i-brain"/></svg>' +
+      '<h3>کارتی تولید نشد</h3><p style="color:var(--text-m)">AI موردی برای نشان دادن پیدا نکرد.</p></div>';
+  return '<div class="hero">' + renderHealthRing(d.healthScore || 0) +
+    '<div class="hero-content">' +
+      '<div class="hero-greeting">' + esc(d.greeting || '') + '</div>' +
+      '<div class="hero-summary">' + esc(d.executiveSummary || '') + '</div>' +
+      '<div class="hero-meta">' +
+        '<span>📅 ' + esc(res.period ? res.period.from + ' تا ' + res.period.to : '') + '</span>' +
+        '<span>🕐 ' + esc(res.generatedAt || '') + '</span>' +
+        '<span>📊 ' + cardCount + ' کارت' + (highCount ? ' · ' + highCount + ' فوری' : '') + '</span>' +
+        (res.cached ? '<span>⚡ از کش</span>' : '') +
+      '</div>' +
+    '</div></div>' +
+    '<div class="cards-grid">' + cardsHtml + '</div>';
+}
+function loadDashboard(force) {
+  var root = document.getElementById('dashRoot');
+  var btn = document.getElementById('refreshBtn');
+  var days = document.getElementById('period').value;
+  root.innerHTML = renderDashLoading();
+  btn.disabled = true;
+  btn.innerHTML = '<svg><use href="#i-refresh"/></svg> در حال تحلیل...';
+  api('aiDashboardDynamic', { days: days, refresh: force })
+    .then(function(res) {
+      btn.disabled = false;
+      btn.innerHTML = '<svg><use href="#i-refresh"/></svg> تحلیل مجدد';
+      if (!res.ok) { root.innerHTML = renderDashError(res.error || 'خطا'); return; }
+      root.innerHTML = renderDash(res.data);
+    })
+    .catch(function(err) {
+      btn.disabled = false;
+      btn.innerHTML = '<svg><use href="#i-refresh"/></svg> تحلیل مجدد';
+      root.innerHTML = renderDashError('خطای ارتباط: ' + err.message);
+    });
+}
+
+/* ═════════════ CHAT ═════════════ */
+function autoResize(ta) {
+  ta.style.height = 'auto';
+  ta.style.height = Math.min(120, ta.scrollHeight) + 'px';
+}
+function chatKeyDown(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+function quickAsk(text) {
+  document.getElementById('chatInput').value = text;
+  sendMessage();
+}
+function formatTime(date, time) {
+  return (date || '') + ' ' + ((time || '').substring(0, 5));
+}
+function renderChatMsg(msg) {
+  var isUser = msg.role === 'user';
+  var body = '';
+  if (isUser) {
+    body = '<div class="chat-bubble">' + esc(msg.text) + '</div>';
+  } else {
+    body = '<div class="chat-bubble">' + esc(msg.text) + '</div>';
+    if (msg.cards && msg.cards.length) {
+      body += '<div class="chat-cards">' + msg.cards.map(renderCardHtml).join('') + '</div>';
+    }
+  }
+  return '<div class="chat-msg ' + (isUser ? 'user' : 'ai') + '">' +
+    '<div class="chat-avatar ' + (isUser ? 'user' : 'ai') + '">' +
+      (isUser ? 'م' : '<svg><use href="#i-brain"/></svg>') +
+    '</div>' +
+    '<div class="chat-body">' + body +
+      (msg.date ? '<div class="chat-time">' + esc(formatTime(msg.date, msg.time)) + '</div>' : '') +
+    '</div></div>';
+}
+function appendChatMsg(msg) {
+  var scroll = document.getElementById('chatScroll');
+  var empty = document.getElementById('chatEmpty');
+  if (empty) empty.style.display = 'none';
+  var wrap = document.createElement('div');
+  wrap.innerHTML = renderChatMsg(msg);
+  scroll.appendChild(wrap.firstElementChild);
+  scroll.scrollTop = scroll.scrollHeight;
+}
+function showTyping() {
+  var scroll = document.getElementById('chatScroll');
+  var el = document.createElement('div');
+  el.id = 'typingIndicator';
+  el.className = 'chat-msg ai';
+  el.innerHTML = '<div class="chat-avatar ai"><svg><use href="#i-brain"/></svg></div>' +
+    '<div class="chat-body"><div class="chat-bubble"><div class="typing"><span></span><span></span><span></span></div></div></div>';
+  scroll.appendChild(el);
+  scroll.scrollTop = scroll.scrollHeight;
+}
+function hideTyping() {
+  var el = document.getElementById('typingIndicator');
+  if (el) el.remove();
+}
+function sendMessage() {
+  if (chatBusy) return;
+  var input = document.getElementById('chatInput');
+  var message = String(input.value || '').trim();
+  if (!message) return;
+
+  chatBusy = true;
+  document.getElementById('chatSendBtn').disabled = true;
+
+  // نمایش پیام کاربر
+  appendChatMsg({
+    role: 'user', text: message,
+    date: new Date().toISOString().substring(0, 10),
+    time: new Date().toTimeString().substring(0, 5)
+  });
+  input.value = '';
+  autoResize(input);
+  showTyping();
+
+  api('aiChatMessage', { message: message })
+    .then(function(res) {
+      hideTyping();
+      chatBusy = false;
+      document.getElementById('chatSendBtn').disabled = false;
+      if (!res.ok) {
+        appendChatMsg({
+          role: 'assistant',
+          text: 'خطا در پاسخ: ' + (res.error || 'نامشخص'),
+          date: '', time: ''
+        });
+        return;
+      }
+      appendChatMsg({
+        role: 'assistant',
+        text: res.data.text,
+        cards: res.data.cards,
+        date: new Date().toISOString().substring(0, 10),
+        time: res.data.generatedAt
+      });
+    })
+    .catch(function(err) {
+      hideTyping();
+      chatBusy = false;
+      document.getElementById('chatSendBtn').disabled = false;
+      appendChatMsg({
+        role: 'assistant',
+        text: 'خطای ارتباط: ' + err.message,
+        date: '', time: ''
+      });
+    });
+}
+function loadChatHistory() {
+  api('aiChatHistory', {}).then(function(res) {
+    if (!res.ok || !res.data) return;
+    var msgs = res.data.messages || [];
+    if (!msgs.length) return;
+    var scroll = document.getElementById('chatScroll');
+    var empty = document.getElementById('chatEmpty');
+    if (empty) empty.style.display = 'none';
+    msgs.forEach(function(m) { appendChatMsg(m); });
+    chatHistory = msgs;
+  }).catch(function() {});
+}
+
+document.getElementById('period').addEventListener('change', function() { loadDashboard(true); });
+
+loadDashboard(false);
+loadChatHistory();
+</script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<style>
+  body{font-family:Tahoma,Arial;direction:rtl;background:#f4f6f8;margin:0;padding:16px;min-height:100vh;display:flex;align-items:center;justify-content:center}
+  .card{background:#fff;border-radius:16px;padding:28px 22px;max-width:400px;width:100%;box-shadow:0 4px 16px rgba(0,0,0,.1);text-align:center}
+  h2{margin:0 0 6px;font-size:20px;color:#2c3e50}
+  .sub{color:#777;font-size:13px;margin-bottom:22px;line-height:1.8}
+  .pin-wrap{direction:ltr;display:flex;justify-content:center;gap:8px;margin:20px 0}
+  .pin-wrap input{width:52px;height:60px;text-align:center;font-size:26px;font-weight:bold;border:2px solid #ddd;border-radius:10px;font-family:inherit;background:#fff;box-sizing:border-box}
+  .pin-wrap input:focus{border-color:#3498db;outline:none}
+  button{width:100%;padding:16px;border:none;border-radius:12px;font-size:17px;font-weight:bold;cursor:pointer;font-family:inherit;background:#3498db;color:#fff;margin-top:8px}
+  button:disabled{opacity:.6;cursor:not-allowed}
+  .err{color:#e74c3c;font-size:13px;margin-top:12px;min-height:18px}
+  .hint{font-size:12px;color:#999;margin-top:16px;line-height:1.8}
+</style>
+</head>
+<body>
+  <div class="card">
+    <h2>سلام، <?= userInfo.name ?></h2>
+    <div class="sub">
+      برای ادامه، رمز چهاررقمی خود را وارد کنید.<br>
+      این کار فقط یک بار روی هر دستگاه لازم است.
+    </div>
+
+    <div class="pin-wrap" id="pinWrap">
+      <input type="tel" maxlength="1" inputmode="numeric" pattern="[0-9]" data-i="0" autofocus>
+      <input type="tel" maxlength="1" inputmode="numeric" pattern="[0-9]" data-i="1">
+      <input type="tel" maxlength="1" inputmode="numeric" pattern="[0-9]" data-i="2">
+      <input type="tel" maxlength="1" inputmode="numeric" pattern="[0-9]" data-i="3">
+    </div>
+
+    <div class="err" id="err"></div>
+    <button id="btn" onclick="submitPin()">ورود</button>
+
+    <div class="hint">
+      رمز را فراموش کرده‌اید؟ با مدیر تماس بگیرید.
+    </div>
+  </div>
+
+<script>
+var TOKEN = <?= JSON.stringify(token) ?>;
+var BASE_URL = '<?= webAppUrl ?>';
+var inputs = document.querySelectorAll('.pin-wrap input');
+inputs.forEach(function(inp, idx){
+  inp.addEventListener('input', function(){
+    this.value = this.value.replace(/[^0-9]/g,'');
+    if(this.value && idx < 3) inputs[idx+1].focus();
+    if(getPin().length === 4) submitPin();
+  });
+  inp.addEventListener('keydown', function(e){
+    if(e.key === 'Backspace' && !this.value && idx > 0){
+      inputs[idx-1].focus();
+    }
+  });
+  inp.addEventListener('paste', function(e){
+    e.preventDefault();
+    var txt = (e.clipboardData || window.clipboardData).getData('text').replace(/[^0-9]/g,'').slice(0,4);
+    for(var i=0;i<txt.length;i++){ inputs[i].value = txt[i]; }
+    if(txt.length === 4) submitPin();
+  });
+});
+
+function getPin(){
+  return Array.from(inputs).map(function(i){ return i.value; }).join('');
+}
+
+function setLoading(on){
+  var btn = document.getElementById('btn');
+  btn.disabled = on;
+  btn.textContent = on ? 'در حال بررسی...' : 'ورود';
+}
+
+function submitPin(){
+  var pin = getPin();
+  var errEl = document.getElementById('err');
+  errEl.textContent = '';
+
+  if(pin.length !== 4){ errEl.textContent = 'رمز باید چهار رقم باشد'; return; }
+
+  setLoading(true);
+  fetch(BASE_URL, {
+    method: 'POST',
+    body: JSON.stringify({action:'verifyPin', t:TOKEN, pin:pin})
+  }).then(function(r){ return r.json(); }).then(function(res){
+    if(!res.ok){
+      setLoading(false);
+      errEl.textContent = res.error || 'خطا در ورود';
+      inputs.forEach(function(i){ i.value = ''; });
+      inputs[0].focus();
+      return;
+    }
+    var devTok = res.data.deviceToken;
+    try{
+      localStorage.setItem('hornu_dt_' + TOKEN, devTok);
+    }catch(e){}
+    // رفرش با پارامتر دستگاه
+    var url = BASE_URL + '?t=' + encodeURIComponent(TOKEN) + '&d=' + encodeURIComponent(devTok);
+    window.location.replace(url);
+  }).catch(function(e){
+    setLoading(false);
+    errEl.textContent = 'ارتباط برقرار نشد';
+  });
+}
+
+// اگه قبلاً روی این مرورگر ثبت شده، خودکار برو به پنل
+(function(){
+  try{
+    var saved = localStorage.getItem('hornu_dt_' + TOKEN);
+    if(saved){
+      var url = BASE_URL + '?t=' + encodeURIComponent(TOKEN) + '&d=' + encodeURIComponent(saved);
+      window.location.replace(url);
+    }
+  }catch(e){}
+})();
+</script>
+</body>
+</html>

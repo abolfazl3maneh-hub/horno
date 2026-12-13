@@ -1,0 +1,27 @@
+{
+  "name": "horno",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "aos": "^2.3.4",
+    "axios": "^1.20.0",
+    "cors": "^2.8.6",
+    "countup.js": "^2.8.0",
+    "dotenv": "^18.0.9",
+    "express": "^5.3.0",
+    "helmet": "^8.3.0",
+    "jspdf": "^4.2.1",
+    "multer": "^2.5.0",
+    "mysql2": "^3.24.6",
+    "node-cron": "^3.0.3",
+    "swiper": "^11.2.10",
+    "xlsx": "^0.18.5"
+  }
+}

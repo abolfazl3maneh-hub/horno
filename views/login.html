@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ورود به سامانه | مهرازی هور نوین یزد</title>
+<link rel="stylesheet" href="/static/libs/aos/aos.css">
+<link href="/fonts/vazirmatn.css" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Vazirmatn',Tahoma,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0a0f1e 0%,#1a1f35 50%,#0f172a 100%);position:relative;overflow:hidden;padding:20px}
+body::before,body::after{content:'';position:fixed;border-radius:50%;filter:blur(100px);pointer-events:none;z-index:0}
+body::before{width:500px;height:500px;background:radial-gradient(circle,rgba(59,130,246,.35),transparent 70%);top:-150px;right:-150px;animation:float1 18s ease-in-out infinite}
+body::after{width:400px;height:400px;background:radial-gradient(circle,rgba(220,38,38,.25),transparent 70%);bottom:-100px;left:-100px;animation:float2 22s ease-in-out infinite}
+@keyframes float1{50%{transform:translate(-80px,80px) scale(1.1)}}
+@keyframes float2{50%{transform:translate(80px,-80px) scale(1.1)}}
+.login-card{position:relative;z-index:1;width:100%;max-width:420px;background:rgba(17,24,39,.55);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:40px 32px;box-shadow:0 25px 50px -12px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.05);text-align:center}
+.logo-icon{width:64px;height:64px;background:linear-gradient(135deg,#1e40af,#0891b2);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:28px;font-weight:900;color:#fff;box-shadow:0 8px 24px rgba(30,64,175,.4)}
+.brand{font-size:12px;color:#60a5fa;font-weight:600;margin-bottom:8px;letter-spacing:1px}
+h1{font-size:22px;font-weight:800;color:#fff;margin-bottom:6px}
+.sub{font-size:13px;color:#94a3b8;margin-bottom:28px}
+.field{margin-bottom:18px;text-align:right}
+.field label{display:block;font-size:13px;color:#cbd5e1;margin-bottom:8px;font-weight:600}
+.field input[type=tel]{width:100%;padding:14px 16px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#fff;font-family:inherit;font-size:16px;text-align:center;direction:ltr;outline:none;transition:border-color .2s}
+.field input[type=tel]:focus{border-color:#3b82f6;background:rgba(0,0,0,.35)}
+.pin-wrap{display:flex;gap:8px;justify-content:center;direction:ltr}
+.pin-wrap input{width:56px;height:64px;text-align:center;font-size:24px;font-weight:700;padding:0;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#fff;font-family:inherit;outline:none;transition:border-color .2s}
+.pin-wrap input:focus{border-color:#3b82f6;background:rgba(0,0,0,.35)}
+.btn{width:100%;padding:16px;border:none;border-radius:10px;background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:8px;transition:transform .2s,box-shadow .2s;box-shadow:0 10px 20px -5px rgba(220,38,38,.4)}
+.btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 15px 25px -5px rgba(220,38,38,.5)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.error{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#fca5a5;padding:12px 14px;border-radius:8px;font-size:13px;margin-bottom:18px;display:none;text-align:center}
+.error.show{display:block}
+.back-link{display:inline-block;margin-top:20px;font-size:13px;color:#94a3b8;text-decoration:none;transition:.2s}
+.back-link:hover{color:#60a5fa}
+</style>
+</head>
+<body>
+<div class="login-card" data-aos="zoom-in" data-aos-duration="700">
+  <div class="logo-icon">H</div>
+  <div class="brand">HORNO · سیستم حضور</div>
+  <h1>ورود به سامانه</h1>
+  <div class="sub">کد پرسنلی و رمز چهاررقمی خود را وارد کنید</div>
+  <div class="error" id="err"></div>
+  <div class="field">
+    <label>کد پرسنلی</label>
+    <input id="code" type="tel" inputmode="numeric" placeholder="مثلاً 1012" maxlength="6">
+  </div>
+  <div class="field">
+    <label style="text-align:center">رمز چهاررقمی</label>
+    <div class="pin-wrap">
+      <input type="tel" maxlength="1" inputmode="numeric" data-i="0" class="pin">
+      <input type="tel" maxlength="1" inputmode="numeric" data-i="1" class="pin">
+      <input type="tel" maxlength="1" inputmode="numeric" data-i="2" class="pin">
+      <input type="tel" maxlength="1" inputmode="numeric" data-i="3" class="pin">
+    </div>
+  </div>
+  <button id="btn" class="btn" onclick="doLogin()">ورود به پنل</button>
+  <a href="/" class="back-link">← بازگشت به صفحه اصلی</a>
+</div>
+<script src="/static/libs/aos/aos.js"></script>
+<script>
+AOS.init({once:true,duration:700});
+var pins=document.querySelectorAll('.pin');
+var codeInput=document.getElementById('code');
+pins.forEach(function(inp,idx){
+  inp.addEventListener('input',function(){
+    this.value=this.value.replace(/[^0-9]/g,'');
+    if(this.value&&idx<3)pins[idx+1].focus();
+    if(getPin().length===4)setTimeout(doLogin,100);
+  });
+  inp.addEventListener('keydown',function(e){
+    if(e.key==='Backspace'&&!this.value&&idx>0){e.preventDefault();pins[idx-1].focus();pins[idx-1].value='';}
+    if(e.key==='Enter'){e.preventDefault();doLogin();}
+  });
+});
+codeInput.addEventListener('input',function(){
+  this.value=this.value.replace(/[^0-9]/g,'');
+});
+codeInput.addEventListener('keydown',function(e){
+  if(e.key==='Enter'){e.preventDefault();pins[0].focus();}
+});
+function getPin(){return Array.from(pins).map(function(i){return i.value}).join('')}
+function showErr(msg){var el=document.getElementById('err');el.textContent=msg;el.classList.add('show')}
+function setBusy(b){var btn=document.getElementById('btn');btn.disabled=b;btn.textContent=b?'در حال ورود...':'ورود به پنل'}
+function doLogin(){
+  var code=codeInput.value.trim();
+  var pin=getPin();
+  if(!code){showErr('کد پرسنلی را وارد کنید');codeInput.focus();return}
+  if(pin.length!==4){showErr('رمز باید چهار رقم باشد');pins[0].focus();return}
+  document.getElementById('err').classList.remove('show');
+  setBusy(true);
+  fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'login',code:code,pin:pin})})
+  .then(function(r){return r.json()})
+  .then(function(res){
+    setBusy(false);
+    if(!res.ok){showErr(res.error||'ورود ناموفق بود');pins.forEach(function(i){i.value=''});pins[0].focus();return}
+    localStorage.setItem('horno_t',res.data.token);
+    localStorage.setItem('horno_d',res.data.deviceToken);
+    window.location.replace('/app');
+  })
+  .catch(function(e){setBusy(false);showErr('خطای ارتباط: '+e.message)});
+}
+</script>
+</body>
+</html>

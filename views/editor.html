@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>Editor</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0a0e1a;color:#fff;font-family:Tahoma;display:flex;height:100vh;overflow:hidden;direction:ltr}
+#sidebar{width:300px;background:#111827;display:flex;flex-direction:column;flex-shrink:0;border-right:1px solid #1f2937}
+#toolbar{padding:8px;display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid #1f2937}
+#toolbar button{padding:6px 10px;border:1px solid #374151;background:#1f2937;color:#e2e8f0;font-size:11px;border-radius:4px;cursor:pointer;font-family:inherit}
+#toolbar button:hover{background:#374151}
+#toolbar button.primary{background:#3b82f6;border-color:#3b82f6;color:#fff;font-weight:700}
+#toolbar button.danger{background:#7f1d1d;border-color:#991b1b;color:#fecaca}
+#files{flex:1;overflow-y:auto;padding:8px}
+#files .f{padding:4px 6px;cursor:pointer;border-radius:3px;font-size:12px;font-family:monospace;direction:ltr;text-align:left;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:2px solid transparent}
+#files .f:hover{background:#1f2937;color:#fff}
+#files .f.active{background:#1e3a8a;color:#93c5fd;border-left-color:#3b82f6}
+#files .f.dir{color:#60a5fa;font-weight:700}
+#main{flex:1;display:flex;flex-direction:column;padding:8px;overflow:hidden}
+#path{padding:6px 10px;background:#1f2937;font-family:monospace;direction:ltr;font-size:12px;margin-bottom:8px;border-radius:4px;min-height:28px}
+#ta{flex:1;background:#0a0e1a;color:#e2e8f0;font-family:monospace;font-size:13px;border:1px solid #374151;padding:12px;resize:none;direction:ltr;text-align:left;outline:none;border-radius:4px;line-height:1.5}
+#status{padding:6px 10px;background:#1f2937;margin-top:8px;font-size:12px;min-height:24px;border-radius:4px;font-family:monospace}
+#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);align-items:center;justify-content:center;z-index:100}
+#modal .box{background:#111827;padding:24px;border-radius:8px;min-width:400px;border:1px solid #1f2937}
+#modal .box h3{margin-bottom:14px;font-size:14px}
+#modal .box input{width:100%;padding:10px;background:#0a0e1a;color:#fff;border:1px solid #374151;border-radius:4px;font-family:monospace;direction:ltr;font-size:13px;outline:none}
+#modal .box input:focus{border-color:#3b82f6}
+#modal .actions{margin-top:14px;display:flex;gap:8px;justify-content:flex-end}
+#modal .actions button{padding:8px 16px;background:#374151;border:none;border-radius:4px;color:#fff;cursor:pointer;font-family:inherit;font-size:12px}
+#modal .actions button.ok{background:#3b82f6}
+</style>
+</head>
+<body>
+<div id="sidebar">
+  <div id="toolbar">
+    <button onclick="newFile()">+ File</button>
+    <button onclick="newFolder()">+ Dir</button>
+    <button class="danger" onclick="delFile()">Delete</button>
+    <button onclick="renFile()">Rename</button>
+    <button class="primary" onclick="save()">SAVE</button>
+    <button onclick="restart()">Restart</button>
+  </div>
+  <div id="files"></div>
+</div>
+<div id="main">
+  <div id="path">No file open</div>
+  <textarea id="ta" spellcheck="false" placeholder="Click a file on the left..."></textarea>
+  <div id="status">Ready</div>
+</div>
+<div id="modal"><div class="box">
+  <h3 id="mtitle">Title</h3>
+  <input id="minput" type="text">
+  <div class="actions">
+    <button onclick="closeModal()">Cancel</button>
+    <button class="ok" onclick="okModal()">OK</button>
+  </div>
+</div></div>
+<script>
+var currentPath = null;
+var modalAction = null;
+
+function log(msg, type){
+  var s = document.getElementById('status');
+  s.textContent = msg;
+  s.style.color = type === 'err' ? '#ef4444' : type === 'ok' ? '#10b981' : '#94a3b8';
+  console.log('[EDITOR]', msg);
+}
+
+function loadFiles(){
+  fetch('/editor/files').then(function(r){return r.json();}).then(function(d){
+    if(!d.ok) return log('Load failed', 'err');
+    var el = document.getElementById('files');
+    el.innerHTML = '';
+    d.files.forEach(function(f){
+      var div = document.createElement('div');
+      div.className = 'f' + (f.t === 'd' ? ' dir' : '');
+      if(f.p === currentPath) div.classList.add('active');
+      div.textContent = (f.t === 'd' ? '[D] ' : '') + f.p;
+      if(f.t === 'f') div.onclick = function(){ openFile(f.p); };
+      el.appendChild(div);
+    });
+  }).catch(function(e){ log('Load error: ' + e.message, 'err'); });
+}
+
+function openFile(p){
+  fetch('/editor/file?path=' + encodeURIComponent(p)).then(function(r){return r.json();}).then(function(d){
+    if(!d.ok) return log('Open failed: ' + d.error, 'err');
+    currentPath = p;
+    document.getElementById('path').textContent = p;
+    document.getElementById('ta').value = d.content;
+    log('Opened: ' + d.content.length + ' chars');
+    loadFiles();
+  }).catch(function(e){ log('Open error: ' + e.message, 'err'); });
+}
+
+function save(){
+  if(!currentPath) return log('No file open - click a file first', 'err');
+  var content = document.getElementById('ta').value;
+  log('Saving ' + content.length + ' chars to ' + currentPath + '...');
+  fetch('/editor/file', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({path: currentPath, content: content})
+  }).then(function(r){return r.json();}).then(function(d){
+    if(d.ok){
+      log('SAVED: ' + content.length + ' chars', 'ok');
+      alert('Saved! ' + content.length + ' chars');
+    } else {
+      log('Save failed: ' + d.error, 'err');
+      alert('Error: ' + d.error);
+    }
+  }).catch(function(e){
+    log('Save error: ' + e.message, 'err');
+    alert('Error: ' + e.message);
+  });
+}
+
+function newFile(){
+  showModal('New file path (e.g. src/test.js)', 'src/', function(val){
+    if(!val) return;
+    fetch('/editor/new', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({path: val, content: ''})
+    }).then(function(r){return r.json();}).then(function(d){
+      if(d.ok){
+        currentPath = val;
+        document.getElementById('path').textContent = val;
+        document.getElementById('ta').value = '';
+        log('Created: ' + val, 'ok');
+        loadFiles();
+      } else log('Create failed: ' + d.error, 'err');
+    });
+  });
+}
+
+function newFolder(){
+  showModal('New folder path (e.g. src/test)', 'src/', function(val){
+    if(!val) return;
+    fetch('/editor/mkdir', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({path: val})
+    }).then(function(r){return r.json();}).then(function(d){
+      if(d.ok){ log('Folder created', 'ok'); loadFiles(); }
+      else log('Folder failed: ' + d.error, 'err');
+    });
+  });
+}
+
+function renFile(){
+  if(!currentPath) return log('No file open', 'err');
+  showModal('New path', currentPath, function(val){
+    if(!val || val === currentPath) return;
+    fetch('/editor/rename', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({from: currentPath, to: val})
+    }).then(function(r){return r.json();}).then(function(d){
+      if(d.ok){
+        currentPath = val;
+        document.getElementById('path').textContent = val;
+        log('Renamed to ' + val, 'ok');
+        loadFiles();
+      } else log('Rename failed: ' + d.error, 'err');
+    });
+  });
+}
+
+function delFile(){
+  if(!currentPath) return log('No file open', 'err');
+  if(!confirm('Delete ' + currentPath + '?')) return;
+  fetch('/editor/delete', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({path: currentPath})
+  }).then(function(r){return r.json();}).then(function(d){
+    if(d.ok){
+      currentPath = null;
+      document.getElementById('path').textContent = 'No file open';
+      document.getElementById('ta').value = '';
+      log('Deleted', 'ok');
+      loadFiles();
+    } else log('Delete failed: ' + d.error, 'err');
+  });
+}
+
+function restart(){
+  if(!confirm('Restart PM2 server?')) return;
+  log('Restarting...');
+  fetch('/editor/restart', {method: 'POST'}).then(function(r){return r.json();}).then(function(){
+    var tries = 0;
+    var iv = setInterval(function(){
+      tries++;
+      fetch('/health').then(function(r){
+        if(r.ok){ clearInterval(iv); log('Restarted successfully!', 'ok'); }
+      }).catch(function(){});
+      if(tries > 30){ clearInterval(iv); log('Restart timeout', 'err'); }
+    }, 1000);
+  });
+}
+
+function showModal(title, def, cb){
+  document.getElementById('mtitle').textContent = title;
+  document.getElementById('minput').value = def;
+  document.getElementById('modal').style.display = 'flex';
+  modalAction = cb;
+  setTimeout(function(){ document.getElementById('minput').focus(); }, 100);
+}
+
+function closeModal(){
+  document.getElementById('modal').style.display = 'none';
+  modalAction = null;
+}
+
+function okModal(){
+  var v = document.getElementById('minput').value.trim();
+  var a = modalAction;
+  closeModal();
+  if(a) a(v);
+}
+
+document.getElementById('minput').addEventListener('keydown', function(e){
+  if(e.key === 'Enter') okModal();
+  if(e.key === 'Escape') closeModal();
+});
+
+document.addEventListener('keydown', function(e){
+  if((e.ctrlKey || e.metaKey) && e.key === 's'){
+    e.preventDefault();
+    save();
+  }
+});
+
+loadFiles();
+</script>
+</body>
+</html>

@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<style>
+body{font-family:Tahoma,Arial;direction:rtl;background:#f4f6f8;margin:0;padding:16px}
+.card{background:#fff;border-radius:14px;padding:18px;margin-bottom:14px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+h2{margin:0 0 10px;font-size:18px}
+.stats{display:flex;flex-wrap:wrap;gap:10px}
+.stat{flex:1;min-width:100px;background:#eef4ff;border-radius:10px;padding:12px;text-align:center}
+.stat b{display:block;font-size:22px;color:#2c3e50}
+.stat span{font-size:12px;color:#777}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 4px;text-align:right;border-bottom:1px solid #eee}
+.btn{padding:6px 10px;border:none;border-radius:8px;font-size:12px;cursor:pointer;font-family:inherit}
+.b-blue{background:#3498db;color:#fff}
+.b-purple{background:#9b59b6;color:#fff}
+.b-green{background:#2ecc71;color:#fff}
+.b-big{background:#3498db;color:#fff;width:100%;padding:14px;font-size:15px;font-weight:bold;margin-top:10px;cursor:pointer;border:none;border-radius:10px;font-family:inherit}
+.bdg{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px}
+.bdg-a{background:#eafaf1;color:#27ae60}
+.bdg-i{background:#f4f4f4;color:#999}
+.bdg-w{background:#fff4e0;color:#e67e22}
+input,select{width:100%;box-sizing:border-box;padding:10px;margin-top:6px;border:1px solid #ddd;border-radius:8px;font-family:inherit}
+.loading{text-align:center;padding:40px;color:#999}
+.hidden{display:none!important}
+.tabbar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tabbtn{flex:1;min-width:110px;padding:10px;border:none;border-radius:10px;background:#eee;font-weight:bold;cursor:pointer;font-family:inherit;font-size:13px}
+.tabbtn.active{background:#2c3e50;color:#fff}
+.mbg{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:20px;z-index:999}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(20px);background:#2c3e50;color:#fff;padding:14px 22px;border-radius:10px;font-family:inherit;font-size:14px;z-index:99999;box-shadow:0 4px 12px rgba(0,0,0,.3);opacity:0;transition:all .3s;max-width:85%;text-align:center;line-height:1.6;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{background:#e74c3c}
+.readOnlyBadge{background:#e0e7ff;color:#3730a3;padding:4px 10px;border-radius:20px;font-size:11px;display:inline-block;margin-right:6px}
+</style>
+<!-- lazy: exceljs -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+<style>.nastaliq{font-family:'Noto Nastaliq Urdu',Tahoma,serif;font-weight:700}</style>
+</head>
+<body>
+<div id="loading" class="loading">در حال بارگذاری...</div>
+
+<div id="app" class="hidden">
+  <div class="nastaliq" style="text-align:center;font-size:20px;color:#1e40af;margin:16px 0 24px 0;line-height:2.2">
+    شرکت معماری ساختانی تاسیساتی<br>
+    <span style="font-size:26px">مهرازی هور نوین یزد</span>
+  </div>
+
+  <div class="card">
+    <h2>پنل ناظر — <?= userInfo.name ?> <span class="readOnlyBadge">👁 فقط خواندنی</span></h2>
+    <div class="stats" id="statsArea"></div>
+  </div>
+
+  <div class="tabbar">
+    <button class="tabbtn active" data-action="tab" data-tab="today">امروز</button>
+    <button class="tabbtn" data-action="tab" data-tab="chillers">چیلرها</button>
+    <button class="tabbtn" data-action="tab" data-tab="reports">گزارش ماهانه</button>
+  </div>
+
+  <div id="panel-today" class="card">
+    <h2>تردد امروز</h2>
+    <table><thead><tr><th>نام</th><th>پروژه</th><th>ورود</th><th>خروج</th><th>وضعیت</th></tr></thead>
+      <tbody id="todayBody"></tbody></table>
+  </div>
+
+  <div id="panel-chillers" class="card hidden">
+    <h2>بازدیدهای چیلر</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+      <div style="flex:1;min-width:150px">
+        <label style="font-size:12px">ساختمان</label>
+        <select id="chFilterBuilding" onchange="loadChillerLogs()">
+          <option value="">همه</option>
+          <option value="افشاریان">افشاریان</option>
+          <option value="سلطانی">سلطانی</option>
+          <option value="سایت سردار سلیمانی">سایت سردار سلیمانی</option>
+          <option value="بیمارستان شاه ولی">بیمارستان شاه ولی</option>
+        </select>
+      </div>
+      <div style="flex:1;min-width:150px">
+        <label style="font-size:12px">تاریخ (شمسی)</label>
+        <input id="chFilterDate" type="text" placeholder="1405/07/10" onchange="loadChillerLogs()">
+      </div>
+    </div>
+    <button class="b-big" data-action="export-chiller">📊 خروجی اکسل این روز</button>
+    <div id="chLogsResult" style="margin-top:16px"></div>
+  </div>
+
+  <div id="panel-reports" class="card hidden">
+    <h2>گزارش ماهانه</h2>
+    <label>پرسنل</label>
+    <select id="repPersonnel"></select>
+    <label>ماه</label>
+    <select id="repMonth">
+      <option value="1">فروردین</option><option value="2">اردیبهشت</option><option value="3">خرداد</option>
+      <option value="4">تیر</option><option value="5">مرداد</option><option value="6">شهریور</option>
+      <option value="7">مهر</option><option value="8">آبان</option><option value="9">آذر</option>
+      <option value="10">دی</option><option value="11">بهمن</option><option value="12">اسفند</option>
+    </select>
+    <label>سال</label>
+    <select id="repYear"></select>
+    <button class="b-big" data-action="gen-report">نمایش گزارش</button>
+    <div id="repResult" style="margin-top:20px"></div>
+  </div>
+</div>
+
+<div id="dayModal" class="hidden mbg">
+  <div class="card" style="max-width:650px;width:100%;margin:0;max-height:90vh;overflow-y:auto">
+    <h2 id="dayModalTitle">گزارش روزانه</h2>
+    <div id="dayModalSub" style="font-size:13px;color:#555;margin-bottom:12px"></div>
+    <div id="dayModalBody"></div>
+    <div style="margin-top:16px">
+      <button class="btn" style="width:100%;padding:12px;font-size:14px;background:#eee" data-action="close-day-modal">بستن</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var TOKEN = <?= JSON.stringify(token) ?>;
+var BASE_URL = 'https://script.google.com/macros/s/AKfycbxl0cwAAE9bfpgHqL8o8CeM0NRqME2JylKSRMyw1qPm1ivcr23RtXE4iKHBJyXyifk6/exec';
+var dashboardData = null;
+var lastPersonnelList = [];
+var lastUserByCode = {};
+
+function api(action, params){
+  params = params || {};
+  params.action = action;
+  params.t = TOKEN;
+  params._ = Date.now();
+  return fetch(BASE_URL, {method:'POST', body:JSON.stringify(params), cache:'no-store'}).then(function(r){ return r.json(); });
+}
+function esc(s){ return String(s==null?'':s).replace(/[<>&]/g, function(c){ return {'<':'&lt;','>':'&gt;','&':'&amp;'}[c]; }); }
+function stat(v,l){ return '<div class="stat"><b>'+v+'</b><span>'+l+'</span></div>'; }
+function badge(s){
+  if(s === 'خارج از محدوده') return '<span class="bdg bdg-w">خارج از محدوده</span>';
+  if(s === 'تایید‌شده') return '<span class="bdg bdg-a">تایید‌شده</span>';
+  return '<span class="bdg bdg-i">'+esc(s)+'</span>';
+}
+function toast(msg, type){
+  var el = document.getElementById('toastBox');
+  if(!el){ el = document.createElement('div'); el.id='toastBox'; el.className='toast'; document.body.appendChild(el); }
+  el.className = 'toast ' + (type||'');
+  el.textContent = msg;
+  setTimeout(function(){ el.classList.add('show'); }, 10);
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 3500);
+}
+
+document.addEventListener('click', function(e){
+  var t = e.target;
+  if(!t || !t.dataset) return;
+  var a = t.dataset.action;
+  if(!a) return;
+  if(a === 'tab') showTab(t.dataset.tab);
+  else if(a === 'day-reports') openDayReports(t.dataset.code, t.dataset.name, t.dataset.date);
+  else if(a === 'close-day-modal') document.getElementById('dayModal').classList.add('hidden');
+  else if(a === 'gen-report') doGenReport();
+  else if(a === 'export-chiller') doExportChillersExcel();
+});
+
+function showLoadError(msg){
+  var el = document.getElementById('loading');
+  el.classList.remove('hidden');
+  el.textContent = 'خطا: ' + msg;
+}
+
+function refresh(){
+  api('dashboard').then(function(res){
+    if(!res.ok){ showLoadError(res.error || 'نامعلوم'); return; }
+    onData(res.data);
+  }).catch(function(e){ showLoadError('ارتباط برقرار نشد: ' + e.message); });
+}
+
+function onData(d){
+  if(!d){ showLoadError('پاسخ خالی'); return; }
+  document.getElementById('loading').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  dashboardData = d;
+
+  document.getElementById('statsArea').innerHTML =
+    stat(d.presentCount, 'حاضر امروز') +
+    stat(d.activePersonnelCount, 'نیروی فعال') +
+    stat(d.outOfRangeCount, 'خارج از محدوده') +
+    stat((d.pendingReports||[]).length, 'گزارش در انتظار');
+
+  var tb = document.getElementById('todayBody');
+  tb.innerHTML = '';
+  (d.todayRecords||[]).forEach(function(r){
+    var dayBtn = '<button class="btn b-purple" data-action="day-reports" data-code="'+esc(r.code)+'" data-name="'+esc(r.name)+'" data-date="'+esc(r.dateIso)+'">📋 گزارش‌ها</button>';
+    tb.innerHTML += '<tr><td>'+esc(r.name)+'</td><td>'+esc(r.project)+'</td><td>'+esc(r.inTime)+'</td><td>'+esc(r.outTime||'-')+'</td><td>'+badge(r.status)+' '+dayBtn+'</td></tr>';
+  });
+
+  var userByCode = {};
+  (d.allUsers||[]).forEach(function(u){ userByCode[String(u.code)] = u; });
+  lastPersonnelList = d.allPersonnel || [];
+  lastUserByCode = userByCode;
+}
+
+function showTab(n){
+  ['today','chillers','reports'].forEach(function(t){
+    var p = document.getElementById('panel-'+t);
+    if(p) p.classList.toggle('hidden', t !== n);
+  });
+  var btns = document.querySelectorAll('.tabbtn');
+  for(var i=0;i<btns.length;i++) btns[i].classList.toggle('active', btns[i].dataset.tab === n);
+  if(n === 'chillers') initChillersTab();
+  if(n === 'reports') initReportsTab();
+}
+
+function openDayReports(code, name, dateIso){
+  document.getElementById('dayModalTitle').textContent = 'گزارش روزانه — ' + name;
+  document.getElementById('dayModalSub').textContent = 'در حال بارگذاری...';
+  document.getElementById('dayModalBody').innerHTML = '';
+  document.getElementById('dayModal').classList.remove('hidden');
+  api('dayReports', { code: code, dateIso: dateIso }).then(function(res){
+    if(!res.ok){ document.getElementById('dayModalSub').textContent = 'خطا: ' + res.error; return; }
+    var data = res.data || {};
+    var activities = data.activities || [];
+    var sub = '';
+    if(data.dateJalali) sub += '📅 ' + data.dateJalali;
+    if(data.inTime) sub += ' | ⏰ ورود: ' + data.inTime;
+    if(data.outTime) sub += ' — خروج: ' + data.outTime;
+    if(data.projectName) sub += ' | 🏗 ' + data.projectName;
+    sub += '<br>تعداد فعالیت‌ها: ' + activities.length;
+    document.getElementById('dayModalSub').innerHTML = sub;
+
+    var html = '';
+    if(activities.length === 0){
+      html = '<div style="padding:20px;text-align:center;color:#999">گزارشی برای این روز ثبت نشده</div>';
+    } else {
+      activities.forEach(function(r, idx){
+        var st = r.status === 'تایید‌شده' ? 'bdg-a' : (r.status === 'رد‌شده' ? 'bdg-w' : 'bdg-i');
+        html += '<div style="border:1px solid #eee;border-radius:8px;padding:10px;margin-bottom:8px">';
+        html += '<div style="display:flex;justify-content:space-between;align-items:center"><b>' + (idx+1) + '. ' + esc(r.activity) + '</b>';
+        html += '<span class="bdg ' + st + '">' + esc(r.status) + '</span></div>';
+        if(r.duration) html += '<div style="font-size:12px;color:#666;margin-top:4px">⏱ ' + esc(r.duration) + ' دقیقه</div>';
+        if(r.materials) html += '<div style="font-size:12px;color:#666;margin-top:4px">🔧 ' + esc(r.materials) + '</div>';
+        if(r.issues) html += '<div style="font-size:12px;color:#666;margin-top:4px">⚠️ ' + esc(r.issues) + '</div>';
+        html += '</div>';
+      });
+    }
+    document.getElementById('dayModalBody').innerHTML = html;
+  }).catch(function(e){ document.getElementById('dayModalSub').textContent = 'خطا: ' + e.message; });
+}
+
+function initChillersTab(){
+  var today = toJalaliClient(new Date());
+  var dEl = document.getElementById('chFilterDate');
+  if(!dEl.value) dEl.value = today;
+  loadChillerLogs();
+}
+
+function loadChillerLogs(){
+  var b = document.getElementById('chFilterBuilding').value;
+  var d = document.getElementById('chFilterDate').value;
+  var el = document.getElementById('chLogsResult');
+  el.innerHTML = '<div style="text-align:center;padding:20px;color:#999">در حال بارگذاری...</div>';
+  api('getChillerLogs', { building: b, dateJalali: d }).then(function(res){
+    if(!res.ok){ el.innerHTML = '<div style="color:#e74c3c">خطا: ' + esc(res.error) + '</div>'; return; }
+    var logs = res.data || [];
+    if(logs.length === 0){
+      el.innerHTML = '<div style="text-align:center;padding:20px;color:#999">بازدیدی ثبت نشده</div>';
+      return;
+    }
+    var html = '<div style="margin-bottom:10px;font-size:14px">تعداد بازدید: <b>' + logs.length + '</b></div>';
+    logs.forEach(function(log){
+      html += '<div style="border:1px solid #eee;border-radius:10px;padding:12px;margin-bottom:10px">';
+      html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">';
+      html += '<b style="color:#1e40af">' + esc(log.chillerName) + '</b>';
+      html += '<span style="font-size:12px;color:#666">ساعت ' + esc(log.hour) + ' | ' + esc(log.operator) + '</span>';
+      html += '</div><div style="font-size:12px;color:#555;line-height:2">';
+      log.fields.forEach(function(f){ if(f.value) html += '<div><b>' + esc(f.label) + ':</b> ' + esc(f.value) + '</div>'; });
+      if(log.notes) html += '<div style="margin-top:6px;color:#e67e22"><b>ملاحظات:</b> ' + esc(log.notes) + '</div>';
+      html += '</div></div>';
+    });
+    el.innerHTML = html;
+  }).catch(function(e){ el.innerHTML = '<div style="color:#e74c3c">خطا: ' + esc(e.message) + '</div>'; });
+}
+
+function doExportChillersExcel(){
+  var d = document.getElementById('chFilterDate').value;
+  if(!d){ toast('تاریخ انتخاب نشده', 'err'); return; }
+  toast('در حال آماده‌سازی...');
+  api('getChillerLogsForExcel', { dateJalali: d }).then(function(res){
+    if(!res.ok){ toast('خطا: ' + res.error, 'err'); return; }
+    buildChillersExcel(res.data || {}, d);
+  }).catch(function(e){ toast('خطا: ' + e.message, 'err'); });
+}
+
+function buildChillersExcel(data, label){
+  var wb = new ExcelJS.Workbook();
+  wb.creator = 'حضور هورنو (ناظر)';
+  var C_DARK = 'FF1E40AF', C_LIGHT = 'FFEEF1F5', C_HEAD = 'FF2C3E50';
+  var absLogs = data.abs || [], compLogs = data.comp || [];
+
+  function border(ws, row, col, count){
+    for(var c=col; c<col+count; c++){
+      ws.getCell(row,c).border = {
+        top:{style:'thin',color:{argb:'FFCCCCCC'}}, left:{style:'thin',color:{argb:'FFCCCCCC'}},
+        bottom:{style:'thin',color:{argb:'FFCCCCCC'}}, right:{style:'thin',color:{argb:'FFCCCCCC'}}
+      };
+    }
+  }
+
+  var wsSum = wb.addWorksheet('خلاصه', {views:[{rightToLeft:true}]});
+  wsSum.columns = [{width:6},{width:20},{width:14},{width:14},{width:14}];
+  wsSum.mergeCells('A1:E1');
+  wsSum.getCell('A1').value = 'خلاصه بازدیدهای چیلر — ' + label;
+  wsSum.getCell('A1').font = {name:'B Nazanin', size:16, bold:true, color:{argb:C_DARK}};
+  wsSum.getCell('A1').alignment = {horizontal:'center'};
+  wsSum.getRow(1).height = 32;
+  wsSum.getRow(4).values = ['ردیف','چیلر','تعداد','نوع','ساختمان'];
+  wsSum.getRow(4).eachCell(function(cell){
+    cell.font = {name:'B Nazanin', size:11, bold:true, color:{argb:'FFFFFFFF'}};
+    cell.fill = {type:'pattern', pattern:'solid', fgColor:{argb:C_HEAD}};
+    cell.alignment = {horizontal:'center', vertical:'middle'};
+  });
+
+  var grouped = {}, order = [];
+  absLogs.concat(compLogs).forEach(function(log){
+    if(!grouped[log.chillerCode]){
+      grouped[log.chillerCode] = { name: log.chillerName, building: log.building, type: log.type, count: 0 };
+      order.push(log.chillerCode);
+    }
+    grouped[log.chillerCode].count++;
+  });
+  order.forEach(function(code, i){
+    var g = grouped[code];
+    var row = wsSum.getRow(i+5);
+    row.values = [i+1, g.name, g.count, g.type, g.building];
+    row.eachCell(function(cell){
+      cell.font = {name:'B Nazanin', size:11};
+      cell.alignment = {horizontal:'center', vertical:'middle'};
+      border(wsSum, i+5, 1, 5);
+      if(i % 2 === 1) cell.fill = {type:'pattern', pattern:'solid', fgColor:{argb:C_LIGHT}};
+    });
+  });
+
+  var allLogs = {};
+  absLogs.forEach(function(log){
+    if(!allLogs[log.chillerCode]) allLogs[log.chillerCode] = { name: log.chillerName, type: 'جذبی', logs: [] };
+    allLogs[log.chillerCode].logs.push(log);
+  });
+  compLogs.forEach(function(log){
+    if(!allLogs[log.chillerCode]) allLogs[log.chillerCode] = { name: log.chillerName, type: 'تراکمی', logs: [] };
+    allLogs[log.chillerCode].logs.push(log);
+  });
+
+  Object.keys(allLogs).forEach(function(code){
+    var info = allLogs[code];
+    info.logs.sort(function(a,b){ return parseInt(a.hour)-parseInt(b.hour); });
+    var ws = wb.addWorksheet(code.substring(0,28), {views:[{rightToLeft:true}]});
+    ws.mergeCells('A1:F1');
+    ws.getCell('A1').value = info.name + ' (' + info.type + ')';
+    ws.getCell('A1').font = {name:'B Nazanin', size:16, bold:true, color:{argb:C_DARK}};
+    ws.getCell('A1').alignment = {horizontal:'center'};
+
+    var fieldKeys, fieldLabels;
+    if(info.type === 'جذبی'){
+      fieldKeys = ['therm','airtemp','hardness','chwIn','chwOut','twIn','twOut','hg','lg','sol','dist','cond','coil','valve','lith','flameTemp','flame','perf','pressure'];
+      fieldLabels = ['ترموستات','هوای بیرون','سختی آب','چیلر ورودی','چیلر خروجی','برج ورودی','برج خروجی','HIGH GEN','LOW GEN','سلوشن','آب مقطر','کندانس','کویل','ولو','لیتیوم','خروجی احتراق','شعله','عملکرد','فشار آب'];
+    } else {
+      fieldKeys = ['evapIn','evapOut','condIn','condOut'];
+      fieldLabels = ['اواپراتور ورودی','اواپراتور خروجی','کندانسور ورودی','کندانسور خروجی'];
+      for(var k=1;k<=4;k++){
+        fieldKeys.push('c'+k+'_oil','c'+k+'_suction','c'+k+'_discharge','c'+k+'_amp','c'+k+'_oilLevel','c'+k+'_humidity');
+        fieldLabels.push('ک'+k+' روغن','ک'+k+' مکش','ک'+k+' دهش','ک'+k+' آمپر','ک'+k+' سطح روغن','ک'+k+' رطوبت');
+      }
+    }
+    ws.columns = [{width:10}].concat(fieldLabels.map(function(){ return {width:12}; })).concat([{width:20}]);
+    ws.getRow(4).values = ['ساعت'].concat(fieldLabels).concat(['ملاحظات']);
+    ws.getRow(4).eachCell(function(cell){
+      cell.font = {name:'B Nazanin', size:10, bold:true, color:{argb:'FFFFFFFF'}};
+      cell.fill = {type:'pattern', pattern:'solid', fgColor:{argb:C_HEAD}};
+      cell.alignment = {horizontal:'center', vertical:'middle', wrapText:true};
+    });
+    info.logs.forEach(function(log, i){
+      var vals = [log.hour];
+      fieldKeys.forEach(function(k){ vals.push(log.fields[k] || ''); });
+      vals.push(log.notes || '');
+      ws.getRow(i+5).values = vals;
+      ws.getRow(i+5).eachCell(function(cell){
+        cell.font = {name:'B Nazanin', size:10};
+        cell.alignment = {horizontal:'center', vertical:'middle'};
+        if(i % 2 === 1) cell.fill = {type:'pattern', pattern:'solid', fgColor:{argb:C_LIGHT}};
+      });
+    });
+  });
+
+  wb.xlsx.writeBuffer().then(function(buf){
+    var blob = new Blob([buf], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'چیلر-' + label.replace(/\//g,'-') + '.xlsx';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast('✅ اکسل آماده شد', 'ok');
+  });
+}
+
+function initReportsTab(){
+  var ps = document.getElementById('repPersonnel');
+  if(ps.options.length === 0){
+    var opts = '<option value="">-- انتخاب کنید --</option>';
+    lastPersonnelList.forEach(function(p){
+      opts += '<option value="' + p['کد_پرسنلی'] + '">' + esc(p['نام']) + ' (' + p['کد_پرسنلی'] + ')</option>';
+    });
+    ps.innerHTML = opts;
+  }
+  var ys = document.getElementById('repYear');
+  if(ys.options.length === 0){
+    var jNow = toJalaliClient(new Date()).split('/')[0];
+    var optsY = '';
+    for(var i=0; i<5; i++) optsY += '<option value="' + (jNow - i) + '">' + (jNow - i) + '</option>';
+    ys.innerHTML = optsY;
+  }
+}
+
+function doGenReport(){
+  var code = document.getElementById('repPersonnel').value;
+  var jm = document.getElementById('repMonth').value;
+  var jy = document.getElementById('repYear').value;
+  if(!code){ toast('پرسنل انتخاب نشده', 'err'); return; }
+  
+  var u = lastUserByCode[String(code)];
+  var role = u ? String(u.role||'').trim() : '';
+  var isChiller = (role === 'اپراتور چیلر');
+  
+  var el = document.getElementById('repResult');
+  el.innerHTML = '<div style="text-align:center;padding:20px;color:#999">در حال بارگذاری...</div>';
+  
+  if(isChiller){
+    api('chillerOperatorMonth', { code: code, jYear: jy, jMonth: jm }).then(function(res){
+      if(!res.ok){ el.innerHTML = '<div style="color:#e74c3c">خطا: ' + esc(res.error) + '</div>'; return; }
+      var list = res.data || [];
+      if(list.length === 0){
+        el.innerHTML = '<div style="text-align:center;padding:20px;color:#999">❄️ بازدیدی در این ماه ثبت نشده</div>';
+        return;
+      }
+      
+      var grouped = {}, order = [];
+      list.forEach(function(l){
+        if(!grouped[l.dateJalali]){ grouped[l.dateJalali] = []; order.push(l.dateJalali); }
+        grouped[l.dateJalali].push(l);
+      });
+      order.sort();
+      
+      var html = '<div style="margin-bottom:12px;font-size:14px;background:#eef4ff;padding:10px;border-radius:10px">' +
+                 '❄️ <b>گزارش ماهانه چیلر</b> — ' + list.length + ' بازدید در ' + order.length + ' روز</div>';
+      
+      order.forEach(function(dateJ){
+        var items = grouped[dateJ];
+        html += '<div style="border:1px solid #ddd;border-radius:10px;padding:10px;margin-bottom:10px;background:#f8fafc">';
+        html += '<div style="font-weight:bold;color:#1e40af;font-size:13px;margin-bottom:8px">📅 ' + esc(dateJ) + ' — ' + items.length + ' بازدید</div>';
+        items.forEach(function(it){
+          var icon = (it.type === 'جذبی') ? '💧' : '🌀';
+          html += '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:5px 0;border-bottom:1px solid #eee">';
+          html += '<span>' + icon + ' <b>' + esc(it.chillerName) + '</b> <span style="color:#888">(' + esc(it.type) + ' — ' + esc(it.building) + ')</span></span>';
+          html += '<span style="color:#666">⏰ ساعت ' + esc(it.hour) + '</span>';
+          html += '</div>';
+          if(it.notes){
+            html += '<div style="font-size:11px;color:#e67e22;padding-right:16px;margin-top:3px">📝 ' + esc(it.notes) + '</div>';
+          }
+        });
+        html += '</div>';
+      });
+      el.innerHTML = html;
+    }).catch(function(e){ el.innerHTML = '<div style="color:#e74c3c">خطا: ' + esc(e.message) + '</div>'; });
+  } else {
+    api('monthlyReports', { code: code, jMonth: jm, jYear: jy }).then(function(res){
+      if(!res.ok){ el.innerHTML = '<div style="color:#e74c3c">خطا: ' + esc(res.error) + '</div>'; return; }
+      var list = res.data || [];
+      if(list.length === 0){
+        el.innerHTML = '<div style="text-align:center;padding:20px;color:#999">گزارشی در این ماه ثبت نشده</div>';
+        return;
+      }
+      var html = '<div style="margin-bottom:10px;font-size:14px">تعداد رکوردها: <b>' + list.length + '</b></div>';
+      html += '<table><thead><tr><th>تاریخ</th><th>فعالیت</th><th>مدت</th><th>متریال</th><th>مشکلات</th><th>وضعیت</th></tr></thead><tbody>';
+      list.forEach(function(r){
+        var isLeave = (r.type === 'مرخصی');
+        var rowStyle = isLeave ? ' style="background:#fff8e1"' : '';
+        var activityDisplay = isLeave
+          ? '<span style="color:#e67e22;font-weight:bold">' + esc(r.activity) + '</span>'
+          : esc(r.activity);
+        html += '<tr' + rowStyle + '><td>' + esc(r.dateJalali) + '</td><td>' + activityDisplay + '</td><td>' + esc(r.duration||'-') + '</td><td>' + esc(r.materials||'-') + '</td><td>' + esc(r.issues||'-') + '</td><td>' + badge(r.status) + '</td></tr>';
+      });
+      html += '</tbody></table>';
+      el.innerHTML = html;
+    }).catch(function(e){ el.innerHTML = '<div style="color:#e74c3c">خطا: ' + esc(e.message) + '</div>'; });
+  }
+}
+
+function toJalaliClient(date){
+  var gy = date.getFullYear(), gm = date.getMonth()+1, gd = date.getDate();
+  var g_d_m = [0,31,59,90,120,151,181,212,243,273,304,334];
+  var jy = (gy <= 1600) ? 0 : 979;
+  gy -= (gy <= 1600) ? 621 : 1600;
+  var gy2 = (gm > 2) ? (gy + 1) : gy;
+  var days = (365*gy) + Math.floor((gy2+3)/4) - Math.floor((gy2+99)/100) + Math.floor((gy2+399)/400) - 80 + gd + g_d_m[gm-1];
+  jy += 33 * Math.floor(days/12053);
+  days %= 12053;
+  jy += 4 * Math.floor(days/1461);
+  days %= 1461;
+  if(days > 365){ jy += Math.floor((days-1)/365); days = (days-1) % 365; }
+  var jm = (days < 186) ? 1 + Math.floor(days/31) : 7 + Math.floor((days-186)/30);
+  var jd = 1 + ((days < 186) ? (days % 31) : ((days-186) % 30));
+  return jy + "/" + (jm<10?"0"+jm:jm) + "/" + (jd<10?"0"+jd:jd);
+}
+
+
+function exportOperatorChillerExcel(list, jy, jm){
+  var monthNames = ['','فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+  var label = monthNames[jm] + ' ' + jy;
+  var opName = list[0] ? list[0].operator : 'اپراتور';
+  
+  var wb = new ExcelJS.Workbook();
+  wb.creator = 'حضور هورنو';
+  var C_DARK = 'FF1E40AF', C_LIGHT = 'FFEEF1F5', C_HEAD = 'FF2C3E50';
+  var C_GROUP = 'FFDBEAFE', C_GROUP_BD = 'FF93C5FD';
+  var C_GROUP_CONT = 'FFFEF3C7';
+  
+  // ظرفیت ردیف‌ها توی یه برگ (بعد از هدر ستون‌ها)
+  var MAX_ROWS_PER_PAGE = 22;
+  
+  function border(ws, row, col, count, color){
+    color = color || 'FFCCCCCC';
+    for(var c=col; c<col+count; c++){
+      ws.getCell(row,c).border = {
+        top:{style:'thin',color:{argb:color}}, left:{style:'thin',color:{argb:color}},
+        bottom:{style:'thin',color:{argb:color}}, right:{style:'thin',color:{argb:color}}
+      };
+    }
+  }
+  
+  // تنظیمات چاپ مشترک + شماره صفحه
+  function applyPageSetup(ws, withTitleRow){
+    var ps = {
+      paperSize: 9,
+      orientation: 'landscape',
+      fitToPage: true,
+      fitToWidth: 1,
+      fitToHeight: 0,
+      margins: { left: 0.25, right: 0.25, top: 0.4, bottom: 0.5, header: 0.15, footer: 0.2 },
+      horizontalCentered: true,
+      showGridLines: false
+    };
+    if(withTitleRow) ps.printTitlesRow = '4:4';
+    ws.pageSetup = ps;
+    ws.headerFooter = {
+      oddFooter: '&R صفحه &P از &N'
+    };
+  }
+  
+  // ============ شیت خلاصه ============
+  var wsSum = wb.addWorksheet('خلاصه', { views: [{ rightToLeft: true }] });
+  applyPageSetup(wsSum, false);
+  
+  wsSum.columns = [{width:6},{width:22},{width:14},{width:14},{width:14}];
+  wsSum.mergeCells('A1:E1');
+  wsSum.getCell('A1').value = 'گزارش ماهانه چیلر — ' + opName;
+  wsSum.getCell('A1').font = {name:'B Nazanin', size:16, bold:true, color:{argb:C_DARK}};
+  wsSum.getCell('A1').alignment = {horizontal:'center', vertical:'middle'};
+  wsSum.getRow(1).height = 32;
+  
+  wsSum.mergeCells('A2:E2');
+  wsSum.getCell('A2').value = 'ماه: ' + label + ' | تعداد کل بازدید: ' + list.length;
+  wsSum.getCell('A2').font = {name:'B Nazanin', size:12, color:{argb:'FF555555'}};
+  wsSum.getCell('A2').alignment = {horizontal:'center'};
+  wsSum.getRow(2).height = 22;
+  
+  wsSum.getRow(4).values = ['ردیف','چیلر','ساختمان','نوع','تعداد'];
+  wsSum.getRow(4).eachCell(function(cell){
+    cell.font = {name:'B Nazanin', size:11, bold:true, color:{argb:'FFFFFFFF'}};
+    cell.fill = {type:'pattern', pattern:'solid', fgColor:{argb:C_HEAD}};
+    cell.alignment = {horizontal:'center', vertical:'middle'};
+  });
+  wsSum.getRow(4).height = 26;
+  
+  var grouped = {}, order = [];
+  list.forEach(function(l){
+    if(!grouped[l.chillerCode]){
+      grouped[l.chillerCode] = { name: l.chillerName, building: l.building, type: l.type, count: 0 };
+      order.push(l.chillerCode);
+    }
+    grouped[l.chillerCode].count++;
+  });
+  
+  order.forEach(function(code, i){
+    var g = grouped[code];
+    wsSum.getRow(i+5).values = [i+1, g.name, g.building, g.type, g.count];
+    wsSum.getRow(i+5).eachCell(function(cell){
+      cell.font = {name:'B Nazanin', size:11};
+      cell.alignment = {horizontal:'center', vertical:'middle'};
+      border(wsSum, i+5, 1, 5);
+      if(i % 2 === 1) cell.fill = {type:'pattern', pattern:'solid', fgColor:{argb:C_LIGHT}};
+    });
+    wsSum.getRow(i+5).height = 22;
+  });
+  
+  // ============ شیت هر چیلر ============
+  var chGrouped = {};
+  list.forEach(function(l){
+    if(!chGrouped[l.chillerCode]){
+      chGrouped[l.chillerCode] = { name: l.chillerName, type: l.type, building: l.building, logs: [] };
+    }
+    chGrouped[l.chillerCode].logs.push(l);
+  });
+  
+  Object.keys(chGrouped).forEach(function(code){
+    var info = chGrouped[code];
+    info.logs.sort(function(a,b){
+      if(a.dateJalali !== b.dateJalali) return String(a.dateJalali).localeCompare(String(b.dateJalali));
+      return parseInt(a.hour) - parseInt(b.hour);
+    });
+    
+    var byDate = {}, dateOrder = [];
+    info.logs.forEach(function(log){
+      if(!byDate[log.dateJalali]){ byDate[log.dateJalali] = []; dateOrder.push(log.dateJalali); }
+      byDate[log.dateJalali].push(log);
+    });
+    dateOrder.sort();
+    
+    var fieldKeys, fieldLabels;
+    if(info.type === 'جذبی'){
+      fieldKeys = ['therm','airtemp','hardness','chwIn','chwOut','twIn','twOut','hg','lg','sol','dist','cond','coil','valve','lith','flameTemp','flame','perf','pressure'];
+      fieldLabels = ['ترموستات','هوای بیرون','سختی آب','چیلر ورودی','چیلر خروجی','برج ورودی','برج خروجی','HIGH GEN','LOW GEN','سلوشن','آب مقطر','کندانس','کویل','ولو','لیتیوم','خروجی احتراق','شعله','عملکرد','فشار آب'];
+    } else {
+      fieldKeys = ['evapIn','evapOut','condIn','condOut'];
+      fieldLabels = ['اواپراتور ورودی','اواپراتور خروجی','کندانسور ورودی','کندانسور خروجی'];
+      for(var k=1;k<=4;k++){
+        fieldKeys.push('c'+k+'_oil','c'+k+'_suction','c'+k+'_discharge','c'+k+'_amp','c'+k+'_oilLevel','c'+k+'_humidity');
+        fieldLabels.push('ک'+k+' روغن','ک'+k+' مکش','ک'+k+' دهش','ک'+k+' آمپر','ک'+k+' سطح روغن','ک'+k+' رطوبت');
+      }
+    }
+    
+    var ws = wb.addWorksheet(code.substring(0,28), {
+      views: [{ rightToLeft: true, state: 'frozen', ySplit: 4 }]
+    });
+    applyPageSetup(ws, true);  // هدر ستون‌ها توی هر صفحه تکرار شه
+    
+    var lastCol = 2 + fieldKeys.length + 1;
+    
+    // ردیف ۱: عنوان چیلر
+    ws.mergeCells(1, 1, 1, lastCol);
+    ws.getCell(1, 1).value = info.name + ' (' + info.type + ') — ' + label;
+    ws.getCell(1, 1).font = {name:'B Nazanin', size:13, bold:true, color:{argb:C_DARK}};
+    ws.getCell(1, 1).alignment = {horizontal:'center', vertical:'middle'};
+    ws.getRow(1).height = 26;
+    
+    // ردیف ۲: اپراتور
+    ws.mergeCells(2, 1, 2, lastCol);
+    ws.getCell(2, 1).value = 'اپراتور: ' + opName + ' | تعداد کل: ' + info.logs.length + ' بازدید در ' + dateOrder.length + ' روز';
+    ws.getCell(2, 1).font = {name:'B Nazanin', size:10, color:{argb:'FF555555'}};
+    ws.getCell(2, 1).alignment = {horizontal:'center', vertical:'middle'};
+    ws.getRow(2).height = 18;
+    
+    // ردیف ۳: خالی
+    ws.getRow(3).height = 6;
+    
+    // ستون‌ها
+    ws.columns = [{width:10},{width:7}]
+      .concat(fieldLabels.map(function(){ return {width:7}; }))
+      .concat([{width:18}]);
+    
+    // ردیف ۴: هدر ستون‌ها (توی هر برگ تکرار می‌شه)
+    ws.getRow(4).values = ['تاریخ','ساعت'].concat(fieldLabels).concat(['ملاحظات']);
+    ws.getRow(4).eachCell(function(cell){
+      cell.font = {name:'B Nazanin', size:9, bold:true, color:{argb:'FFFFFFFF'}};
+      cell.fill = {type:'pattern', pattern:'solid', fgColor:{argb:C_HEAD}};
+      cell.alignment = {horizontal:'center', vertical:'middle', wrapText:true};
+    });
+    ws.getRow(4).height = 34;
+    
+    // ============== داده‌ها با Page Break قطعی بین تاریخ‌ها ==============
+    var currentRow = 5;
+    var firstDate = true;
+    
+    dateOrder.forEach(function(dateJ){
+      var items = byDate[dateJ];
+      
+      // ── تقسیم به chunks برای گروه‌های بزرگ ──
+      var availPerChunk = MAX_ROWS_PER_PAGE - 2;  // منهای هدر گروه و فاصله
+      var chunks = [];
+      if(items.length <= availPerChunk){
+        chunks.push(items);
+      } else {
+        for(var i=0; i<items.length; i+=availPerChunk){
+          chunks.push(items.slice(i, i+availPerChunk));
+        }
+      }
+      
+      chunks.forEach(function(chunk, chunkIdx){
+        var isCont = chunkIdx > 0;
+        
+        // 🔹 Page Break قطعی قبل از هر گروه تاریخ (به‌جز اولین گروه فایل)
+        // برای chunk های بعدی هم Break می‌زنیم
+        if(!firstDate || isCont){
+          ws.rowBreaks.push({ id: currentRow - 1, man: 1 });
+        }
+        firstDate = false;
+        
+        // سرفصل گروه
+        var hdrFill = isCont ? C_GROUP_CONT : C_GROUP;
+        ws.mergeCells(currentRow, 1, currentRow, lastCol);
+        for(var c=1; c<=lastCol; c++){
+          ws.getCell(currentRow, c).fill = {type:'pattern', pattern:'solid', fgColor:{argb:hdrFill}};
+          ws.getCell(currentRow, c).border = {
+            top:{style:'thin',color:{argb:C_GROUP_BD}}, bottom:{style:'thin',color:{argb:C_GROUP_BD}},
+            left:{style:'thin',color:{argb:C_GROUP_BD}}, right:{style:'thin',color:{argb:C_GROUP_BD}}
+          };
+        }
+        var hText = '📅 ' + dateJ + ' — ' + items.length + ' بازدید';
+        if(isCont) hText += '  (بخش ' + (chunkIdx+1) + ' از ' + chunks.length + ')';
+        ws.getCell(currentRow, 1).value = hText;
+        ws.getCell(currentRow, 1).font = {name:'B Nazanin', size:10, bold:true, color:{argb:'FF1E40AF'}};
+        ws.getCell(currentRow, 1).alignment = {horizontal:'right', vertical:'middle', indent:1};
+        ws.getRow(currentRow).height = 20;
+        currentRow++;
+        
+        // داده‌های این chunk
+        chunk.forEach(function(log, idx){
+          var vals = [log.dateJalali, log.hour];
+          fieldKeys.forEach(function(k){
+            vals.push((log.rawFields && log.rawFields[k]) || '');
+          });
+          vals.push(log.notes || '');
+          ws.getRow(currentRow).values = vals;
+          ws.getRow(currentRow).eachCell(function(cell){
+            cell.font = {name:'B Nazanin', size:9};
+            cell.alignment = {horizontal:'center', vertical:'middle'};
+            if(idx % 2 === 1) cell.fill = {type:'pattern', pattern:'solid', fgColor:{argb:C_LIGHT}};
+          });
+          border(ws, currentRow, 1, lastCol);
+          ws.getRow(currentRow).height = 18;
+          currentRow++;
+        });
+        
+        // فاصله کوچیک بین گروه‌ها
+        ws.getRow(currentRow).height = 6;
+        currentRow++;
+      });
+    });
+  });
+  
+  wb.xlsx.writeBuffer().then(function(buf){
+    var blob = new Blob([buf], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'چیلر-' + opName + '-' + label.replace(/\s/g,'-') + '.xlsx';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast('✅ اکسل آماده شد', 'ok');
+  });
+}
+refresh();
+setInterval(function(){
+  if(document.hidden) return;
+  api('dashboard').then(function(res){ if(res.ok && res.data) onData(res.data); }).catch(function(){});
+}, 90000);
+</script>
+</body>
+</html>

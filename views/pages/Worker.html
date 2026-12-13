@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>کارگر — مهرازی</title>
+<link rel="stylesheet" href="/fonts/vazirmatn.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+:root {
+  --bg: #0f1419;
+  --card: #1a1f2e;
+  --card-h: #232938;
+  --bd: #2d3548;
+  --tx: #e8edf4;
+  --tx-m: #8c96a8;
+  --ok: #10b981;
+  --er: #ef4444;
+  --wa: #f59e0b;
+  --pri: #3b82f6;
+}
+body {
+  font-family: 'Vazirmatn', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--tx);
+  min-height: 100vh;
+  font-size: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Header */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  background: var(--card);
+  border-radius: 14px;
+  border: 1px solid var(--bd);
+  gap: 12px;
+}
+.user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  flex: 1;
+  padding: 4px;
+  border-radius: 8px;
+  transition: background .15s;
+}
+.user-info:active { background: var(--card-h); }
+.user-name {
+  font-size: 18px;
+  font-weight: 700;
+}
+.user-code {
+  font-size: 13px;
+  color: var(--tx-m);
+}
+.logout-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: var(--er);
+  border: none;
+  color: white;
+  font-size: 22px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.logout-btn:active { transform: scale(0.95); }
+
+/* Project */
+.project-box {
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 14px;
+  padding: 16px;
+}
+.project-box label {
+  display: block;
+  font-size: 14px;
+  color: var(--tx-m);
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+.project-select {
+  width: 100%;
+  height: 60px;
+  padding: 0 16px;
+  font-size: 18px;
+  font-weight: 700;
+  background: var(--card-h);
+  color: var(--tx);
+  border: 2px solid var(--bd);
+  border-radius: 12px;
+  font-family: inherit;
+  cursor: pointer;
+  outline: none;
+}
+.project-select:focus { border-color: var(--pri); }
+
+/* Main Card */
+.main-card {
+  flex: 1;
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 20px;
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  min-height: 420px;
+  text-align: center;
+}
+.clock-display {
+  font-size: 64px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: var(--tx);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.date-display {
+  font-size: 15px;
+  color: var(--tx-m);
+  margin-bottom: 8px;
+}
+
+.big-btn {
+  width: 100%;
+  max-width: 360px;
+  height: 110px;
+  border: none;
+  border-radius: 22px;
+  font-size: 26px;
+  font-weight: 800;
+  font-family: inherit;
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  transition: transform 0.15s;
+}
+.big-btn:active { transform: scale(0.97); }
+.big-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.big-btn.start {
+  background: linear-gradient(135deg, #10b981, #059669);
+  animation: pulse 2s ease-in-out infinite;
+}
+.big-btn.stop {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+}
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 8px 24px rgba(16,185,129,.4); }
+  50% { box-shadow: 0 8px 50px rgba(16,185,129,.7); }
+}
+
+.working-state {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+.working-label {
+  font-size: 17px;
+  color: var(--ok);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.working-label::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--ok);
+  animation: blink 1.2s ease-in-out infinite;
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+.timer {
+  font-size: 46px;
+  font-weight: 800;
+  color: var(--ok);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.meta-row {
+  display: flex;
+  gap: 16px;
+  font-size: 15px;
+  color: var(--tx-m);
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(2,4,8,.85);
+  backdrop-filter: blur(8px);
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+  background: var(--bg);
+  border: 1px solid var(--bd);
+  border-radius: 20px;
+  width: 100%;
+  max-width: 420px;
+  padding: 24px;
+  text-align: center;
+}
+.modal h2 {
+  font-size: 22px;
+  margin-bottom: 20px;
+}
+.profile-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--bd);
+  font-size: 16px;
+  text-align: right;
+}
+.profile-row:last-child { border-bottom: none; }
+.profile-label { color: var(--tx-m); }
+.profile-value { font-weight: 700; }
+.modal-close {
+  margin-top: 20px;
+  width: 100%;
+  height: 60px;
+  border-radius: 14px;
+  border: none;
+  background: var(--card-h);
+  color: var(--tx);
+  font-size: 18px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+.modal-close:active { transform: scale(0.98); }
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--card-h);
+  color: var(--tx);
+  padding: 14px 22px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  opacity: 0;
+  transition: 0.25s;
+  pointer-events: none;
+  z-index: 2000;
+  max-width: 90%;
+  text-align: center;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast.ok { background: var(--ok); }
+.toast.err { background: var(--er); }
+
+.loading {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--tx-m);
+  font-size: 16px;
+}
+#app { display: none; flex: 1; flex-direction: column; gap: 16px; }
+</style>
+</head>
+<body>
+
+<div class="loading" id="loading">در حال بارگذاری...</div>
+
+<div id="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="user-info" onclick="openProfile()">
+      <div class="user-name" id="userName">—</div>
+      <div class="user-code" id="userCode">—</div>
+    </div>
+    <button class="logout-btn" onclick="doLogout()" title="خروج">🚪</button>
+  </div>
+
+  <!-- Project -->
+  <div class="project-box" id="projectBox">
+    <label>🏗 پروژه</label>
+    <div style="font-size:13px;opacity:.8;margin:6px 0 10px;text-align:center">📍 پروژه از روی موقعیت (GPS) شما تعیین می‌شود</div><select id="projectSelect" style="display:none"></select>
+  </div>
+
+  <!-- Main Card -->
+  <div class="main-card">
+    <div>
+      <div class="clock-display" id="clockDisplay">—:—</div>
+      <div class="date-display" id="dateDisplay">—</div>
+    </div>
+
+    <!-- Idle State -->
+    <div id="idleState" style="width:100%;display:flex;flex-direction:column;align-items:center;">
+      <button class="big-btn start" id="clockInBtn" onclick="doClockIn()">🟢 شروع کار</button>
+    </div>
+
+    <!-- Working State -->
+    <div class="working-state" id="workingState">
+      <div class="working-label">در حال کار</div>
+      <div class="timer" id="timerDisplay">00:00:00</div>
+      <div class="meta-row">
+        <span id="metaProject">—</span>
+        <span id="metaIn">—</span>
+      </div>
+      <button class="big-btn stop" id="clockOutBtn" onclick="doClockOut()">🔴 پایان کار</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- Profile Modal -->
+<div class="modal-overlay" id="profileModal">
+  <div class="modal">
+    <h2>👤 پروفایل</h2>
+    <div class="profile-row"><span class="profile-label">نام</span><span class="profile-value" id="profName">—</span></div>
+    <div class="profile-row"><span class="profile-label">کد پرسنلی</span><span class="profile-value" id="profCode">—</span></div>
+    <div class="profile-row"><span class="profile-label">نقش</span><span class="profile-value" id="profRole">—</span></div>
+    <div class="profile-row"><span class="profile-label">پروژه</span><span class="profile-value" id="profProject">—</span></div>
+    <button class="modal-close" onclick="closeProfile()">بستن</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var BASE_URL = '/api';
+window._TOKEN = '<?= token ?>';
+var _busyClock = false;
+var _timerInterval = null;
+var _openShift = null;
+var _lastInCode = '';
+var _projects = [];
+var _userInfo = {};
+
+function api(action, params, timeoutMs) {
+  var ctrl = new AbortController();
+  var t = setTimeout(function(){ ctrl.abort(); }, timeoutMs || 30000);
+  return fetch(BASE_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(Object.assign({ action: action, t: window._TOKEN || '' }, params || {})),
+    signal: ctrl.signal
+  }).then(function(r){ clearTimeout(t); return r.json(); })
+    .catch(function(e){ clearTimeout(t); return { ok:false, error:'خطای ارتباط' }; });
+}
+
+function esc(s) { return String(s==null?'':s).replace(/[<>&"']/g, function(c){ return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+function toast(msg, type) {
+  var t = document.getElementById('toast');
+  t.className = 'toast ' + (type||'info');
+  t.textContent = msg;
+  setTimeout(function(){ t.classList.add('show'); }, 10);
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 3500);
+}
+
+function getLoc(cb){
+  var done = false;
+  window._gpsErr = '';
+  function fin(a, b){ if(done) return; done = true; cb(a, b); }
+  setTimeout(function(){ if(!window._gpsErr) window._gpsErr = 'زمان دریافت موقعیت تمام شد'; fin(null, null); }, 32000);
+  if(!navigator.geolocation){ window._gpsErr = 'این مرورگر GPS ندارد'; fin(null, null); return; }
+  function ok(p){ fin(p.coords.latitude, p.coords.longitude); }
+  function bad(e){
+    if(e && e.code === 1){ window._gpsErr = 'مجوز موقعیت رد شده؛ در تنظیمات مرورگر اجازه دهید'; fin(null, null); return; }
+    window._gpsErr = (e && e.code === 3) ? 'زمان دریافت موقعیت تمام شد' : 'موقعیت در دسترس نیست؛ GPS گوشی را روشن کنید';
+    try {
+      navigator.geolocation.getCurrentPosition(ok, function(e2){
+        if(e2 && e2.code === 1) window._gpsErr = 'مجوز موقعیت رد شده؛ در تنظیمات مرورگر اجازه دهید';
+        fin(null, null);
+      }, { enableHighAccuracy:false, timeout:18000, maximumAge:120000 });
+    } catch(e3){ fin(null, null); }
+  }
+  try {
+    navigator.geolocation.getCurrentPosition(ok, bad, { enableHighAccuracy:true, timeout:12000, maximumAge:0 });
+  } catch(e){ fin(null, null); }
+}
+
+function askNoGps(cb){
+  var sel = document.getElementById('projectSelect');
+  var ov = document.createElement('div');
+  ov.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
+  var bx = document.createElement('div');
+  bx.style.cssText = 'background:#fff;color:#111;border-radius:14px;padding:16px;max-width:360px;width:100%;direction:rtl;font-size:14px;line-height:1.7';
+  var t = document.createElement('div');
+  t.style.cssText = 'font-weight:700;margin-bottom:6px';
+  t.textContent = '📍 موقعیت (GPS) در دسترس نیست';
+  var m = document.createElement('div');
+  m.style.cssText = 'font-size:12px;color:#b45309;margin-bottom:10px';
+  m.textContent = (window._gpsErr || '') + ' — اگر GPS گوشی‌تان خراب است، پروژه و دلیل را بنویسید؛ ورود شما پس از تأیید مدیر نهایی می‌شود.';
+  var s2 = document.createElement('select');
+  s2.style.cssText = 'width:100%;padding:8px;margin-bottom:8px;border:1px solid #ccc;border-radius:8px;font-size:14px';
+  if(sel){ for(var i = 0; i < sel.options.length; i++){ var o = document.createElement('option'); o.value = sel.options[i].value; o.textContent = sel.options[i].text; s2.appendChild(o); } }
+  var r = document.createElement('textarea');
+  r.placeholder = 'دلیل (مثلاً: GPS گوشی کار نمی‌کند)';
+  r.rows = 2;
+  r.style.cssText = 'width:100%;padding:8px;border:1px solid #ccc;border-radius:8px;font-size:14px;box-sizing:border-box';
+  var row = document.createElement('div');
+  row.style.cssText = 'display:flex;gap:8px;margin-top:10px';
+  var b1 = document.createElement('button'); b1.textContent = 'ثبت ورود بدون GPS';
+  b1.style.cssText = 'flex:1;padding:10px;border:0;border-radius:8px;background:#16a34a;color:#fff;font-size:14px';
+  var b2 = document.createElement('button'); b2.textContent = 'انصراف';
+  b2.style.cssText = 'padding:10px 14px;border:0;border-radius:8px;background:#e5e7eb;color:#111;font-size:14px';
+  b2.onclick = function(){ document.body.removeChild(ov); };
+  b1.onclick = function(){
+    var pc = s2.value, why = r.value.trim();
+    if(!pc){ alert('پروژه را انتخاب کنید'); return; }
+    if(why.length < 3){ alert('دلیل را بنویسید'); return; }
+    document.body.removeChild(ov);
+    cb(pc, why);
+  };
+  row.appendChild(b1); row.appendChild(b2);
+  [t, m, s2, r, row].forEach(function(x){ bx.appendChild(x); });
+  ov.appendChild(bx);
+  document.body.appendChild(ov);
+}
+
+function _noGpsClockIn(pc, reason){
+  if (_busyClock) return;
+  _busyClock = true;
+  api('clockIn', { p: pc, lat: 0, lng: 0, noGps: 1, reason: reason }).then(function(res){
+    _busyClock = false;
+    if (!res.ok) { toast('خطا: ' + (res.error||'نامشخص'), 'err'); return; }
+    var _d = res.data || {};
+    _lastInCode = _d.project || '';
+    toast('✅ ورود بدون GPS ثبت شد' + (_d.projectName ? ' — ' + _d.projectName : '') + (_d.pending ? ' (در انتظار تأیید مدیر)' : ''), 'ok');
+    loadStatus();
+  });
+}
+
+function loadStatus() {
+  return api('myStatus').then(function(res){
+    if (!res.ok) {
+      document.getElementById('loading').textContent = 'خطا: ' + (res.error || 'نامعلوم');
+      return;
+    }
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    onStatus(res.data);
+  }).catch(function(e){
+    document.getElementById('loading').textContent = 'خطای ارتباط: ' + e.message;
+  });
+}
+
+function normKey(s) {
+  return String(s == null ? '' : s)
+    .replace(/[يى]/g, 'ی')
+    .replace(/ك/g, 'ک')
+    .replace(/[\u200c\u200e\u200f]/g, '')
+    .replace(/[۰-۹]/g, function(d){ return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)); })
+    .replace(/[٠-٩]/g, function(d){ return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); })
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+function hhmm(s) {
+  return String(s == null ? '' : s).replace(/[^0-9]/g, '').slice(0, 4);
+}
+
+function matchProjectCode(code, name) {
+  var c = normKey(code);
+  if (c) {
+    for (var i = 0; i < _projects.length; i++) {
+      if (normKey(_projects[i].code) === c) return _projects[i].code;
+    }
+  }
+  var n = normKey(name);
+  if (n) {
+    for (var j = 0; j < _projects.length; j++) {
+      if (normKey(_projects[j].name) === n) return _projects[j].code;
+    }
+  }
+  return '';
+}
+
+function projectNameByCode(code) {
+  var c = normKey(code);
+  if (!c) return '';
+  for (var i = 0; i < _projects.length; i++) {
+    if (normKey(_projects[i].code) === c) return _projects[i].name;
+  }
+  return '';
+}
+
+function openShiftInfo(o) {
+  o = o && typeof o === 'object' ? o : {};
+  var pj = o.project && typeof o.project === 'object' ? o.project : {};
+  var codes = [o.projectCode, o.project_code, o.p, o.code, pj.code, pj.project_code];
+  var names = [
+    typeof o.project === 'string' ? o.project : '',
+    o.projectName, o.project_name, o.projectTitle, pj.name, pj.project_name
+  ];
+  codes = codes.filter(function(v){ return normKey(v) !== ''; });
+  names = names.filter(function(v){ return normKey(v) !== ''; });
+  return { codes: codes, names: names };
+}
+
+function lastProjectKey() {
+  return 'horno_last_project_' + normKey(_userInfo && (_userInfo.personnelCode || _userInfo.code));
+}
+function saveLastProject(code, inTime) {
+  if (!normKey(code)) return;
+  try { localStorage.setItem(lastProjectKey(), JSON.stringify({ code: String(code), inTime: String(inTime || '') })); } catch (e) {}
+}
+function readLastProject() {
+  try {
+    var r = JSON.parse(localStorage.getItem(lastProjectKey()) || 'null');
+    return r && r.code ? r : null;
+  } catch (e) { return null; }
+}
+
+function onStatus(d) {
+  _userInfo = d.userInfo || {};
+  _projects = d.projects || [];
+  _openShift = d.open || null;
+
+  document.getElementById('userName').textContent = _userInfo.name || '—';
+  document.getElementById('userCode').textContent = 'کد: ' + (_userInfo.personnelCode || _userInfo.code || '—');
+
+  var ps = document.getElementById('projectSelect');
+  ps.innerHTML = '';
+  if (_projects.length === 0) {
+    ps.innerHTML = '<option value="">پروژه‌ای موجود نیست</option>';
+  } else {
+    _projects.forEach(function(p){
+      var o = document.createElement('option');
+      o.value = p.code;
+      o.textContent = p.name;
+      ps.appendChild(o);
+    });
+    if (_openShift) {
+      var info = openShiftInfo(_openShift);
+      var saved = readLastProject();
+      var matched = '';
+      var i;
+
+      // ۱) کد پروژه‌ای که سرور برای شیفت باز برمی‌گرداند (منبع اصلی)
+      for (i = 0; i < info.codes.length && !matched; i++) matched = matchProjectCode(info.codes[i], '');
+
+      // ۲) کدی که همین دستگاه همین حالا برای ورود فرستاده است
+      if (!matched) matched = matchProjectCode(_lastInCode, '');
+
+      // ۳) کد ذخیره‌شده برای همین شیفت (بعد از رفرش) با تطبیق ساعت ورود
+      if (!matched && saved && (!hhmm(_openShift.inTime) || !hhmm(saved.inTime) || hhmm(saved.inTime) === hhmm(_openShift.inTime))) {
+        matched = matchProjectCode(saved.code, '');
+      }
+
+      // ۴) نام پروژه‌ای که سرور برمی‌گرداند
+      for (i = 0; i < info.names.length && !matched; i++) matched = matchProjectCode('', info.names[i]);
+
+      // ۵) اگر سرور هیچ اطلاعاتی از پروژه نداد، از آخرین کد ثبت‌شده استفاده کن
+      if (!matched && !info.codes.length && !info.names.length && saved) matched = matchProjectCode(saved.code, '');
+
+      if (matched) {
+        ps.value = matched;
+        saveLastProject(matched, _openShift.inTime);
+      } else if (info.codes.length || info.names.length) {
+        var rawCode = String(info.codes[0] || '').trim();
+        var rawName = String(info.names[0] || '').trim();
+        var opt = document.createElement('option');
+        opt.value = rawCode || rawName;
+        opt.textContent = rawName || rawCode || '—';
+        ps.appendChild(opt);
+        ps.value = opt.value;
+        saveLastProject(rawCode || rawName, _openShift.inTime);
+      }
+    }
+  }
+
+  if (_openShift) {
+    document.getElementById('idleState').style.display = 'none';
+    document.getElementById('projectBox').style.display = 'none';
+    document.getElementById('workingState').style.display = 'flex';
+    var selOpt = ps.options[ps.selectedIndex];
+    var selName = selOpt ? String(selOpt.textContent || '').trim() : '';
+    var chosenName = projectNameByCode(ps.value);
+    if (!chosenName && typeof _openShift.project === 'string') chosenName = String(_openShift.project).trim();
+    if (!chosenName) chosenName = selName || '—';
+    document.getElementById('metaProject').textContent = '📍 ' + chosenName;
+    document.getElementById('metaIn').textContent = '🕐 ' + (_openShift.inTime || '—');
+    startTimer(_openShift.inTime);
+    ps.disabled = true;
+  } else {
+    document.getElementById('projectBox').style.display = 'block';
+    document.getElementById('idleState').style.display = 'flex';
+    document.getElementById('workingState').style.display = 'none';
+    if (_timerInterval) clearInterval(_timerInterval);
+    ps.disabled = false;
+  }
+}
+
+function startTimer(inTime) {
+  if (_timerInterval) clearInterval(_timerInterval);
+  if (!inTime) return;
+  function update() {
+    var parts = String(inTime).split(':');
+    var inMin = (parseInt(parts[0],10)||0)*60 + (parseInt(parts[1],10)||0);
+    var now = new Date();
+    var nowMin = now.getHours()*60 + now.getMinutes();
+    var diff = nowMin - inMin;
+    if (diff < 0) diff += 24*60;
+    var h = Math.floor(diff/60);
+    var m = diff % 60;
+    var s = now.getSeconds();
+    function pad(n){ return (n<10?'0':'')+n; }
+    document.getElementById('timerDisplay').textContent = pad(h)+':'+pad(m)+':'+pad(s);
+  }
+  update();
+  _timerInterval = setInterval(update, 1000);
+}
+
+function updateClock() {
+  var now = new Date();
+  var h = now.getHours(), m = now.getMinutes();
+  document.getElementById('clockDisplay').textContent = (h<10?'0':'')+h + ':' + (m<10?'0':'')+m;
+  try {
+    var jdate = now.toLocaleDateString('fa-IR', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+    document.getElementById('dateDisplay').textContent = jdate;
+  } catch(e) {}
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+function doClockIn() {
+  if (_busyClock) return;
+  var p = '';
+  _busyClock = true;
+  var btn = document.getElementById('clockInBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ دریافت موقعیت...';
+  getLoc(function(lat, lng){
+    if (lat == null || lng == null) {
+      _busyClock = false; btn.disabled = false; btn.textContent = '🟢 شروع کار';
+      askNoGps(function(pc, reason){ _noGpsClockIn(pc, reason); });
+      return;
+    }
+    btn.textContent = '⏳ در حال ثبت...';
+    api('clockIn', { p: p, lat: lat, lng: lng }).then(function(res){
+      _busyClock = false;
+      btn.disabled = false;
+      btn.textContent = '🟢 شروع کار';
+      if (!res.ok) { toast('خطا: ' + (res.error||'نامشخص'), 'err'); return; }
+      var _d = res.data || {};
+      _lastInCode = _d.project || '';
+      toast('✅ شروع کار ثبت شد' + (_d.projectName ? ' — ' + _d.projectName : '') + (_d.status === 'خارج از محدوده' ? ' (خارج از محدوده)' : ''), 'ok');
+      loadStatus();
+    });
+  });
+}
+
+function doClockOut() {
+  if (_busyClock) return;
+  _busyClock = true;
+  var btn = document.getElementById('clockOutBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ دریافت موقعیت...';
+  getLoc(function(lat, lng){
+    btn.textContent = '⏳ در حال ثبت...';
+    api('clockOut', { lat: lat||0, lng: lng||0 }).then(function(res){
+      _busyClock = false;
+      btn.disabled = false;
+      btn.textContent = '🔴 پایان کار';
+      if (!res.ok) { toast('خطا: ' + (res.error||'نامشخص'), 'err'); return; }
+      _lastInCode = '';
+      toast('✅ پایان کار ثبت شد', 'ok');
+      loadStatus();
+    });
+  });
+}
+
+function openProfile() {
+  document.getElementById('profName').textContent = _userInfo.name || '—';
+  document.getElementById('profCode').textContent = _userInfo.personnelCode || _userInfo.code || '—';
+  document.getElementById('profRole').textContent = _userInfo.role || '—';
+  var ps = document.getElementById('projectSelect');
+  var projName = '—';
+  if (ps && ps.options.length && ps.selectedIndex >= 0) {
+    projName = ps.options[ps.selectedIndex].textContent;
+  }
+  document.getElementById('profProject').textContent = projName;
+  document.getElementById('profileModal').classList.add('show');
+}
+
+function closeProfile() {
+  document.getElementById('profileModal').classList.remove('show');
+}
+
+function doLogout() {
+  window.location.replace('/logout');
+}
+
+loadStatus();
+</script>
+</body>
+</html>
